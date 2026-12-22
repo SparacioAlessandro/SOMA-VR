@@ -12,6 +12,7 @@ window.__dev = {
   stop() { renderer.setAnimationLoop(null); },
   seek(id, st, dur, cond, opt = {}) {
     document.querySelector('#theme').value = id; activateTheme(id);
+    themeCtx.U.time.value = opt.t != null ? opt.t : st;   // water, grass and clouds move with the same clock
     const inst = themeInst[id]; if (inst) inst.update(st, dur, cond, opt.t != null ? opt.t : st);
     const cloudOff = opt.cloud != null ? opt.cloud : 260; placeSunCloud(cloudOff);
     { const shade = 1 - 0.62 * smooth(1 - Math.abs(cloudOff) / 95);
