@@ -461,10 +461,10 @@ export function buildPlace(ctx, group) {
           diffuseColor.rgb = mix( shallow, deep, dk );
           vec3 Vv = normalize( vViewPosition ), Nv = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz );
           float fres = 0.02 + 0.98 * pow( 1.0 - clamp( dot( Nv, Vv ), 0.0, 1.0 ), 5.0 );
-          diffuseColor.a = max( max( mix( 0.06, 0.98, dk ), fres * 0.9 ), 0.42 * smoothstep( 0.1, 0.4, vDepth ) );   // clear and shallow: the gravel bed shows
+          diffuseColor.a = max( max( mix( 0.06, 0.98, dk ), fres * 0.9 * smoothstep( 0.0, 0.3, vDepth ) ), 0.42 * smoothstep( 0.1, 0.4, vDepth ) );   // clear and shallow: the gravel bed shows
           diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.86, 0.88, 0.86 ), foam * 0.85 );
           diffuseColor.a = max( diffuseColor.a, foam * 0.85 );
-          diffuseColor.a *= smoothstep( 0.0, 0.03, vDepth + 0.01 );`)
+          diffuseColor.a *= smoothstep( 0.0, 0.16, vDepth + 0.035 * ( fm2 - 0.4 ) );   // the edge thins out unevenly over wet gravel`)
         .replace('#include <normal_fragment_maps>', `
           vec2 ua = vec2( ( vFlow.x - uTime * uV ) * 0.12, vFlow.y * 0.42 );
           vec2 ub = vec2( ( vFlow.x - uTime * uV * 1.12 ) * 0.15 + 0.37, vFlow.y * 0.48 + 0.21 );

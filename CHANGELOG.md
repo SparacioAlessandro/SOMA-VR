@@ -6,7 +6,7 @@ Builds on 0.11.1. Scripts, events, scoring, sampling, randomisation, session len
 
 - **River, new choreography.** A man clings to a boulder rooted in the riverbed, opens one hand and then the other as the script says so, lifts his feet, lies back and floats
   away at the speed of the water, loose and awake. The boulder and the river never change. Control: the same man, path, speed and times, wading with a compass staff and correcting his course.
-- **River, new place.** The river bends in front of the seat and runs away up the valley, so he stays in view while the participant stays put. Chest-deep bed, broken water, wakes, wet clothes, stones that fade with depth.
+- **River, new place.** The river bends in front of the seat and runs away up the valley, so he stays in view while the participant stays put. Chest-deep bed, broken water, wakes, wet clothes, stones that fade with depth, water that thins out over the gravel at its edges.
   Fixed: the water's pattern used to run upstream.
 - **Backpack.** Heavier posture and gait, a pack that follows late, counterbalance, a soft landing, a taller walk afterwards.
 - **Patience.** The hand stops short of the seedling. Leafy vegetables.
