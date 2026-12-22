@@ -1,0 +1,12 @@
+Sounds in this folder
+
+"Oculus Audio Pack 01" by Oculus VR, LLC (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Files renamed to the UCS naming convention; OGG previews transcoded from the original WAVs.
+Obtained from github.com/facebookincubator/Meta-open-sound (corpora/oculus-audio-pack).
+
+Changes made for SOMA-VR: downmixed to mono, trimmed, faded in/out, re-encoded (Ogg Vorbis and MP3), renamed.
+  ambience_forest   <- AMBForst_Forest_LOOP_01
+  fountain_water    <- WATRFlow_CreekInWoods_LOOP_01
+  bird_left         <- AMBForst_ForestBirds_OS_01 (fade-out)
+  bird_right        <- AMBForst_ForestBirds_OS_02 (first 6 s, fade-out)
+  breeze            <- WINDVege_LightWindTreesBirds_LOOP_01 (42.5-51.5 s, fades)
+  wind_chimes       <- MUSCChim_WindChimes_LOOP_01 (2.5-9.0 s, fades)

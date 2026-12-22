@@ -1,0 +1,5 @@
+node_modules/
+__pycache__/
+Review.html
+*.f32
+gate*.json

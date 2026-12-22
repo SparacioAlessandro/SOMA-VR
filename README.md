@@ -1,0 +1,61 @@
+# SOMA-VR
+
+Seated VR scenes for short mindfulness sessions and their matched controls, built on scripts from the SOMA library. The
+page runs in a browser: on a screen by dragging the view, or in a headset through WebXR. It logs head direction at 10 Hz.
+
+**Status: prototype 0.10.** For checking the design and the data pipeline, not yet for data collection.
+
+## Run it
+
+- **Headset (Meta Quest 3, 3S or 2):** open the published page in Meta Quest Browser. The participant sits, wears the
+  headset and faces ahead; then press **Start in VR**. Position, eye height and "forward" are taken from the headset at
+  that moment.
+- **Publish it:** any HTTPS address works. On GitHub: Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`.
+- **Screen:** open `index.html`, also by double-clicking. It is one self-contained file (about 10 MB) and makes no
+  network requests.
+- **If it stutters:** add `?q=low` to the address. The setting is saved with each session.
+
+## Themes
+
+| Theme | Mindfulness | Control |
+|---|---|---|
+| Opening the Senses (garden) | open noticing, placeholder script | counting and estimating, placeholder script |
+| Letting Go, mountain traveller | SOMA-M-T05A | SOMA-C-T05A |
+| Letting Go, river | SOMA-M-T05B | SOMA-C-T05B |
+| Gentleness, A: own hands, B: person on a bench | SOMA-M-T06B | SOMA-C-T06B |
+| Patience, gardener | SOMA-M-T03A | SOMA-C-T03A |
+| Acceptance, stone in hand | SOMA-M-T04B | SOMA-C-T04B |
+
+Both arms of a theme share the place, the path, the timing and the six sensory events. The narration and one key action differ.
+
+## What is where
+
+| Path | Contents |
+|---|---|
+| `index.html` | the built page: what GitHub Pages serves. Do not edit it by hand |
+| `source/index.html` | the page itself: session, narration, events, head sampling, measures, exports, garden |
+| `source/themes/` | one module per theme; the rules for adding one are in `source/themes/README.md` |
+| `source/realism/` | sky, terrain, rock, conifers, grass, loading of images |
+| `source/assets/` | baked skies and landscapes, photo textures |
+| `sounds/`, `vendor/` | recorded sounds; three.js r160 |
+| `tools/bundle.mjs` | builds `index.html` from the source: `node tools/bundle.mjs` |
+| `tools/bake/` | programs that made the images in `source/assets/` |
+| `tools/test/` | automated checks (Python with Playwright) |
+
+To work on the source without building, serve the folder (`python3 -m http.server`) and open `/source/`.
+
+## Checks
+
+```
+node tools/bundle.mjs
+python3 tools/test/gate.py . gate.json              # full sessions, every theme and arm
+python3 tools/test/gate2.py . gate2.json            # stop, restart, hidden condition, uploaded audio
+python3 tools/test/mkdev.py . /tmp/dev              # a copy with a hook to jump to any moment
+python3 tools/test/headlock.py /tmp/dev             # nothing in view may move with the head
+python3 tools/test/cost.py /tmp/dev                 # draw calls and triangles
+npm i iwer && python3 tools/test/vr.py . node_modules/iwer/build/iwer.min.js   # the VR path in a simulated Quest 3
+```
+
+These run on a computer. They say nothing about frame rate, comfort or sharpness in a headset; those need a real one.
+
+Sources and licences: [CREDITS.md](CREDITS.md). Changes: [CHANGELOG.md](CHANGELOG.md).

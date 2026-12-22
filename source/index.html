@@ -1,0 +1,1736 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SOMA-VR Prototype</title>
+<meta name="claude:search" content="A seated virtual-reality garden scene for a guided mindfulness or matched control session, runnable on screen or in a VR headset. A Letting Go theme shows a hiker with a heavy backpack who sets it down beside a trail, or checks a map in the control version. Head direction is logged and summarised as orienting and exploration measures. Research prototype, WebXR, three.js.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: research console. Viewport left, session controls right, results and notes below. */
+:root{
+  --bg:#F2F5F1; --surface:#FFFFFF; --ink:#1C2A24; --muted:#5A6A61; --line:#D8E0D9;
+  --accent:#3E7A62; --accent-ink:#FFFFFF; --event:#A27417; --warn:#B0502A; --viewport:#0F1A15;
+  --scene-text:#FFFFFF; --scene-scrim:rgba(10,20,16,.74); --scene-track:rgba(255,255,255,.2);
+  --font-display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1613; --surface:#16211C; --ink:#E3EBE5; --muted:#98A8A0; --line:#2A3832;
+    --accent:#6DB396; --accent-ink:#0C1611; --event:#D8AE58; --warn:#E38D66; --viewport:#09100D;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1613; --surface:#16211C; --ink:#E3EBE5; --muted:#98A8A0; --line:#2A3832;
+  --accent:#6DB396; --accent-ink:#0C1611; --event:#D8AE58; --warn:#E38D66; --viewport:#09100D;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{border-bottom:1px solid var(--line)}
+header.top .wrap{padding-block:18px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.mark{font-family:var(--font-display);font-weight:600;font-size:1.55rem;letter-spacing:-.01em;line-height:1.1}
+.tag{font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.09em;color:var(--event);border:1px solid currentColor;padding:2px 9px;border-radius:999px}
+.sub{margin:0;color:var(--muted);font-size:.9rem;flex-basis:100%}
+main.wrap{padding-block:20px 56px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr) 320px;grid-template-areas:"stage panel" "results results" "notes notes"}
+@media (max-width:920px){main.wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "panel" "results" "notes"}}
+.stage{grid-area:stage;min-width:0}
+.panel{grid-area:panel;min-width:0}
+.results{grid-area:results;min-width:0}
+.notes{grid-area:notes;min-width:0}
+h2{font-family:var(--font-display);font-weight:600;font-size:1.1rem;margin:0;text-wrap:balance}
+h3{font-family:var(--font-display);font-weight:600;font-size:.95rem;margin:0}
+
+/* Viewport */
+.viewport{position:relative;width:100%;max-width:100%;aspect-ratio:16/10;background:var(--viewport);border-radius:10px;overflow:hidden;outline:none}
+.viewport:focus-visible{box-shadow:0 0 0 3px var(--accent)}
+.viewport:fullscreen{border-radius:0;aspect-ratio:auto;width:100vw;height:100vh}
+#scene{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#scene.dragging{cursor:grabbing}
+.hud{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;gap:12px;font-family:var(--font-mono);font-size:.76rem;color:var(--scene-text);pointer-events:none}
+.hud span{background:var(--scene-scrim);padding:3px 9px;border-radius:5px}
+.caption{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);width:max-content;max-width:min(80%,640px);background:var(--scene-scrim);color:var(--scene-text);padding:10px 16px;border-radius:8px;font-size:clamp(.88rem,1.5vw,1.1rem);line-height:1.4;text-align:center;pointer-events:none}
+.track{position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--scene-track)}
+#bar{height:100%;width:0;background:var(--accent)}
+.tick{position:absolute;bottom:0;width:2px;height:11px;background:var(--event);transform:translateX(-1px)}
+.vp-tools{position:absolute;right:10px;bottom:14px;display:flex;gap:8px;align-items:center}
+.hint{font-size:.75rem;color:var(--scene-text);background:var(--scene-scrim);padding:3px 9px;border-radius:5px;margin:0;pointer-events:none}
+.icon-btn{font:inherit;font-size:.75rem;color:var(--scene-text);background:var(--scene-scrim);border:1px solid var(--scene-track);border-radius:5px;padding:3px 9px;cursor:pointer}
+.icon-btn:focus-visible{outline:2px solid var(--scene-text);outline-offset:2px}
+.legend-row{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:.8rem;color:var(--muted)}
+.legend-row b{font-weight:600;color:var(--ink)}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+
+/* Panel */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:16px;align-self:start}
+form{display:flex;flex-direction:column;gap:12px;margin:0}
+.field{display:grid;gap:4px;font-size:.8rem;color:var(--muted);font-weight:500}
+input,select{font:inherit;font-size:.9rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%}
+input[type=file]{padding:6px;font-size:.8rem}
+input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+input:disabled,select:disabled{opacity:.55}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{font:inherit;font-size:.88rem;font-weight:600;border-radius:7px;padding:10px 12px;border:1px solid var(--accent);cursor:pointer;line-height:1.2}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.secondary{background:transparent;color:var(--accent)}
+.btn.stop{background:transparent;color:var(--warn);border-color:var(--warn);width:100%}
+.btn.quiet{background:transparent;color:var(--muted);border-color:var(--line);font-weight:500;font-size:.8rem;padding:7px 10px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.note{font-size:.8rem;color:var(--muted);margin:0}
+.status{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0;font-size:.82rem;border-top:1px solid var(--line);padding-top:14px}
+.status dt{color:var(--muted)}
+.status dd{margin:0;font-family:var(--font-mono);font-variant-numeric:tabular-nums;text-align:right;min-width:0;overflow-wrap:anywhere}
+
+/* Results */
+.results{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;display:grid;gap:18px}
+.res-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.res-head p{margin:0;color:var(--muted);font-size:.85rem}
+.flag{font-family:var(--font-mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--event);border:1px solid currentColor;border-radius:999px;padding:1px 8px}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+@media (max-width:640px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.metric{background:var(--surface);padding:12px 14px;display:grid;gap:2px;align-content:start}
+.metric .k{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:600}
+.metric .v{font-family:var(--font-display);font-size:1.55rem;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.2}
+.metric .s{font-size:.76rem;color:var(--muted)}
+figure{margin:0}
+.trace-box{border:1px solid var(--line);border-radius:8px;padding:10px 10px 4px}
+#trace{display:block;width:100%;height:230px}
+figcaption{font-size:.8rem;color:var(--muted);margin-top:8px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:.84rem}
+th{text-align:left;font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;padding:9px 12px;border-bottom:1px solid var(--line)}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+td.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.n{font-family:var(--font-mono);color:var(--event);font-weight:500}
+.pill{display:inline-block;font-size:.74rem;font-weight:600;border-radius:999px;padding:1px 9px;border:1px solid currentColor;white-space:nowrap}
+.pill.yes{color:var(--accent)} .pill.no{color:var(--warn)} .pill.na{color:var(--muted);font-weight:500}
+.exports{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:720px){.exports{grid-template-columns:minmax(0,1fr)}}
+.export{display:grid;gap:8px;min-width:0}
+.export-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.export-head h3{margin-right:auto}
+.small-btn{font:inherit;font-size:.78rem;font-weight:600;color:var(--accent);background:transparent;border:1px solid var(--accent);border-radius:6px;padding:4px 10px;cursor:pointer}
+.small-btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.copied{font-size:.75rem;color:var(--muted)}
+textarea{width:100%;height:170px;resize:vertical;font-family:var(--font-mono);font-size:.72rem;line-height:1.45;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+
+/* Notes */
+.notes{display:grid;gap:14px;max-width:78ch;padding-top:4px}
+.notes p,.notes li{color:var(--ink);font-size:.9rem}
+.notes p{margin:0}
+.notes ol,.notes ul{margin:0;padding-left:1.3em;display:grid;gap:6px}
+.notes .muted{color:var(--muted)}
+code{font-family:var(--font-mono);font-size:.85em}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <span class="mark">SOMA-VR</span>
+    <span class="tag">Prototype 0.10 · themes</span>
+    <p class="sub">Seated scenes for short SOMA sessions. Both conditions share the same place; the narration and one key action differ. Head direction is logged at 10 Hz.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="stage" aria-label="Scene">
+    <div class="viewport" id="viewport" tabindex="0" aria-label="3D garden scene. Drag or use the arrow keys to look around.">
+      <canvas id="scene"></canvas>
+      <div class="hud"><span id="hudState">Building scene…</span><span id="hudTime">0:00 / 3:00</span></div>
+      <div class="caption" id="caption" hidden></div>
+      <div class="vp-tools">
+        <p class="hint" id="dragHint">Drag to look around</p>
+        <button class="icon-btn" id="fsBtn" type="button">Full screen</button>
+      </div>
+      <div class="track" id="track"><div id="bar"></div></div>
+    </div>
+    <div class="legend-row" aria-label="Timeline key">
+      <span><span class="swatch" style="background:var(--event)"></span><b>Gold ticks</b> on the timeline mark the six sensory events</span>
+      <span><span class="swatch" style="background:var(--accent)"></span><b>Bar</b> shows session progress</span>
+    </div>
+  </section>
+
+  <aside class="panel" aria-label="Session setup">
+    <h2>Session</h2>
+    <form id="setup">
+      <label class="field">Participant ID
+        <input id="pid" type="text" value="P001" autocomplete="off" maxlength="24">
+      </label>
+      <label class="field">Theme
+        <select id="theme">
+          <option value="opening" selected>Opening the Senses (placeholder narration)</option>
+        </select>
+      </label>
+      <label class="field">Condition
+        <select id="cond">
+          <option value="random">Random, hidden from screen</option>
+          <option value="mindfulness" selected>Mindfulness (open noticing)</option>
+          <option value="control">Control (count and estimate)</option>
+        </select>
+      </label>
+      <label class="field">Length
+        <select id="dur">
+          <option value="45">45 s pipeline check</option>
+          <option value="120">2 min (theme intro)</option>
+          <option value="180" selected>3 min demo</option>
+          <option value="720">12 min full session</option>
+          <option value="audio" id="optAudioDur" disabled>Length of uploaded audio</option>
+        </select>
+      </label>
+      <label class="field">Narration
+        <select id="voice">
+          <option value="tts" selected>Synthesised voice with captions</option>
+          <option value="captions">Captions only, no voice</option>
+          <option value="audio" id="optVoiceAudio" disabled>Uploaded audio file</option>
+        </select>
+      </label>
+      <label class="field">Your narration audio (optional)
+        <input id="audioFile" type="file" accept="audio/*">
+      </label>
+      <div class="btns">
+        <button class="btn primary" id="startBtn" type="submit">Start on screen</button>
+        <button class="btn secondary" id="vrBtn" type="button" disabled>Start in VR</button>
+      </div>
+      <button class="btn quiet" id="soundCheck" type="button">Sound check: bird left, then right</button>
+      <p class="note" id="xrNote">Checking for a VR headset…</p>
+    </form>
+    <button class="btn stop" id="stopBtn" type="button" hidden>Stop session</button>
+    <dl class="status">
+      <dt>State</dt><dd id="stState">Ready</dd>
+      <dt>Elapsed</dt><dd id="stTime">0:00</dd>
+      <dt>Condition</dt><dd id="stCond">Not started</dd>
+      <dt>Samples</dt><dd id="stSamples">0</dd>
+      <dt>Last event</dt><dd id="stEvent">None</dd>
+      <dt>Sounds</dt><dd id="stSounds">Loading…</dd>
+    </dl>
+  </aside>
+
+  <section class="results" id="results" aria-label="Results">
+    <div class="res-head">
+      <h2>Results</h2>
+      <span class="flag" id="resFlag">Example data</span>
+      <p id="resMeta">Simulated 3-minute mindfulness session. Run a session to replace it.</p>
+    </div>
+    <div class="metrics" id="metrics"></div>
+    <figure class="trace-box">
+      <canvas id="trace" aria-label="Head yaw over time"></canvas>
+      <figcaption>Head yaw over the session (right is up). Shaded bands are event windows, numbered as in the table; dashed lines show where each sound or the butterfly was.</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Event</th><th>Onset</th><th>Source direction</th><th>Angle at onset</th><th>Oriented</th><th>Latency</th></tr></thead>
+        <tbody id="evRows"></tbody>
+      </table>
+    </div>
+    <div class="exports">
+      <div class="export">
+        <div class="export-head"><h3>Summary (JSON)</h3><span class="copied" id="cpJson" aria-live="polite"></span><button class="small-btn" type="button" data-copy="outJson" data-msg="cpJson">Copy</button><button class="small-btn dl" type="button" data-dl="json" hidden>Download</button></div>
+        <textarea id="outJson" readonly spellcheck="false" aria-label="Summary JSON"></textarea>
+      </div>
+      <div class="export">
+        <div class="export-head"><h3>Head samples (CSV)</h3><span class="copied" id="cpCsv" aria-live="polite"></span><button class="small-btn" type="button" data-copy="outCsv" data-msg="cpCsv">Copy</button><button class="small-btn dl" type="button" data-dl="csv" hidden>Download</button></div>
+        <textarea id="outCsv" readonly spellcheck="false" aria-label="Head samples CSV"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <section class="notes" aria-label="About this prototype">
+    <h2>About this prototype</h2>
+    <p>Version 0.10. The sky, clouds, mountains and distant countryside are now fixed to the world, so they no longer tilt or slide when the head moves. Trees, rock, turf, soil and bark use photographic textures; the sky and landscapes are rendered in advance from a physical model of light and air. The people and hands are still stylised. Three themes are new: Letting Go at a river, Patience and Acceptance. It is a prototype for checking the design and the data pipeline, not yet for data collection.</p>
+    <p>For every theme except Opening the Senses, start with the two-minute introduction. Longer settings stretch the same choreography and captions. Check the sound status before starting.</p>
+    <h3>New themes</h3>
+    <ul>
+      <li><b>Letting Go, river</b> (SOMA-M-T05B, SOMA-C-T05B): from a boulder on the bank, the participant watches a man standing in the current. He lets go of a heavy rock (mindfulness) or takes a water reading (control) at the same moment.</li>
+      <li><b>Patience, seed</b> (SOMA-M-T03A, SOMA-C-T03A): a gardener kneels at a raised bed. The watering and the waiting are shared; only the key action differs.</li>
+      <li><b>Acceptance, stone</b> (SOMA-M-T04B, SOMA-C-T04B): the participant's own arm holds a stone (mindfulness) or a small field recorder (control) over a quiet courtyard garden.</li>
+    </ul>
+    <h3>Letting Go theme</h3>
+    <ul>
+      <li>Narration is the intro and bridge of SOMA-M-T05A (mindfulness) or of its matched control SOMA-C-T05A (Orientation), from the SOMA library. The default length is 2 minutes.</li>
+      <li>The participant sits on a bench at an alpine viewpoint above a valley. A hiker bent under a heavy backpack climbs a switchback trail from behind a crag, stops at a hairpin to hitch the pack up, and climbs on to a painted trail-marker stone about 9 m away, slightly right of ahead. In the mindfulness arm he takes the pack off as the narration says "take the backpack off", sets it down against the marker, stretches, looks around, then walks on light to a flat rock and sits to rest, looking along the valley. In the control arm he stops at the same moment to check a map and compass, scans, points to correct his course, folds the map away, walks on with the pack and sits on the rock edge to study the map.</li>
+      <li>The bird calls come from spruces at the same places as the garden trees, and the wind chimes hang from a trail signpost, so the sensory events are unchanged.</li>
+      <li>Path, timing and amount of movement are the same in both arms; only the action differs, matching each script. The hiker appears only in this theme; the six sensory events still run, as in the other theme.</li>
+      <li>His movements are timed as fractions of the session, like the captions. With an uploaded recording they line up only if the narrator's pace is even, so check the timing against the recording.</li>
+    </ul>
+    <h3>Gentleness theme (two stagings)</h3>
+    <ul>
+      <li>Narration is the intro and bridge of SOMA-M-T06B (Gentleness) or of its matched control SOMA-C-T06B (Calibration). The default length is 2 minutes. Look down at your hands in your lap.</li>
+      <li>Mindfulness arm: a small robin rests in your cupped hands. On "too loosely" the hands open and the bird shifts; on "too tightly" they close around it and it draws in; then the hold settles, steady and soft, and the bird breathes calmly. The bird is never shown hurt.</li>
+      <li>Control arm: the same hands hold a small precision scale. A reference weight goes on, the reading is skewed, a thumb presses Tare, and the display returns to zero. Key moments fall at the same points in the session in both arms.</li>
+      <li>The hands are not tracked; they rest in the lap. The garden and the six sensory events are unchanged. Variant B shows the same choreography performed by a person sitting on a bench about 2 m away at front-left, so the participant's own body is not involved. Both variants share one timeline, so they can be compared directly.</li>
+    </ul>
+    <h3>What is placeholder</h3>
+    <ul>
+      <li>In the Opening the Senses theme the narration lines are stand-ins written for the prototype, not the SOMA-M-P01 script. Upload the real narration as an audio file and captions switch off. The control narration is an object-counting and distance-estimation task.</li>
+      <li>The six events happen at fixed fractions of the session, so a 12-minute session spreads the same events and the short placeholder narration over a longer time. The distant bell of version 0.1 is now wind chimes hanging from a pergola behind you on the right.</li>
+    </ul>
+    <h3>If it stutters on the headset</h3>
+    <p>Open the hosted page with <code>?q=low</code> added to the address (for example <code>https://your-name.github.io/soma-vr/?q=low</code>). That roughly halves the grass, hedge fringe, leaf cards and fountain spray. The version saved with each session records whether the lighter set was used. The limits sit in the <code>QUALITY</code> block at the top of the script.</p>
+    <h3>Running it on a headset</h3>
+    <ol>
+      <li>Put <code>index.html</code> on any HTTPS address; everything it needs is inside that one file (about 10 MB). A GitHub Pages repository works. WebXR does not run from a local file or inside this preview.</li>
+      <li>On the Quest, open that address in Meta Quest Browser, sit down and face the direction you want to be "ahead". Use the sound check to confirm left and right before putting the headset on.</li>
+      <li>Press <b>Start in VR</b> while the participant is wearing the headset, seated and facing ahead. Position, eye height and forward are taken from the headset at that moment.</li>
+      <li>When the session ends you are returned to the page. Copy or download the summary and the head samples there.</li>
+    </ol>
+    <h3>How the measures are defined</h3>
+    <ul>
+      <li><b>Head rotation:</b> summed change in head direction, in degrees per minute.</li>
+      <li><b>Yaw dispersion:</b> circular standard deviation of head yaw.</li>
+      <li><b>Head turns:</b> movements faster than 40°/s that end when speed drops below 20°/s and cover at least 15°.</li>
+      <li><b>Sectors explored:</b> how many of twelve 30° yaw sectors received at least 1 s of dwell.</li>
+      <li><b>Off-axis time:</b> share of samples with yaw more than 60° from ahead.</li>
+      <li><b>Orienting:</b> head direction comes within 30° of the source during the event window (6 s; 12 s for the butterfly). Scored only when the source was more than 30° away at onset.</li>
+    </ul>
+    <p class="muted">All thresholds are provisional and should be set in the preregistration. Head direction is not gaze: the Quest 3 has no eye tracking, and WebXR does not expose it on headsets that do. Mouse dragging on a desktop is not comparable with head movement, so use the on-screen mode only to check the pipeline.</p>
+    <h3>Credits</h3>
+    <p class="muted">Sounds: "Oculus Audio Pack 01" by Oculus VR, LLC (developers.meta.com/vr/downloads/package/oculus-audio-pack-1), licensed under CC BY 4.0. Files renamed to the UCS naming convention; OGG previews transcoded from the original WAVs. Downmixed to mono, trimmed and faded for SOMA-VR. Leaves, bark, soil and turf: textures distributed with EZ-Tree by Daniel Greenheck (MIT), which credits oak bark to Poly Haven (CC0) and birch and pine bark to TextureCan. Sky, clouds, mountains, rock and grass: made for SOMA-VR. 3D library: three.js r160 (MIT). If the sound files cannot be loaded, the page falls back to synthesised sounds.</p>
+  </section>
+</main>
+
+<script type="module">
+import * as THREE from '../vendor/three.module.js';
+import { loadAssets } from './realism/assets.js';
+import { createSky } from './realism/sky.js';
+import { rockHook, terrainHook } from './realism/materials.js';
+import { createTufts } from './realism/grass.js';
+import { createConifers, LEAF_LIGHT } from './realism/foliage.js';
+import lettingGo from './themes/letting_go.js';
+import gentlenessHands from './themes/gentleness_hands.js';
+import gentlenessFigure from './themes/gentleness_figure.js';
+import lettingGoRiver from './themes/letting_go_river.js';
+import patienceSeed from './themes/patience_seed.js';
+import acceptanceStone from './themes/acceptance_stone.js';
+// Theme modules: each owns one file in themes/ (see themes/README.md for the contract)
+const THEME_MODS = Object.fromEntries([lettingGo, gentlenessHands, gentlenessFigure, lettingGoRiver, patienceSeed, acceptanceStone].map(m => [m.id, m]));
+
+// Graphics budget. Add ?q=low to the address to switch to the lighter set without editing anything; the version
+// string saved with each session records which one was used.
+const QUALITY = {
+  high: { grass: 60000, hedgeCards: 2600, leaves: 1, spray: 1, contactShadows: true, shadowDesktop: 2048, shadowVR: 1024 },
+  low:  { grass: 30000, hedgeCards: 1000, leaves: 0.65, spray: 0.5, contactShadows: true, shadowDesktop: 1024, shadowVR: 1024 },
+};
+const qLow = new URLSearchParams(location.search).get('q') === 'low';
+const Q = qLow ? QUALITY.low : QUALITY.high;
+const VERSION = '0.10' + (qLow ? ' (low graphics)' : '');
+const $ = s => document.querySelector(s);
+const R2D = 180 / Math.PI, D2R = Math.PI / 180;
+const V3 = THREE.Vector3;
+const HEAD = new V3(0, 1.2, 0);
+const wrap = a => ((a + 540) % 360) - 180;
+const wrapDiff = (a, b) => ((a - b + 540) % 360) - 180;
+const fmt = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const smooth = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+const envTrap = (u, rise, fall, len) => u < rise ? smooth(u / rise) : (u > len - fall ? smooth((len - u) / fall) : 1);
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ---------- Narration (placeholder text, not SOMA scripts) ---------- */
+const CUES = {
+  mindfulness: [
+    [0.00, 'Welcome. You are sitting on a bench in a quiet garden. Let yourself settle into the seat.'],
+    [0.06, 'Take a slow breath in, and let it go. There is nothing you need to do here.'],
+    [0.12, 'When you are ready, let your eyes rest on whatever is in front of you. Notice colours, shapes and light.'],
+    [0.21, 'Now let sounds come to you. Near sounds and far sounds. You do not need to name them.'],
+    [0.31, 'If your mind wanders, that is fine. Gently come back to what you can see and hear right now.'],
+    [0.40, 'Notice the air around you, and the feeling of sitting here.'],
+    [0.49, 'You are free to look around. Follow whatever draws your attention, with curiosity.'],
+    [0.59, 'Let each sensation arrive, and let it fade on its own.'],
+    [0.70, 'Come back to the breath for a moment. In, and out.'],
+    [0.82, 'Open your attention wide again: sights, sounds, and the body sitting on the bench.'],
+    [0.91, 'In a moment we will finish. Take one more slow breath.'],
+    [0.97, 'The session is over. Thank you.'],
+  ],
+  control: [
+    [0.00, 'Welcome. You are sitting on a bench in a garden. This is a short observation task.'],
+    [0.06, 'Keep your attention on the objects around you, and keep a count in your head.'],
+    [0.12, 'First, count the benches you can see in the garden.'],
+    [0.21, 'Now estimate the distance, in metres, from your seat to the fountain.'],
+    [0.31, 'Count the lamp posts on your left-hand side.'],
+    [0.40, 'Now count the lamp posts on your right-hand side.'],
+    [0.49, 'Estimate the height of the tallest tree, in metres.'],
+    [0.59, 'Count the flower beds you can see.'],
+    [0.70, 'Count the trees inside the hedge. Take your time.'],
+    [0.82, 'Estimate the width of the path in front of you.'],
+    [0.91, 'In a moment we will finish. Keep your answers in mind.'],
+    [0.97, 'The session is over. Thank you.'],
+  ],
+};
+const COND_LABEL = { mindfulness: 'Mindfulness', control: 'Control' };
+function cuesFromLines(lines) {
+  const words = lines.map(l => l.split(/\s+/).length), total = words.reduce((a, b) => a + b, 0); let before = 0;
+  return lines.map((l, i) => { const f = 0.02 + 0.9 * before / total; before += words[i]; return [+f.toFixed(4), l]; });
+}
+
+
+/* ---------- Sensory events ---------- */
+const CHIME_POS = new V3(6.5, 2.0, 6.2);
+const EVENTS = [
+  { id: 'bird_left',  label: 'Bird call, tree on the left',      f: 0.17, win: 6,  spatial: true, pos: new V3(-7, 3.8, 1) },
+  { id: 'breeze',     label: 'Breeze through the trees',         f: 0.29, win: 9,  spatial: false },
+  { id: 'butterfly',  label: 'Butterfly crosses, right to left', f: 0.41, win: 12, spatial: true, moving: true },
+  { id: 'light',      label: 'Cloud passes the sun',             f: 0.53, win: 10, spatial: false },
+  { id: 'chimes',     label: 'Wind chimes, behind right',        f: 0.65, win: 6,  spatial: true, pos: CHIME_POS },
+  { id: 'bird_right', label: 'Bird call, tree on the right',     f: 0.79, win: 6,  spatial: true, pos: new V3(8, 3.8, -6) },
+];
+const EV = Object.fromEntries(EVENTS.map(e => [e.id, e]));
+const bflyCurve = new THREE.CatmullRomCurve3([
+  new V3(5, 1.0, -2), new V3(3, 1.5, -3.5), new V3(1.2, 1.3, -2.6), new V3(-0.6, 1.6, -3.2),
+  new V3(-2.5, 1.2, -4.5), new V3(-4, 1.8, -7), new V3(-6, 2.5, -11),
+]);
+function srcPos(def, dt) { return def.moving ? bflyCurve.getPointAt(Math.min(1, Math.max(0, dt / def.win))) : def.pos; }
+function srcDir(def, dt) { return srcPos(def, dt).clone().sub(HEAD).normalize(); }
+function dirFromYP(yaw, pitch) { const y = yaw * D2R, p = pitch * D2R; return new V3(Math.sin(y) * Math.cos(p), Math.sin(p), -Math.cos(y) * Math.cos(p)); }
+function angDeg(a, b) { return Math.acos(Math.min(1, Math.max(-1, a.dot(b)))) * R2D; }
+const azOf = d => Math.atan2(d.x, -d.z) * R2D;
+
+/* ---------- Procedural textures ---------- */
+function valueNoise(seed) {
+  const rnd = mulberry32(seed), N = 256, vals = new Float32Array(N * N);
+  for (let i = 0; i < vals.length; i++) vals[i] = rnd();
+  return (x, y, per) => {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+    const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    const m = a => (((a % per) + per) % per) % N;
+    const a = vals[m(xi) * N + m(yi)], b = vals[m(xi + 1) * N + m(yi)], c = vals[m(xi) * N + m(yi + 1)], d = vals[m(xi + 1) * N + m(yi + 1)];
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  };
+}
+function fbm(n, x, y, per, oct) { let s = 0, a = 0.5, f = 1, norm = 0; for (let o = 0; o < oct; o++) { s += a * n(x * f, y * f, per * f); norm += a; a *= 0.5; f *= 2; } return s / norm; }
+function pixelTexture(size, fn, srgb = true, repeat = [1, 1]) {
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const ctx = c.getContext('2d'), img = ctx.createImageData(size, size), d = img.data;
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const p = fn(x / size, y / size), i = (y * size + x) * 4;
+    d[i] = p[0]; d[i + 1] = p[1]; d[i + 2] = p[2]; d[i + 3] = p.length > 3 ? p[3] : 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  return canvasToTex(c, srgb, repeat);
+}
+function canvasToTex(c, srgb = true, repeat = [1, 1]) {
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]);
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4; return t;
+}
+const clamp255 = v => Math.max(0, Math.min(255, v));
+const nA = valueNoise(11), nB = valueNoise(23), nC = valueNoise(37);
+
+function buildTextures() {
+  const T = {};
+  T.ground = lawnTexture(512, 3);
+  { const pb = pebbleTextures(1024, 8000, 8); T.gravel = canvasToTex(pb.color, true); T.gravelH = canvasToTex(pb.height, false); }
+  T.stone = pixelTexture(512, (u, v) => {
+    const a = fbm(nA, u * 5, v * 5, 5, 5), b = nC(u * 160, v * 160, 160), c = fbm(nB, u * 14, v * 14, 14, 4);
+    let k = 0.84 + 0.3 * (a - 0.5) + 0.12 * (b - 0.5) + 0.12 * (c - 0.5);
+    if (nB(u * 90, v * 90, 90) > 0.87) k *= 0.8;                       // pits
+    const lich = Math.max(0, fbm(nC, u * 9 + 3, v * 9 + 3, 9, 4) - 0.6) * 3.4;   // faint lichen and damp staining
+    return [clamp255(204 * k * (1 - 0.22 * lich)), clamp255(198 * k * (1 - 0.04 * lich)), clamp255(184 * k * (1 - 0.42 * lich)), 255];
+  });
+  T.wood = pixelTexture(256, (u, v) => {
+    const g = fbm(nB, u * 2, v * 24, 2, 4), stripes = 0.5 + 0.5 * Math.sin((v * 40 + g * 6) * Math.PI);
+    const k = 0.78 + 0.18 * stripes + 0.08 * (nC(u * 64, v * 64, 64) - 0.5);
+    return [clamp255(142 * k), clamp255(112 * k), clamp255(82 * k), 255];
+  });
+  T.bark = A.bark_oak; T.birch = A.bark_birch;
+  T.hedge = A.hedge;
+  T.leaf = A.leaf_oak; T.leafB = A.leaf_small;   // photographed sprigs (see CREDITS.md)
+  T.flower = flowerTexture();
+  T.dot = dotTexture();
+  T.aoDot = aoDotTexture();
+  T.wing = wingTexture();
+  return T;
+}
+function lawnTexture(size, seed) {
+  // Close-cropped lawn seen from above: a dark base, soft clumps, then thousands of short blade strokes drawn with
+  // wrap-around so the tile repeats. The mean colour (linear) is kept so the grass blades can start from the same green.
+  const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'), r = mulberry32(seed);
+  g.fillStyle = '#3b5a20'; g.fillRect(0, 0, size, size);
+  const img = g.getImageData(0, 0, size, size), d = img.data;
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const u = x / size, v = y / size, a = fbm(nA, u * 6, v * 6, 6, 4), b = fbm(nB, u * 24, v * 24, 24, 2), k = 0.78 + 0.45 * (a - 0.5) + 0.25 * (b - 0.5), i = (y * size + x) * 4;
+    d[i] = clamp255(d[i] * k * (1 + 0.25 * (b - 0.5))); d[i + 1] = clamp255(d[i + 1] * k); d[i + 2] = clamp255(d[i + 2] * k);
+  }
+  g.putImageData(img, 0, 0);
+  g.lineCap = 'round';
+  for (let i = 0; i < size * size / 22; i++) {
+    const x = r() * size, y = r() * size, L = size * (0.008 + r() * 0.022), a = r() * Math.PI * 2;
+    const clump = fbm(nC, x / size * 10, y / size * 10, 10, 2), h = 74 + r() * 24 - clump * 10, sat = 28 + r() * 20, l = 20 + r() * r() * 30 + clump * 8;
+    g.strokeStyle = `hsl(${h},${sat}%,${l}%)`; g.lineWidth = 0.8 + r() * 1.4;
+    const dx = Math.cos(a) * L, dy = Math.sin(a) * L;
+    for (const ox of [-size, 0, size]) for (const oy of [-size, 0, size]) {
+      if (x + ox + Math.abs(dx) + 2 < 0 || x + ox - Math.abs(dx) - 2 > size || y + oy + Math.abs(dy) + 2 < 0 || y + oy - Math.abs(dy) - 2 > size) continue;
+      g.beginPath(); g.moveTo(x + ox, y + oy); g.lineTo(x + ox + dx, y + oy + dy); g.stroke();
+    }
+  }
+  const px = g.getImageData(0, 0, size, size).data, mean = [0, 0, 0], lin = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  for (let i = 0; i < px.length; i += 4 * 7) { mean[0] += lin(px[i]); mean[1] += lin(px[i + 1]); mean[2] += lin(px[i + 2]); }
+  const nS = px.length / (4 * 7), t = canvasToTex(c, true); t.userData.mean = mean.map(v => v / nS); return t;
+}
+function flowerTexture() {
+  const s = 128, c = document.createElement('canvas'); c.width = c.height = s; const g = c.getContext('2d');
+  g.translate(s / 2, s / 2);
+  for (let i = 0; i < 5; i++) { g.rotate(Math.PI * 2 / 5); const gr = g.createLinearGradient(0, 0, 0, -s * 0.46); gr.addColorStop(0, '#d9d4cc'); gr.addColorStop(1, '#ffffff'); g.fillStyle = gr; g.beginPath(); g.ellipse(0, -s * 0.24, s * 0.13, s * 0.23, 0, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = '#e2b232'; g.beginPath(); g.arc(0, 0, s * 0.1, 0, Math.PI * 2); g.fill();
+  return canvasToTex(c, true);
+}
+function pebbleTextures(size, count, seed) {
+  // Individual pebbles drawn with wrap-around so the tile repeats. Returns colour and height canvases.
+  const cc = document.createElement('canvas'), hc = document.createElement('canvas');
+  cc.width = cc.height = hc.width = hc.height = size;
+  const g = cc.getContext('2d'), h = hc.getContext('2d'), r = mulberry32(seed);
+  g.fillStyle = '#7a6c58'; g.fillRect(0, 0, size, size); h.fillStyle = '#000'; h.fillRect(0, 0, size, size);
+  const pal = [[178, 156, 118], [162, 146, 118], [186, 166, 128], [150, 134, 106], [172, 148, 104], [190, 178, 152], [146, 128, 96], [160, 148, 126], [168, 142, 100]];
+  for (let blob = 0; blob < 36; blob++) {           // broad tonal patches
+    const x = r() * size, y = r() * size, rad = size * (0.08 + r() * 0.12), dark = r() < 0.6;
+    for (const [ox, oy] of [[0, 0], [size, 0], [-size, 0], [0, size], [0, -size]]) {
+      const gr = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, rad);
+      gr.addColorStop(0, dark ? 'rgba(60,48,36,0.16)' : 'rgba(235,225,200,0.12)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.fillRect(x + ox - rad, y + oy - rad, rad * 2, rad * 2);
+    }
+  }
+  for (let i = 0; i < count; i++) {
+    const x = r() * size, y = r() * size, rad = 5 + r() * r() * 10, asp = 0.62 + r() * 0.38, rot = r() * Math.PI;
+    const c = pal[Math.floor(r() * pal.length)], k = 0.9 + r() * 0.2;
+    const offs = [[0, 0]]; const m = rad * 1.5;
+    if (x < m) offs.push([size, 0]); if (x > size - m) offs.push([-size, 0]); if (y < m) offs.push([0, size]); if (y > size - m) offs.push([0, -size]);
+    for (const [ox, oy] of offs) {
+      for (const [ctx, kind] of [[g, 0], [h, 1]]) {
+        ctx.save(); ctx.translate(x + ox, y + oy); ctx.rotate(rot); ctx.scale(1, asp);
+        const gr = ctx.createRadialGradient(-rad * 0.3, -rad * 0.3, rad * 0.1, 0, 0, rad);
+        if (kind === 0) { gr.addColorStop(0, `rgb(${clamp255(c[0] * k * 1.1)},${clamp255(c[1] * k * 1.1)},${clamp255(c[2] * k * 1.1)})`); gr.addColorStop(0.7, `rgb(${clamp255(c[0] * k)},${clamp255(c[1] * k)},${clamp255(c[2] * k)})`); gr.addColorStop(1, `rgb(${clamp255(c[0] * k * 0.68)},${clamp255(c[1] * k * 0.68)},${clamp255(c[2] * k * 0.68)})`); }
+        else { gr.addColorStop(0, 'rgb(255,255,255)'); gr.addColorStop(0.6, 'rgb(210,210,210)'); gr.addColorStop(1, 'rgb(90,90,90)'); }
+        ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+    }
+  }
+  return { color: cc, height: hc };
+}
+function aoDotTexture() {
+  const sz = 128, c = document.createElement('canvas'); c.width = c.height = sz; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(sz / 2, sz / 2, 0, sz / 2, sz / 2, sz / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, sz, sz); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function dotTexture() {
+  const s = 64, c = document.createElement('canvas'); c.width = c.height = s; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, s, s); const t = canvasToTex(c, true); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t;
+}
+function wingTexture() {
+  const s = 128, c = document.createElement('canvas'); c.width = c.height = s; const g = c.getContext('2d');
+  const shape = () => { g.beginPath(); g.moveTo(2, s * 0.5); g.bezierCurveTo(s * 0.3, s * 0.02, s * 0.95, s * 0.02, s * 0.92, s * 0.32); g.bezierCurveTo(s * 0.88, s * 0.5, s * 0.7, s * 0.5, s * 0.62, s * 0.52); g.bezierCurveTo(s * 0.8, s * 0.7, s * 0.72, s * 0.98, s * 0.4, s * 0.9); g.bezierCurveTo(s * 0.2, s * 0.85, s * 0.1, s * 0.66, 2, s * 0.5); g.closePath(); };
+  g.fillStyle = '#1d140c'; shape(); g.fill();
+  g.save(); g.translate(s * 0.04, s * 0.03); g.scale(0.9, 0.9); g.fillStyle = '#e8892a'; shape(); g.fill(); g.restore();
+  g.strokeStyle = '#1d140c'; g.lineWidth = 2;
+  for (const [x, y] of [[0.8, 0.2], [0.75, 0.42], [0.55, 0.8], [0.35, 0.76]]) { g.beginPath(); g.moveTo(4, s * 0.5); g.lineTo(s * x, s * y); g.stroke(); }
+  g.fillStyle = '#fff6e8';
+  for (const [x, y] of [[0.84, 0.18], [0.88, 0.27], [0.78, 0.1], [0.58, 0.86], [0.45, 0.88]]) { g.beginPath(); g.arc(s * x, s * y, 2.6, 0, Math.PI * 2); g.fill(); }
+  const t = canvasToTex(c, true); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t;
+}
+
+/* ---------- Renderer, sky and light ---------- */
+const A = await loadAssets(THREE).catch(e => { $('#xrNote').textContent = 'The scenery could not be loaded. Check the connection and reload the page. (' + e.message + ')'; throw e; });
+const canvas = $('#scene'), viewport = $('#viewport');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+// The ACES curve with the greens and blues held back a little first: foliage under a full-strength curve turns neon
+THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }',
+  'vec3 CustomToneMapping( vec3 color ) { float l = dot( color, vec3( 0.2126, 0.7152, 0.0722 ) ); color = mix( vec3( l ), color, 0.84 ); color *= vec3( 1.035, 1.0, 0.965 ); return ACESFilmicToneMapping( color ); }');
+renderer.toneMapping = THREE.CustomToneMapping;
+renderer.toneMappingExposure = 0.94;
+renderer.xr.enabled = true;
+renderer.xr.setReferenceSpaceType('local');
+// Fixed foveation blurs the edges of the view to save work: start light, raise it only if frames run late (see frame())
+const FOV_START = 0.3; if (renderer.xr.setFoveation) renderer.xr.setFoveation(FOV_START);
+
+const scene = new THREE.Scene();
+const FOG = new THREE.Color(0xbcd0dc);
+scene.fog = new THREE.Fog(FOG, 45, 240);
+const camera = new THREE.PerspectiveCamera(70, 16 / 10, 0.05, 1500);
+const rig = new THREE.Group(); rig.position.copy(HEAD); rig.add(camera); scene.add(rig);
+
+const SUN_DIR = new V3(); { const az = -38 * D2R, el = 36 * D2R; SUN_DIR.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).normalize(); }
+const skyDome = createSky(THREE, A, SUN_DIR), sky = skyDome.mesh, placeSunCloud = skyDome.placeSunCloud; scene.add(sky);
+{
+  const pm = new THREE.PMREMGenerator(renderer), envScene = new THREE.Scene();
+  envScene.add(createSky(THREE, A, SUN_DIR, 100, true).mesh);   // the same sky without the sun disk, which the directional light stands for
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x3d5a2c }));
+  g.position.y = -1; envScene.add(g);
+  scene.environment = pm.fromScene(envScene, 0.02, 0.1, 1000).texture;
+  pm.dispose();
+}
+const SUN_I = 3.5, HEMI_I = 0.95;
+const hemi = new THREE.HemisphereLight(0xe6edff, 0x5a6a38, HEMI_I); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffecd0, SUN_I);
+sun.position.copy(SUN_DIR).multiplyScalar(40).add(new V3(0, 0, -4));
+sun.target.position.set(0, 0, -4);
+sun.castShadow = true; sun.shadow.mapSize.set(Q.shadowDesktop, Q.shadowDesktop);
+Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 100 });
+sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04; sun.shadow.radius = 3;
+scene.add(sun, sun.target);
+
+/* ---------- Shared shader hooks ---------- */
+const U = { time: { value: 0 }, wind: { value: 0 } };
+const Y_AXIS = new V3(0, 1, 0);
+const envMats = [];
+function stdMat(o) { const m = new THREE.MeshStandardMaterial(o); envMats.push([m, m.envMapIntensity]); return m; }
+const KEEP_NORMAL = '#include <normal_fragment_begin>\n normal = normalize( vNormal );';
+const A2C_TEST = '#ifdef USE_ALPHATEST\n float aw = max( fwidth( diffuseColor.a ), 1e-4 ); diffuseColor.a = clamp( ( diffuseColor.a - alphaTest ) / aw + 0.5, 0.0, 1.0 ); if ( diffuseColor.a <= 0.0 ) discard;\n#endif';
+function swayHook(sh) {
+  sh.uniforms.uTime = U.time; sh.uniforms.uWind = U.wind;
+  sh.vertexShader = sh.vertexShader
+    .replace('#include <common>', '#include <common>\nattribute float aSway; attribute float aPhase; uniform float uTime; uniform float uWind;')
+    .replace('#include <begin_vertex>', `vec3 transformed = vec3( position );
+      float big = sin( uTime * 0.9 + aPhase ) * ( 0.025 + 0.09 * uWind ) * aSway;
+      float flt = sin( uTime * 6.0 + position.x * 2.3 + position.z * 1.7 + aPhase ) * ( 0.006 + 0.02 * uWind ) * min( aSway, 1.0 );
+      transformed.x += big + flt; transformed.z += big * 0.6 - flt; transformed.y += flt * 0.5;`);
+}
+
+/* ---------- Build the garden ---------- */
+const T = buildTextures();
+const garden = new THREE.Group(); scene.add(garden);   // everything specific to the garden; themes with their own place hide it
+const mkBuf = () => ({ pos: [], nrm: [], uv: [], col: [], sway: [], phase: [], idx: [] });
+let leafBufs = [mkBuf(), mkBuf()];   // 0: broad leaves, 1: small leaves
+let leafBuf = leafBufs[0];
+let trunkGeos = [], birchGeos = [];
+const _q = new THREE.Quaternion(), _m4 = new THREE.Matrix4(), _e = new THREE.Euler();
+function addCard(center, cc, size, rnd, tint, sway, phase, darkInner = true, rad = 1) {
+  _e.set(rnd() * Math.PI * 2, rnd() * Math.PI * 2, rnd() * Math.PI * 2); _q.setFromEuler(_e);
+  const n = center.clone().sub(cc); const d = n.length(); n.normalize(); n.y += 0.45; n.normalize();
+  const vert = darkInner ? 0.8 + 0.28 * Math.min(1, Math.max(0, (center.y - cc.y) / rad + 0.6)) : 1;   // underside of a crown is in its own shade
+  const ao = (darkInner ? 0.56 + 0.5 * Math.min(1, d / rad) : 1) * vert * (0.9 + 0.2 * rnd()) * (0.94 + 0.12 * Math.max(0, n.y));
+  // light exposure and clumping: sunlit sides of a crown a little warmer, the far side a little cooler, and broad
+  // patches of slightly yellower or bluer green so neighbouring crowns and lobes do not repeat one tint
+  const sunF = darkInner ? Math.max(-1, Math.min(1, n.dot(SUN_DIR) * 1.4)) : 0, clump = darkInner ? (nB(center.x * 0.55 + 17, center.z * 0.55 + 3, 256) - 0.5) * 2 : 0;
+  const wr = 1 + 0.1 * sunF + 0.07 * clump, wg = 1 + 0.05 * sunF + 0.02 * clump, wb = 1 - 0.06 * sunF - 0.06 * clump;
+  const h = size / 2, corners = [[-h, -h], [h, -h], [h, h], [-h, h]], uvs = [[0, 0], [1, 0], [1, 1], [0, 1]];
+  const base = leafBuf.pos.length / 3;
+  for (let k = 0; k < 4; k++) {
+    const p = new V3(corners[k][0], corners[k][1], 0).applyQuaternion(_q).add(center);
+    leafBuf.pos.push(p.x, p.y, p.z); leafBuf.nrm.push(n.x, n.y, n.z); leafBuf.uv.push(uvs[k][0], uvs[k][1]);
+    leafBuf.col.push(tint.r * ao * wr, tint.g * ao * wg, tint.b * ao * wb); leafBuf.sway.push(sway); leafBuf.phase.push(phase);
+  }
+  leafBuf.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+}
+function branchGeo(r0, r1, len, from, dir, seg = 6, col = [1, 1, 1]) {
+  const g = new THREE.CylinderGeometry(r1, r0, len, seg, 1, true); g.translate(0, len / 2, 0);
+  g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), dir.clone().normalize()));
+  g.translate(from.x, from.y, from.z);
+  const n = g.attributes.position.count, ca = new Float32Array(n * 3); for (let i = 0; i < n; i++) ca.set(col, i * 3);
+  g.setAttribute('color', new THREE.BufferAttribute(ca, 3)); return g;
+}
+// Root flare: a concave lathe that spreads into the ground, a little darker than the trunk (soil and damp at the foot)
+function flareGeo(base, tr, col) {
+  const prof = [[1.95, -0.05], [1.6, 0.03], [1.3, 0.1], [1.12, 0.22], [1.02, 0.4], [0.98, 0.55]].map(p => new THREE.Vector2(p[0] * tr, p[1]));
+  const g = new THREE.LatheGeometry(prof, 10); g.translate(base.x, base.y, base.z);
+  const n = g.attributes.position.count, ca = new Float32Array(n * 3), uv = g.attributes.uv;
+  for (let i = 0; i < n; i++) { const f = 0.62 + 0.38 * (i % prof.length) / (prof.length - 1); ca.set([col[0] * f, col[1] * f, col[2] * f], i * 3); uv.setXY(i, uv.getX(i) * 3, uv.getY(i) * 0.6); }
+  g.setAttribute('color', new THREE.BufferAttribute(ca, 3)); return g;
+}
+// Tree kinds: trunk height h, trunk radius tr, crown radius R and squash (ax, ay, az), crown lift above the trunk top,
+// optional lobes (broad trees), leaf set (0 broad, 1 small), card size, tint [r, g, b, jitter r, g, b], bark colour.
+const TREE_KINDS = {
+  round: { h: 2.3, tr: 0.26, R: 2.2, ax: 1, ay: 0.78, az: 1, lift: 1.1, leaf: 0, card: 1.05, tint: [0.85, 0.9, 0.8, 0.25, 0.2, 0.2], br: 6, bark: [1, 1, 1] },
+  oak:   { h: 1.8, tr: 0.36, R: 2.9, ax: 1, ay: 0.6, az: 1, lift: 1.0, lobes: 4, lobeR: 1.7, lobeSub: 1.7, leaf: 0, card: 1.1, tint: [0.8, 0.9, 0.7, 0.2, 0.18, 0.15], br: 5, bark: [0.85, 0.82, 0.78] },
+  tall:  { h: 1.5, tr: 0.2, R: 1.7, ax: 0.62, ay: 1.5, az: 0.62, lift: 2.4, leaf: 1, card: 0.8, tint: [0.95, 1.0, 0.7, 0.2, 0.15, 0.15], br: 0, bark: [0.9, 0.9, 0.85] },
+  birch: { h: 2.6, tr: 0.13, R: 1.75, ax: 0.9, ay: 1.05, az: 0.9, lift: 1.3, leaf: 1, card: 0.85, tint: [1.0, 1.08, 0.75, 0.15, 0.12, 0.15], br: 0, stems: 1, lean: 1.8, bark: [1, 1, 1], white: true },
+  holm:  { h: 2.0, tr: 0.3, R: 2.5, ax: 1, ay: 0.85, az: 1, lift: 1.2, lobes: 3, lobeR: 1.0, lobeSub: 1.7, leaf: 0, card: 1.0, tint: [0.58, 0.74, 0.6, 0.12, 0.12, 0.12], br: 4, bark: [0.7, 0.68, 0.66] },
+  cone:  { h: 0.9, tr: 0.2, R: 1.7, cone: 5.2, leaf: 1, card: 0.75, tint: [0.5, 0.68, 0.52, 0.1, 0.1, 0.1], br: 0, bark: [0.8, 0.75, 0.7] },
+};
+function tree(x, z, s, seed, cards = 380, far = false, kind = 'round', y0 = 0) {
+  const r = mulberry32(seed), k = TREE_KINDS[kind];
+  const h = k.h * s * (far ? 1.13 : 1), R = k.R * s * (far ? 1.05 : 1), seg = far ? 5 : 9;
+  const lean = new V3((r() - 0.5) * 0.25 * (k.lean || 1), 1, (r() - 0.5) * 0.25 * (k.lean || 1)).normalize();
+  const base = new V3(x, y0, z), bark = k.bark, TG = k.white ? birchGeos : trunkGeos;
+  TG.push(branchGeo(k.tr * s, k.tr * 0.58 * s, h + 0.4 * s, base.clone().add(new V3(0, -0.2, 0)), lean, seg, bark));
+  if (!far) { TG.push(flareGeo(base, k.tr * s, bark)); aoBlob(x, z, k.tr * 5.5 * s, k.tr * 5.5 * s, 0, 0.6); }   // root flare and contact shade
+  if (k.stems) {   // second, thinner stem
+    const l2 = new V3(-lean.x * 1.5 + (r() - 0.5) * 0.2, 1, -lean.z * 1.5 + (r() - 0.5) * 0.2).normalize();
+    TG.push(branchGeo(k.tr * 0.7 * s, k.tr * 0.4 * s, h * 0.85, base.clone().add(new V3(0, -0.1, 0)), l2, seg, bark));
+  }
+  const top = base.clone().addScaledVector(lean, h);
+  const cone = !!k.cone;
+  const cc = cone ? new V3(x, y0 + h + k.cone * s * 0.42, z) : top.clone().add(new V3(0, k.lift * s, 0));
+  // lobe centres for broad crowns
+  const lobes = [];
+  if (k.lobes) for (let b = 0; b < k.lobes; b++) { const a = b / k.lobes * Math.PI * 2 + r(); lobes.push(cc.clone().add(new V3(Math.cos(a) * k.lobeR * s, (r() - 0.4) * 0.6 * s, Math.sin(a) * k.lobeR * s))); }
+  if (!far && k.br) for (let b = 0; b < k.br; b++) {
+    const from = base.clone().addScaledVector(lean, h * (0.62 + r() * 0.35));
+    let dir, len;
+    if (lobes.length) { const tgt = lobes[b % lobes.length]; dir = tgt.clone().sub(from); len = dir.length() * 0.92; }
+    else { const a = b / k.br * Math.PI * 2 + r(); dir = new V3(Math.cos(a), 0.7 + r() * 0.6, Math.sin(a)); len = (1.1 + r() * 0.9) * s; }
+    TG.push(branchGeo((lobes.length ? 0.15 : 0.09) * s, 0.025 * s, len, from, dir, 5, bark));
+  }
+  const tint = new THREE.Color().setHSL(0, 0, 1); tint.r = k.tint[0] + r() * k.tint[3]; tint.g = k.tint[1] + r() * k.tint[4]; tint.b = k.tint[2] + r() * k.tint[5];
+  const phase = r() * 6.28, cardSize = (far ? 1.6 : k.card) * s, topY = cone ? y0 + h + k.cone * s : cc.y + R * (k.ay || 1);
+  leafBuf = leafBufs[k.leaf];
+  for (let i = 0; i < cards; i++) {
+    let p;
+    if (cone) {
+      const t = Math.pow(r(), 0.85), u = r() * Math.PI * 2, rad = R * (1 - t * 0.92) * (0.35 + 0.65 * Math.sqrt(r()));
+      p = new V3(x + Math.cos(u) * rad, y0 + h * 0.9 + t * k.cone * s, z + Math.sin(u) * rad);
+    } else {
+      const lc = lobes.length ? lobes[i % lobes.length] : cc, sub = lobes.length ? k.lobeSub * s : R;
+      const u = r() * Math.PI * 2, v = Math.acos(2 * r() - 1), rr = sub * (0.45 + 0.55 * Math.pow(r(), 0.4));
+      p = new V3(Math.sin(v) * Math.cos(u) * rr * k.ax, Math.cos(v) * rr * k.ay, Math.sin(v) * Math.sin(u) * rr * k.az).add(lc);
+      if (!lobes.length && i % 3 === 0) p.add(new V3(Math.sin(seed + i) * 0.5 * s, 0, Math.cos(seed * 2 + i) * 0.5 * s));   // irregular silhouette
+    }
+    addCard(p, cc, cardSize * (0.8 + r() * 0.4), r, tint, Math.max(0.2, (p.y - y0) / (topY - y0)) * 1.65, phase, true, cone ? R : R * 1.0);
+  }
+  leafBuf = leafBufs[0];
+  return { base, h, top: cc };
+}
+function mergeGeos(list) {
+  let vc = 0, ic = 0; for (const g of list) { vc += g.attributes.position.count; ic += g.index ? g.index.count : g.attributes.position.count; }
+  const names = ['position', 'normal', 'uv'].concat(list[0].attributes.color ? ['color'] : []), out = new THREE.BufferGeometry(), idx = new Uint32Array(ic);
+  for (const n of names) {
+    const sz = list[0].attributes[n].itemSize, arr = new Float32Array(vc * sz); let o = 0;
+    for (const g of list) { arr.set(g.attributes[n].array, o); o += g.attributes[n].array.length; }
+    out.setAttribute(n, new THREE.BufferAttribute(arr, sz));
+  }
+  let vo = 0, io = 0;
+  for (const g of list) {
+    const n = g.attributes.position.count;
+    if (g.index) { for (let i = 0; i < g.index.count; i++) idx[io++] = g.index.array[i] + vo; }
+    else for (let i = 0; i < n; i++) idx[io++] = i + vo;
+    vo += n;
+  }
+  out.setIndex(new THREE.BufferAttribute(idx, 1)); return out;
+}
+function put(geo, m, x, y, z, parent = garden, cast = true, recv = true) {
+  const mesh = new THREE.Mesh(geo, m); mesh.position.set(x, y, z); mesh.castShadow = cast; mesh.receiveShadow = recv; parent.add(mesh); return mesh;
+}
+
+// World-scale box mapping (u along the long side), so textures keep their scale on long kerbs and slats
+function boxUV(geo, scale = 1) {
+  const p = geo.attributes.position, n = geo.attributes.normal, uv = geo.attributes.uv;
+  for (let i = 0; i < p.count; i++) {
+    const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i)), x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    if (ay >= ax && ay >= az) uv.setXY(i, x / scale, z / scale); else if (ax >= az) uv.setXY(i, z / scale, y / scale); else uv.setXY(i, x / scale, y / scale);
+  }
+  return geo;
+}
+// Repeat a lathe's texture around its circumference so the stone keeps its grain instead of stretching
+function latheUV(geo, pts, tile = 1.4) {
+  const uv = geo.attributes.uv, n = pts.length, len = [0];
+  for (let j = 1; j < n; j++) len.push(len[j - 1] + pts[j].distanceTo(pts[j - 1]));
+  for (let i = 0; i < uv.count; i++) { const j = i % n, rep = Math.max(1, Math.round(2 * Math.PI * pts[j].x / tile)); uv.setXY(i, uv.getX(i) * rep, len[j] / tile); }
+  return geo;
+}
+// Soft contact shadows: dark blobs under objects, merged into one mesh (see buildContactShadows)
+const aoList = [];
+function aoBlob(x, z, rx, rz = rx, rot = 0, a = 0.5) { aoList.push([x, z, rx, rz, rot, a]); }
+// Materials
+const M = {
+  stone: stdMat({ map: T.stone, bumpMap: T.stone, bumpScale: 1.4, roughness: 0.88, color: 0xffffff }),
+  kerb: stdMat({ map: T.stone, bumpMap: T.stone, bumpScale: 2.0, roughness: 0.95, color: 0xb4b0a6 }),
+  gravel: stdMat({ map: T.gravel, bumpMap: T.gravelH, bumpScale: 0.62, roughness: 0.95, color: 0xd9d3c6 }),
+  wood: stdMat({ map: T.wood, bumpMap: T.wood, bumpScale: 0.4, roughness: 0.72 }),
+  iron: stdMat({ color: 0x2c3533, roughness: 0.5, metalness: 0.6 }),
+  birch: stdMat({ map: T.birch, normalMap: A.bark_birch_n, roughness: 0.8, vertexColors: true }),
+  bark: stdMat({ map: T.bark, normalMap: A.bark_oak_n, roughness: 0.95, vertexColors: true }),
+  soil: stdMat({ color: 0xffffff, roughness: 1, map: A.soil, normalMap: A.soil_n }),
+  hedge: stdMat({ map: T.hedge, bumpMap: T.hedge, bumpScale: 3, roughness: 0.95, color: 0xffffff, vertexColors: true }),
+  metal: stdMat({ color: 0xc9cbc4, roughness: 0.22, metalness: 0.95 }),
+  glass: stdMat({ color: 0xf4ecd8, emissive: 0xffe2a8, emissiveIntensity: 0.1, roughness: 0.1, transparent: true, opacity: 0.45 }),
+};
+
+// Ground: a polar grid (dense near the seat, coarse far away). Inside the hedge the lawn texture is sampled at two
+// scales so it does not tile, and broad colour patches come from lawnTint, which the grass blades share.
+function lawnTint(x, z) {
+  const n = fbm(nA, x * 0.04 + 40, z * 0.04 + 40, 64, 3), p = fbm(nC, x * 0.15 + 50, z * 0.15 + 50, 64, 2);
+  const dry = Math.max(0, n - 0.56) * 1.6, lush = Math.max(0, 0.46 - n) * 1.4;
+  return [(0.9 + 0.5 * dry - 0.15 * lush) * (0.9 + 0.2 * p), (0.95 + 0.18 * dry + 0.1 * lush) * (0.9 + 0.2 * p), (0.85 - 0.2 * dry + 0.05 * lush) * (0.92 + 0.16 * p)];
+}
+{
+  const RINGS = 56, SEGS = 112, RMAX = 300, pos = [], cols = [], idx = [];
+  const ringR = i => i === 0 ? 0 : RMAX * Math.pow(i / RINGS, 1.75);
+  for (let i = 0; i <= RINGS; i++) for (let j = 0; j < SEGS; j++) {
+    const rr = ringR(i), a = (j + (i % 2) * 0.5) / SEGS * Math.PI * 2, x = Math.sin(a) * rr, z = Math.cos(a) * rr;
+    pos.push(x, groundY(x, z), z);
+    const lm = T.ground.userData.mean, t = lawnTint(x, z).map((v, k) => v * lm[k] * 1.15), out = Math.min(1, Math.max(0, (rr - 24) / 30));   // outside the hedge: rougher meadow, a little yellower
+    cols.push(t[0] * (1 + 0.12 * out), t[1] * (1 - 0.02 * out), t[2] * (1 - 0.1 * out));
+  }
+  for (let i = 0; i < RINGS; i++) for (let j = 0; j < SEGS; j++) {
+    const a = i * SEGS + j, b = i * SEGS + (j + 1) % SEGS, c = (i + 1) * SEGS + j, d = (i + 1) * SEGS + (j + 1) % SEGS;
+    if (i === 0) { idx.push(a, c, d); continue; }
+    if (i % 2 === 0) idx.push(a, c, d, a, d, b); else idx.push(a, c, b, b, c, d);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); g.setIndex(idx); g.computeVertexNormals();
+  const gm = terrainHook(A, stdMat({ vertexColors: true, roughness: 1 }));
+  const ground = new THREE.Mesh(g, gm); ground.receiveShadow = true; garden.add(ground);
+}
+function groundY(x, z) { const rr = Math.hypot(x, z); return rr > 28 ? (Math.sin(x * 0.045) * Math.cos(z * 0.04) * 3.2 + Math.sin(x * 0.013 + 1) * 4) * Math.min(1, (rr - 28) / 40) : 0; }
+// Gravel paths and pads
+// Blend the well-trodden centre into darker, mossy margins along the two main paths.
+M.gravel.onBeforeCompile = shader => {
+  shader.vertexShader = 'varying vec3 pathWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n pathWorld=(modelMatrix*vec4(transformed,1.)).xyz;');
+  shader.fragmentShader = 'varying vec3 pathWorld;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+    float worn = 1.0-smoothstep(0.25,1.12,abs(pathWorld.x)+0.06*sin(pathWorld.z*3.0));
+    float pathMask = smoothstep(3.35,3.8,abs(pathWorld.z+10.0))*(1.0-smoothstep(1.11,1.4,abs(pathWorld.x)));
+    vec3 surface = mix(diffuseColor.rgb*vec3(0.61,0.70,0.54),mix(diffuseColor.rgb,vec3(0.42,0.345,0.245),0.45),worn);
+    diffuseColor.rgb = mix(diffuseColor.rgb,surface,pathMask);`);
+};
+function gravelPlane(w, l, x, z, rot = 0) { const g = new THREE.PlaneGeometry(w, l).rotateX(-Math.PI / 2); g.attributes.uv.array.forEach((v, i, a) => { a[i] = v * (i % 2 ? l : w) / 1.5; }); const m = put(g, M.gravel, x, 0.012, z, garden, false); m.rotation.y = rot; return m; }
+gravelPlane(2.2, 6.6, 0, -3.3);
+gravelPlane(2.2, 8, 0, -17.5);
+gravelPlane(3.2, 2.6, 6.5, 7.0);
+for (const [cz, l] of [[-3.2, 6.4], [-17.6, 7.8]]) for (const sx of [-1, 1]) put(boxUV(new THREE.BoxGeometry(0.1, 0.06, l), 0.8), M.kerb, sx * 1.15, 0.03, cz);
+{
+  const g = new THREE.RingGeometry(2.25, 3.7, 72, 1).rotateX(-Math.PI / 2), p = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 1.5, p.getZ(i) / 1.5);
+  put(g, M.gravel, 0, 0.014, -10, garden, false);
+}
+// Fountain
+const FZ = -10;
+aoBlob(0, FZ, 3.5, 3.5, 0, 0.4);
+{
+  const basin = [[0.001, 0.0], [2.3, 0.0], [2.38, 0.08], [2.34, 0.48], [2.48, 0.56], [2.5, 0.68], [2.42, 0.72], [2.22, 0.72], [2.16, 0.64], [2.12, 0.3], [0.001, 0.3]].map(p => new THREE.Vector2(p[0], p[1]));
+  put(latheUV(new THREE.LatheGeometry(basin, 72), basin), M.stone, 0, 0, FZ);
+  const col = [[0.001, 0.3], [0.52, 0.3], [0.44, 0.42], [0.28, 0.56], [0.22, 0.95], [0.25, 1.25], [0.34, 1.36], [0.22, 1.48], [0.19, 1.68], [0.45, 1.76], [0.96, 1.96], [0.98, 2.05], [0.9, 2.08], [0.36, 2.0], [0.16, 2.02], [0.13, 2.18], [0.06, 2.26], [0.001, 2.27]].map(p => new THREE.Vector2(p[0], p[1]));
+  put(latheUV(new THREE.LatheGeometry(col, 48), col, 1.0), M.stone, 0, 0, FZ);
+}
+const waterMat = stdMat({ color: 0x2f5560, roughness: 0.04, metalness: 0.0, transparent: true, opacity: 0.9 });
+waterMat.onBeforeCompile = sh => {
+  sh.uniforms.uTime = U.time;
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vWP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; uniform float uTime;')
+    .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      vec2 q = vWP.xz - vec2( 0.0, ${FZ.toFixed(1)} ); float rr = length( q );
+      // Dark wetted rim and pale aeration where the twenty streams land.
+      float basin = 1.0-step(1.0,vWP.y);
+      float rim = smoothstep(0.86,1.0,rr/mix(0.9,2.15,basin));
+      float eddy = exp(-abs(rr-1.09)*15.0)*basin;
+      float plume = pow(max(0.0,cos(20.0*atan(q.y,q.x+0.00001))),4.0);
+      diffuseColor.rgb *= 1.0-0.38*rim;
+      diffuseColor.rgb += vec3(0.18,0.26,0.25)*eddy*(0.25+0.75*plume);
+      float a = sin( rr * 13.0 - uTime * 4.2 ) * exp( -rr * 0.35 );
+      a += sin( rr * 30.0 - uTime * 5.5 ) * exp( -abs( rr - 1.09 ) * 3.0 ) * 0.55;
+      float b = sin( vWP.x * 7.0 + uTime * 1.6 ) * sin( vWP.z * 8.0 - uTime * 1.3 );
+      vec2 dir = rr > 0.001 ? q / rr : vec2( 0.0 );
+      vec3 pn = normalize( vec3( dir.x * a * 0.09 + b * 0.035, 1.0, dir.y * a * 0.09 - b * 0.035 ) );
+      normal = normalize( ( viewMatrix * vec4( pn, 0.0 ) ).xyz );`);
+};
+put(mergeGeos([new THREE.CircleGeometry(2.15, 72).rotateX(-Math.PI / 2).translate(0, 0.56, 0), new THREE.CircleGeometry(0.9, 48).rotateX(-Math.PI / 2).translate(0, 2.03, 0)]), waterMat, 0, 0, FZ, garden, false);
+const NJ = Math.round(260 * Q.spray), NR = Math.round(700 * Q.spray), NS = Math.round(280 * Q.spray), NM = Math.round(160 * Q.spray), NP = NJ + NR + NS + NM;
+const pPos = new Float32Array(NP * 3), pCol = new Float32Array(NP * 4), pSize = new Float32Array(NP), pSeed = [];
+const sprayRandom = mulberry32(8917);
+const SPOUTS = 20;
+for (let i = 0; i < NP; i++) {
+  const sd = { a: sprayRandom() * Math.PI * 2, ph: sprayRandom(), sp: sprayRandom() };
+  if (i >= NJ && i < NJ + NR) sd.a = Math.round(sd.a / (Math.PI * 2 / SPOUTS)) * (Math.PI * 2 / SPOUTS) + (sprayRandom() - 0.5) * 0.07;   // distinct streams from the bowl rim
+  pSeed.push(sd);
+  pSize[i] = i < NJ ? 0.8 + sprayRandom() * 0.7 : i < NJ + NR ? 0.7 + sprayRandom() * 0.6 : i < NJ + NR + NS ? 0.5 + sprayRandom() * 0.5 : 2.6 + sprayRandom() * 1.6;
+  pCol[i * 4] = pCol[i * 4 + 1] = pCol[i * 4 + 2] = 1; pCol[i * 4 + 3] = 0;
+}
+const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 4)); pGeo.setAttribute('aSize', new THREE.BufferAttribute(pSize, 1));
+const dropMat = new THREE.PointsMaterial({ map: T.dot, color: 0xf2f9ff, size: 0.07, vertexColors: true, transparent: true, depthWrite: false });
+dropMat.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aSize;').replace('gl_PointSize = size;', 'gl_PointSize = size * aSize;'); };
+const drops = new THREE.Points(pGeo, dropMat);
+drops.position.set(0, 0, FZ); drops.frustumCulled = false; garden.add(drops);
+const fade = (u, a, b) => Math.min(1, u / a, (1 - u) / b);
+function updateFountain(t) {
+  for (let i = 0; i < NP; i++) {
+    const s = pSeed[i]; let x, y, z, al;
+    if (i < NJ) { // central jet, up and back into the top bowl
+      const life = 0.78, u = ((t / life) + s.ph) % 1, tt = u * life, r = 0.02 + (0.06 + 0.5 * s.sp) * tt;
+      y = Math.max(2.05, 2.26 + 2.5 * tt - 4.9 * tt * tt); x = Math.cos(s.a) * r; z = Math.sin(s.a) * r; al = 0.8 * fade(u, 0.08, 0.2);
+    } else if (i < NJ + NR) { // streams falling from the bowl rim into the basin
+      const life = 0.54, u = ((t / life) + s.ph) % 1, tt = u * life, r = 0.97 + (0.1 + 0.22 * s.sp) * tt;
+      y = Math.max(0.57, 2.04 - 4.9 * tt * tt); x = Math.cos(s.a) * r; z = Math.sin(s.a) * r; al = 0.75 * fade(u, 0.05, 0.08);
+    } else if (i < NJ + NR + NS) { // splashes where the water lands
+      const life = 0.5, u = ((t / life) + s.ph) % 1, tt = u * life, top = (i & 1) === 0;
+      const a = s.a, r0 = top ? 0.12 + 0.4 * s.sp : 1.12 + 0.3 * s.sp, r = r0 + (0.25 + 0.5 * s.sp) * tt;
+      y = (top ? 2.06 : 0.57) + 2.0 * tt - 4.9 * tt * tt; y = Math.max(top ? 2.06 : 0.57, y); x = Math.cos(a) * r; z = Math.sin(a) * r; al = 0.55 * fade(u, 0.04, 0.5);
+    } else { // fine mist drifting above the bowl, catching the light
+      const life = 3.4, u = ((t / life) + s.ph) % 1, tt = u * life, r = 0.15 + 0.5 * s.sp + 0.12 * tt;
+      y = 2.3 + 0.28 * tt + 0.1 * Math.sin(t * 0.8 + s.a * 3); x = Math.cos(s.a + t * 0.1) * r; z = Math.sin(s.a + t * 0.1) * r; al = 0.16 * fade(u, 0.3, 0.5);
+    }
+    pPos[i * 3] = x; pPos[i * 3 + 1] = y; pPos[i * 3 + 2] = z; pCol[i * 4 + 3] = al;
+  }
+  pGeo.attributes.position.needsUpdate = true; pGeo.attributes.color.needsUpdate = true;
+}
+// Benches
+function bench(x, z, faceX, faceZ) {
+  const g = new THREE.Group();
+  for (let k = 0; k < 5; k++) put(boxUV(new THREE.BoxGeometry(1.8, 0.035, 0.075), 1.2), M.wood, 0, 0.45, -0.17 + k * 0.088, g);
+  for (let k = 0; k < 3; k++) { const s = put(boxUV(new THREE.BoxGeometry(1.8, 0.075, 0.03), 1.2), M.wood, 0, 0.6 + k * 0.11, -0.23 - k * 0.025, g); s.rotation.x = -0.18; }
+  for (const lx of [-0.82, 0.82]) {
+    put(new THREE.BoxGeometry(0.05, 0.45, 0.05), M.iron, lx, 0.225, 0.16, g);
+    const back = put(new THREE.BoxGeometry(0.05, 0.92, 0.05), M.iron, lx, 0.44, -0.2, g); back.rotation.x = -0.12;
+    put(new THREE.BoxGeometry(0.05, 0.04, 0.42), M.iron, lx, 0.43, -0.02, g);
+    put(new THREE.BoxGeometry(0.055, 0.035, 0.36), M.iron, lx, 0.64, 0.02, g);
+  }
+  g.position.set(x, 0, z); g.rotation.y = Math.atan2(faceX - x, faceZ - z); garden.add(g);
+  aoBlob(x, z, 1.3, 0.7, g.rotation.y, 0.5);
+}
+bench(0, 0.1, 0, -10);
+bench(-5, -13.6, 0, -10); bench(5, -13.6, 0, -10); bench(-9.6, -4, 0, -4); bench(9.6, -6.5, 0, -6); bench(6.5, 7.7, 0, 0);
+// Lamp posts: three on the left, two on the right
+function lamp(x, z, sc = 0.88) {
+  const g = new THREE.Group();
+  const prof = [[0.001, 0], [0.15, 0], [0.15, 0.12], [0.09, 0.2], [0.06, 0.45], [0.047, 2.6], [0.07, 2.66], [0.07, 2.72], [0.001, 2.72]].map(p => new THREE.Vector2(p[0], p[1]));
+  put(new THREE.LatheGeometry(prof, 12), M.iron, 0, 0, 0, g);
+  put(new THREE.CylinderGeometry(0.15, 0.1, 0.36, 4, 1), M.glass, 0, 2.92, 0, g, false, false).rotation.y = Math.PI / 4;
+  put(new THREE.ConeGeometry(0.24, 0.18, 4), M.iron, 0, 3.19, 0, g).rotation.y = Math.PI / 4;
+  put(new THREE.SphereGeometry(0.035, 8, 6), M.iron, 0, 3.3, 0, g);
+  g.position.set(x, 0, z); g.scale.setScalar(sc); garden.add(g);
+  aoBlob(x, z, 0.5, 0.5, 0, 0.5);
+}
+[[-3.3, -3.7], [-4.6, -8.5], [-3, -17]].forEach(p => lamp(...p));
+[[2.8, -5.7], [4.6, -14]].forEach(p => lamp(...p));
+// Pergola with wind chimes, behind right
+{
+  const px = 6.5, pz = 7.0;
+  for (const [dx, dz] of [[-1.4, -0.8], [1.4, -0.8], [-1.4, 1.0], [1.4, 1.0]]) { put(new THREE.BoxGeometry(0.13, 2.45, 0.13), M.wood, px + dx, 1.225, pz + dz); aoBlob(px + dx, pz + dz, 0.4, 0.4, 0, 0.45); }
+  for (const dz of [-0.8, 1.0]) put(new THREE.BoxGeometry(3.4, 0.16, 0.1), M.wood, px, 2.4, pz + dz);
+  for (let k = 0; k < 8; k++) put(new THREE.BoxGeometry(0.07, 0.1, 2.4), M.wood, px - 1.55 + k * 0.44, 2.53, pz + 0.1);
+  const r = mulberry32(404), tint = new THREE.Color(0.9, 1.0, 0.85);
+  for (let i = 0; i < 130; i++) addCard(new V3(px + (r() - 0.5) * 3.2, 2.62 + r() * 0.25, pz + 0.1 + (r() - 0.5) * 2.2), new V3(px, 2.0, pz), 0.55, r, tint, 0.5, 1.3, false);
+  for (let i = 0; i < 24; i++) addCard(new V3(px - 1.45 + (r() - 0.5) * 0.3, 0.3 + r() * 2.2, pz + 1.0 + (r() - 0.5) * 0.3), new V3(px - 1.45, -2.5, pz + 1.0), 0.5, r, tint, 0.3, 2.1, false);
+}
+const chimes = new THREE.Group(); chimes.position.set(CHIME_POS.x, 2.32, CHIME_POS.z); scene.add(chimes);   // shared: an event source, so every place must give it something to hang from;
+{
+  put(new THREE.CylinderGeometry(0.004, 0.004, 0.15, 4), M.iron, 0, -0.075, 0, chimes, false);
+  put(new THREE.CylinderGeometry(0.09, 0.09, 0.02, 20), M.wood, 0, -0.16, 0, chimes);
+  const tubes = new THREE.Group(); tubes.position.y = -0.19; chimes.add(tubes); chimes.userData.tubes = tubes;
+  for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2, L = 0.22 + k * 0.045; put(new THREE.CylinderGeometry(0.011, 0.011, L, 10), M.metal, Math.cos(a) * 0.065, -L / 2 - 0.03, Math.sin(a) * 0.065, tubes); }
+}
+// Flower beds with leafy bases and edging
+const flowerCols = [0xf2c94c, 0xe0603f, 0xf7f3ea, 0xa47ad8, 0xee93b4, 0xf09a3e].map(c => new THREE.Color(c));
+function bed(x, z, r, seed) {
+  put(new THREE.CylinderGeometry(r, r, 0.14, 40), M.soil, x, 0.06, z, garden, false); aoBlob(x, z, r + 0.45, r + 0.45, 0, 0.4);
+  const edge = put(new THREE.TorusGeometry(r + 0.03, 0.06, 6, 48), M.kerb, x, 0.07, z); edge.rotation.x = Math.PI / 2;
+  const rnd = mulberry32(seed), tint = new THREE.Color(0.95, 1.05, 0.9);
+  for (let i = 0; i < Math.round(55 * r * r); i++) { const a = rnd() * 6.283, rr = Math.sqrt(rnd()) * (r - 0.12); addCard(new V3(x + Math.cos(a) * rr, 0.16 + rnd() * 0.18, z + Math.sin(a) * rr), new V3(x, 0.05, z), 0.36, rnd, tint, 0.25, seed, true, r); }
+  const n = Math.round(85 * r * r), o = new THREE.Object3D();
+  for (let i = 0; i < n; i++) {
+    const a = rnd() * 6.283, rr = Math.sqrt(rnd()) * (r - 0.1);
+    o.position.set(x + Math.cos(a) * rr, 0.3 + rnd() * 0.2, z + Math.sin(a) * rr); o.rotation.set((rnd() - 0.5) * 0.7, rnd() * 6.28, (rnd() - 0.5) * 0.7); o.scale.setScalar(0.75 + rnd() * 0.6);
+    o.updateMatrix(); flowerInst.push([o.matrix.clone(), flowerCols[Math.floor(rnd() * flowerCols.length)]]);
+  }
+}
+const BEDS = [[-3.1, -6.4, 1.1], [3.3, -8.2, 1.0], [-6.2, -1.2, 0.9]], flowerInst = [];
+BEDS.forEach((b, i) => bed(b[0], b[1], b[2], 100 + i));
+{   // all the flower heads in one instanced mesh
+  const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.13, 0.13).rotateX(-Math.PI / 2), stdMat({ map: T.flower, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.6 }), flowerInst.length);
+  flowerInst.forEach(([mx, c], i) => { im.setMatrixAt(i, mx); im.setColorAt(i, c); });
+  im.castShadow = true; im.receiveShadow = true; garden.add(im);
+}
+// Trees inside the hedge, then a distant tree line
+const NEAR_TREES = [[-7, 1, 1.05], [8, -6, 1.0], [-12, -9, 1.2], [-9, -19, 1.1], [-2, -21, 1.25], [7, -19.5, 1.15],
+  [13, -14, 1.05], [-15, -2, 1.2], [12, 3, 1.1], [-10, 9, 1.15], [2, 12, 1.0], [-4, 14, 1.2], [17, -4, 1.25], [-17, -13, 1.2]];
+// The two trees that hold the bird calls (first two) stay round so the sound sources sit inside foliage.
+const NEAR_KINDS = ['round', 'round', 'oak', 'tall', 'oak', 'birch', 'holm', 'birch', 'oak', 'tall', 'round', 'cone', 'holm', 'oak'];
+const KIND_CARDS = { round: 380, oak: 460, tall: 360, birch: 340, holm: 420, cone: 360 };
+NEAR_TREES.forEach((t, i) => tree(t[0], t[1], t[2], 500 + i * 13, Math.round(KIND_CARDS[NEAR_KINDS[i]] * Q.leaves), false, NEAR_KINDS[i]));
+{
+  const r = mulberry32(999), far = ['round', 'round', 'round', 'oak', 'oak', 'tall', 'tall', 'birch', 'holm', 'cone', 'cone'];
+  for (let i = 0; i < 46; i++) { const a = i / 46 * Math.PI * 2 + r() * 0.1, d = 31 + r() * 16, kd = far[Math.floor(r() * far.length)]; const tx = Math.sin(a) * d, tz = Math.cos(a) * d; tree(tx, tz, 1.3 + r() * 0.7, 2000 + i, Math.round(90 * Q.leaves), true, kd, groundY(tx, tz) - 0.1); }
+}
+const trunkMesh = new THREE.Mesh(mergeGeos(trunkGeos), M.bark); trunkMesh.castShadow = true; trunkMesh.receiveShadow = true; garden.add(trunkMesh);
+if (birchGeos.length) { const bm = new THREE.Mesh(mergeGeos(birchGeos), M.birch); bm.castShadow = true; bm.receiveShadow = true; garden.add(bm); }
+// Hedge: one continuous swept ring with a rounded top, uneven height, lumpy surface and a fringe of leaf cards
+const HEDGE_R = 24;
+// Gap in the hedge at front-left where the Letting Go trail enters
+const GAP_A = Math.atan2(-17, -17) + Math.PI * 2, GAP_HALF = 0.85, GAP_TAPER = 0.75;
+function gapScale(a) { return 1; const dm = Math.abs(Math.atan2(Math.sin(a - GAP_A), Math.cos(a - GAP_A))) * HEDGE_R; if (dm <= GAP_HALF) return 0; const t = Math.min(1, (dm - GAP_HALF) / GAP_TAPER); return Math.sqrt(1 - (1 - t) * (1 - t)); }
+{
+  const SEG = 520, prof = [[-0.55, 0], [-0.56, 0.45], [-0.57, 0.9], [-0.5, 1.2], [-0.34, 1.38], [-0.12, 1.46], [0.12, 1.46], [0.34, 1.38], [0.5, 1.2], [0.57, 0.9], [0.56, 0.45], [0.55, 0]];
+  const NP_ = prof.length, pos = [], uv = [], col = [], idx = [], len = [0];
+  for (let j = 1; j < NP_; j++) len.push(len[j - 1] + Math.hypot(prof[j][0] - prof[j - 1][0], prof[j][1] - prof[j - 1][1]));
+  const tiles = Math.round(2 * Math.PI * HEDGE_R / 2.5);
+  for (let i = 0; i <= SEG; i++) {
+    const a = i / SEG * Math.PI * 2, sa = Math.sin(a), ca = Math.cos(a);
+    const hs = 0.9 + 0.2 * fbm(nA, sa * 6 + 20, ca * 6 + 20, 4096, 3), gs = gapScale(a);   // slow change in height around the ring; gs closes the ends at the gap
+    for (let j = 0; j < NP_; j++) {
+      let off = prof[j][0], y = prof[j][1] * hs;
+      const wx = sa * (HEDGE_R + off), wz = ca * (HEDGE_R + off);
+      const nn = fbm(nB, wx * 0.9 + 10, y * 0.9 + wz * 0.9, 4096, 3) - 0.5, fine = nC(wx * 4.5, y * 4.5 + wz * 4.5, 4096) - 0.5;
+      const lump = y > 0.25 ? (nn * 0.3 + fine * 0.08) : 0;
+      off += lump * Math.sign(off || 1); y += y > 0.4 ? nn * 0.16 : 0;
+      off *= gs; y *= gs;
+      const R_ = HEDGE_R + off;
+      pos.push(sa * R_, y, ca * R_);
+      uv.push(i / SEG * tiles, len[j] / 2.5);
+      const ao = 0.5 + 0.5 * Math.min(1, y / 0.9), tone = 1 + fine * 0.5 + (y > 1.2 ? 0.1 : 0);
+      col.push(ao * tone * 0.95, ao * tone, ao * tone * 0.9);
+    }
+  }
+  for (let i = 0; i < SEG; i++) for (let j = 0; j < NP_ - 1; j++) { const a = i * NP_ + j, b = (i + 1) * NP_ + j; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx); g.computeVertexNormals();
+  const nrm = g.attributes.normal;   // close the seam
+  for (let j = 0; j < NP_; j++) { const a = j, b = SEG * NP_ + j; const x = nrm.getX(a) + nrm.getX(b), y = nrm.getY(a) + nrm.getY(b), z = nrm.getZ(a) + nrm.getZ(b), l = Math.hypot(x, y, z) || 1; nrm.setXYZ(a, x / l, y / l, z / l); nrm.setXYZ(b, x / l, y / l, z / l); }
+  const m = new THREE.Mesh(g, M.hedge); m.castShadow = true; m.receiveShadow = true; garden.add(m);
+  // leaf fringe breaks up the outline
+  const r = mulberry32(606), tint = new THREE.Color(0.8, 0.95, 0.7);
+  for (let i = 0; i < Q.hedgeCards; i++) {
+    const a = r() * Math.PI * 2, j = 2 + Math.floor(r() * 8), jj = Math.min(NP_ - 1, j + 1), f = r();
+    if (gapScale(a) < 0.9) continue;
+    const off = prof[j][0] + (prof[jj][0] - prof[j][0]) * f, y = (prof[j][1] + (prof[jj][1] - prof[j][1]) * f) * 0.95;
+    const p = new V3(Math.sin(a) * (HEDGE_R + off * 1.05), y + 0.02, Math.cos(a) * (HEDGE_R + off * 1.05));
+    addCard(p, new V3(Math.sin(a) * HEDGE_R, 0.35, Math.cos(a) * HEDGE_R), 0.3 * (0.8 + r() * 0.5), r, tint, 0.18, a * 9, false);
+  }
+}
+const leafMats = [T.leaf, T.leafB].map(map => {
+  // alpha to coverage: with MSAA (desktop and the headset) leaf edges get smooth, stable coverage instead of a hard cut
+  const m = stdMat({ map, alphaTest: 0.45, side: THREE.DoubleSide, vertexColors: true, roughness: 0.85, alphaToCoverage: true });
+  m.onBeforeCompile = sh => { swayHook(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', KEEP_NORMAL).replace('#include <alphatest_fragment>', A2C_TEST).replace('#include <lights_fragment_end>', LEAF_LIGHT); };
+  return m;
+});
+leafMats.forEach((leafMat, bi) => {
+  const b = leafBufs[bi]; if (!b.pos.length) return;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.nrm, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(b.col, 3));
+  g.setAttribute('aSway', new THREE.Float32BufferAttribute(b.sway, 1)); g.setAttribute('aPhase', new THREE.Float32BufferAttribute(b.phase, 1));
+  g.setIndex(b.idx); g.computeBoundingSphere();
+  const leaves = new THREE.Mesh(g, leafMat); leaves.castShadow = true; leaves.receiveShadow = true;
+  leaves.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leafMat.map, alphaTest: 0.45 });
+  garden.add(leaves);
+});
+// Trees for other places: vegetation(parent, ({ tree, addCard }) => { tree(x, z, scale, seed, cards, far, kind); ... })
+// builds the trunks and leaf cards made inside the callback into merged meshes under parent (same look and wind as the garden).
+function vegetation(parent, fn) {
+  const saved = [leafBufs, leafBuf, trunkGeos, birchGeos];
+  leafBufs = [mkBuf(), mkBuf()]; leafBuf = leafBufs[0]; trunkGeos = []; birchGeos = [];
+  try { fn({ tree, addCard, TREE_KINDS }); } finally {
+    var bufs = leafBufs, tg = trunkGeos, bg = birchGeos; [leafBufs, leafBuf, trunkGeos, birchGeos] = saved;
+  }
+  const out = new THREE.Group(); parent.add(out);
+  if (tg.length) { const m = new THREE.Mesh(mergeGeos(tg), M.bark); m.castShadow = m.receiveShadow = true; out.add(m); }
+  if (bg.length) { const m = new THREE.Mesh(mergeGeos(bg), M.birch); m.castShadow = m.receiveShadow = true; out.add(m); }
+  leafMats.forEach((leafMat, bi) => {
+    const b = bufs[bi]; if (!b.pos.length) return;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.nrm, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(b.col, 3));
+    g.setAttribute('aSway', new THREE.Float32BufferAttribute(b.sway, 1)); g.setAttribute('aPhase', new THREE.Float32BufferAttribute(b.phase, 1));
+    g.setIndex(b.idx); g.computeBoundingSphere();
+    const leaves = new THREE.Mesh(g, leafMat); leaves.castShadow = true; leaves.receiveShadow = true;
+    leaves.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leafMat.map, alphaTest: 0.45 });
+    out.add(leaves);
+  });
+  return out;
+}
+// The countryside beyond is part of the sky (realism/sky.js, backdrop 'hills').
+// Contact shadows and the dark line at the foot of the hedge
+if (Q.contactShadows) {
+  const pos = [], uv = [], col = [], idx = [];
+  aoList.forEach(([x, z, rx, rz, rot, a], i) => {
+    const c = Math.cos(rot), sn = Math.sin(rot);
+    for (const [cx, cz, u, v] of [[-1, -1, 0, 0], [1, -1, 1, 0], [1, 1, 1, 1], [-1, 1, 0, 1]]) {
+      const lx = cx * rx, lz = cz * rz; pos.push(x + lx * c + lz * sn, 0.03, z - lx * sn + lz * c); uv.push(u, v); col.push(0.04, 0.06, 0.03, a);
+    }
+    idx.push(i * 4, i * 4 + 2, i * 4 + 1, i * 4, i * 4 + 3, i * 4 + 2);
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); g.setIndex(idx);
+  const mk = o => new THREE.MeshBasicMaterial(Object.assign({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, o));
+  const m = new THREE.Mesh(g, mk({ map: T.aoDot })); m.renderOrder = 1; garden.add(m);
+  const rg = new THREE.RingGeometry(22.4, 25.6, 200, 3).rotateX(-Math.PI / 2), rc = [], rp = rg.attributes.position;
+  for (let i = 0; i < rp.count; i++) { const rr = Math.hypot(rp.getX(i), rp.getZ(i)); const f = Math.abs(rr - 24) / 1.6; rc.push(0.04, 0.06, 0.03, 0.5 * Math.max(0, 1 - f * f) * (0.3 + 0.7 * gapScale(Math.atan2(rp.getX(i), rp.getZ(i))))); }
+  rg.setAttribute('color', new THREE.Float32BufferAttribute(rc, 4)); rg.translate(0, 0.03, 0);
+  const rm = new THREE.Mesh(rg, mk({})); rm.renderOrder = 1; garden.add(rm);
+}
+let gardenGrass = null;
+const GRASS_EXCLUDE = Object.values(THEME_MODS).filter(m => m.grassExclude).map(m => m.grassExclude);
+// Grass: instanced blades (three triangles each) with wind in the vertex shader. Blades are densest around the seat and
+// get sparser but wider with distance, so the lawn stays closed at every range. Each blade starts from the ground's own
+// colour at the root (same texture mean and lawnTint patches) and lightens toward a softer, slightly yellower tip.
+{
+  const inGravel = (x, z) => (Math.abs(x) < 1.2 && z < 0.4 && z > -6.7) || Math.hypot(x, z - FZ) < 3.75 || (Math.abs(x) < 1.2 && z < -13.4 && z > -21.6)
+    || (Math.abs(x - 6.5) < 1.7 && Math.abs(z - 7) < 1.4) || BEDS.some(b => Math.hypot(x - b[0], z - b[1]) < b[2] + 0.08) || GRASS_EXCLUDE.some(f => f(x, z));
+  const N = Q.grass, off = [], shp = [], tnt = [], r = mulberry32(31), gm = T.ground.userData.mean; let n = 0;
+  while (n < N) {
+    const a = r() * Math.PI * 2, d = 0.35 + 22.3 * Math.pow(r(), 0.92), x = Math.sin(a) * d, z = Math.cos(a) * d;
+    if (Math.hypot(x, z) > 22.6 || inGravel(x, z)) continue;
+    const lt = lawnTint(x, z), patch = fbm(nC, x * 0.15 + 50, z * 0.15 + 50, 64, 2), wide = 0.5 + 0.085 * d, k = 1.1 * (0.85 + r() * 0.3);
+    off.push(x, 0, z); shp.push((0.022 + r() * 0.018) * wide, (0.08 + r() * 0.11) * (0.75 + patch * 0.6) * (1 + 0.012 * d), r() * Math.PI, r() * 6.28);
+    tnt.push(gm[0] * lt[0] * k * (0.9 + 0.2 * r()), gm[1] * lt[1] * k, gm[2] * lt[2] * k); n++;
+  }
+  gardenGrass = { off, shp, tnt };
+}
+// Bake the static garden props (benches, lamps, pergola, fountain, kerbs, gravel, soil) into one mesh per material:
+// the same objects, but a handful of draw calls instead of about 150 in each of the camera and shadow passes.
+{
+  const BAKE = new Set([M.stone, M.kerb, M.wood, M.iron, M.glass, M.gravel, M.soil, M.metal]), groups = new Map(), drop = [];
+  garden.updateMatrixWorld(true);
+  garden.traverse(o => {
+    if (!o.isMesh || o.isInstancedMesh || !BAKE.has(o.material)) return;
+    const key = o.material.uuid + (o.castShadow ? 'c' : '') + (o.receiveShadow ? 'r' : '');
+    if (!groups.has(key)) groups.set(key, { m: o.material, cast: o.castShadow, recv: o.receiveShadow, geos: [] });
+    const g = o.geometry.clone();
+    for (const n of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(n)) g.deleteAttribute(n);
+    g.applyMatrix4(o.matrixWorld); groups.get(key).geos.push(g); drop.push(o);
+  });
+  for (const o of drop) o.parent.remove(o);
+  for (const { m, cast, recv, geos } of groups.values()) { const mesh = new THREE.Mesh(mergeGeos(geos), m); mesh.castShadow = cast; mesh.receiveShadow = recv; garden.add(mesh); }
+  garden.children.filter(c => c.isGroup && !c.children.length).forEach(c => garden.remove(c));
+}
+// Pollen drifting in the light
+const NPOL = 260, polPos = new Float32Array(NPOL * 3), polSeed = [];
+{ const r = mulberry32(77); for (let i = 0; i < NPOL; i++) polSeed.push([(r() - 0.5) * 14, 0.4 + r() * 3, -r() * 12 + 3, r() * 6.28]); }
+const polGeo = new THREE.BufferGeometry(); polGeo.setAttribute('position', new THREE.BufferAttribute(polPos, 3));
+const pollen = new THREE.Points(polGeo, new THREE.PointsMaterial({ map: T.dot, color: 0xfff3cf, size: 0.012, transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending }));
+pollen.frustumCulled = false; scene.add(pollen);
+function updatePollen(t, wind) {
+  for (let i = 0; i < NPOL; i++) {
+    const s = polSeed[i], drift = t * (0.05 + 0.25 * wind);
+    polPos[i * 3] = s[0] + Math.sin(t * 0.21 + s[3]) * 0.6 + ((drift + s[3]) % 4) - 2;
+    polPos[i * 3 + 1] = s[1] + Math.sin(t * 0.33 + s[3] * 2) * 0.25;
+    polPos[i * 3 + 2] = s[2] + Math.cos(t * 0.17 + s[3]) * 0.6;
+  }
+  polGeo.attributes.position.needsUpdate = true;
+}
+// Butterfly
+const bfly = new THREE.Group(); bfly.visible = false; bfly.scale.setScalar(1.3); scene.add(bfly);
+const wingGeo = new THREE.PlaneGeometry(0.1, 0.1); wingGeo.rotateX(-Math.PI / 2); wingGeo.translate(0.05, 0, 0);
+const wingMat = stdMat({ map: T.wing, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.6 });
+const wR = new THREE.Mesh(wingGeo, wingMat), wL = new THREE.Mesh(wingGeo, wingMat); wL.scale.x = -1;
+const body = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.004, 0.06, 6).rotateX(Math.PI / 2), M.iron);
+wR.castShadow = wL.castShadow = true; bfly.add(wR, wL, body);
+
+// In-headset caption panel
+const capCanvas = document.createElement('canvas'); capCanvas.width = 1024; capCanvas.height = 256;
+const capCtx = capCanvas.getContext('2d');
+const capTex = new THREE.CanvasTexture(capCanvas); capTex.colorSpace = THREE.SRGBColorSpace;
+const capMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.325), new THREE.MeshBasicMaterial({ map: capTex, transparent: true, depthTest: false, fog: false, toneMapped: false }));
+capMesh.renderOrder = 10; capMesh.visible = false; scene.add(capMesh);
+function drawCapTexture(text) {
+  const c = capCtx; c.clearRect(0, 0, 1024, 256);
+  c.fillStyle = 'rgba(10,20,16,0.78)';
+  if (c.roundRect) { c.beginPath(); c.roundRect(8, 8, 1008, 240, 28); c.fill(); } else c.fillRect(8, 8, 1008, 240);
+  c.fillStyle = '#ffffff'; c.font = '500 40px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const words = text.split(' '), lines = []; let line = '';
+  for (const w of words) { const test = line ? line + ' ' + w : w; if (c.measureText(test).width > 940 && line) { lines.push(line); line = w; } else line = test; }
+  lines.push(line);
+  const lh = 52, y0 = 128 - (lines.length - 1) * lh / 2;
+  lines.slice(0, 4).forEach((l, i) => c.fillText(l, 512, y0 + i * lh));
+  capTex.needsUpdate = true;
+}
+
+/* ---------- Themes ---------- */
+// What a theme module gets. Event sources (EVENTS, CHIME_POS, the butterfly path) are fixed: a theme with its own place
+// must put something plausible at each of them, so the orienting measures stay comparable across themes.
+const themeCtx = {
+  THREE, scene, garden, renderer, camera, rig, HEAD, U, T, M, Q, sun, hemi, sky, SUN_DIR, FOG, A, skyDome,
+  stdMat, put, vegetation, groundY, addCard, aoBlob,
+  EVENTS, CHIME_POS, bflyCurve, chimes, FZ,
+  helpers: { mulberry32, valueNoise, fbm, nA, nB, nC, pixelTexture, canvasToTex, clamp255, smooth, envTrap, mergeGeos, KEEP_NORMAL, swayHook, boxUV, latheUV, lawnTint, A2C_TEST },
+  rockHook: (m, o) => rockHook(A, m, o), terrainHook: (m, o) => terrainHook(A, m, o),
+};
+themeCtx.grove = createConifers(themeCtx, A); themeCtx.tufts = createTufts(themeCtx, A);
+themeCtx.tufts(garden, gardenGrass, { every: 3, height: 1.2 }); gardenGrass = null;
+const themeInst = {};
+function cuesForTheme(id, cond) { const m = THEME_MODS[id]; return m ? cuesFromLines(m.lines[cond]) : CUES[cond]; }
+function activateTheme(id) {
+  const m = THEME_MODS[id];
+  if (m && !themeInst[id]) themeInst[id] = m.build(themeCtx);
+  for (const [k, inst] of Object.entries(themeInst)) { if (inst.group) inst.group.visible = k === id; if (k !== id) inst.update(null, 0, 'mindfulness', 0); }
+  garden.visible = pollen.visible = !(m && themeInst[id].ownPlace);
+  skyDome.setBackdrop((m && themeInst[id].backdrop) || 'hills');
+}
+const activeInst = () => themeInst[$('#theme').value] || null;
+
+/* ---------- Audio: recorded sounds with synthesised fallback ---------- */
+let actx = null, master = null, noiseBuf = null, narrationBuf = null, narrationSrc = null, narrationName = '';
+const SND = {}, SOUND_NAMES = ['ambience_forest', 'fountain_water', 'bird_left', 'bird_right', 'breeze', 'wind_chimes'];
+let loops = [];
+function ensureCtx() {
+  if (actx) return actx;
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+  actx = new AC(); master = actx.createGain(); master.gain.value = 0.9; master.connect(actx.destination);
+  noiseBuf = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate);
+  const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  return actx;
+}
+function decode(ab) { return new Promise((res, rej) => { try { const p = actx.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); } catch (e) { rej(e); } }); }
+const embeddedAudio = null;
+async function clipBytes(key) {
+  if (embeddedAudio) {
+    const raw = atob(embeddedAudio[key]), bytes = new Uint8Array(raw.length);
+    for(let i=0;i<raw.length;i++) bytes[i]=raw.charCodeAt(i);
+    return bytes.buffer;
+  }
+  const response = await fetch('../sounds/'+key);
+  if (!response.ok) throw Error(key);
+  return response.arrayBuffer();
+}
+async function loadSounds() {
+  const el = $('#stSounds');
+  if (!ensureCtx()) { el.textContent = 'Unavailable'; return; }
+  let ok = 0;
+  await Promise.all(SOUND_NAMES.map(async n => {
+    for (const ext of ['ogg', 'mp3']) {
+      try { SND[n] = await decode(await clipBytes(n+'.'+ext)); ok++; return; } catch (e) {}
+    }
+  }));
+  el.textContent = ok === SOUND_NAMES.length ? 'Recorded (6 files)' : ok ? `Recorded ${ok}/6, rest synthesised` : 'Synthesised';
+}
+function noise() { const s = actx.createBufferSource(); s.buffer = noiseBuf; s.loop = true; return s; }
+function setP(p, x, y, z) { if (p.positionX) { p.positionX.value = x; p.positionY.value = y; p.positionZ.value = z; } else p.setPosition(x, y, z); }
+function panner(x, y, z, ref = 3) {
+  const p = actx.createPanner(); p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = ref; p.rolloffFactor = 1; setP(p, x, y, z); return p;
+}
+function playBuf(buf, dest, gain, loop = false) {
+  const s = actx.createBufferSource(), g = actx.createGain(); s.buffer = buf; s.loop = loop; g.gain.value = gain;
+  s.connect(g).connect(dest); s.start(actx.currentTime + 0.03, loop ? Math.random() * buf.duration : 0); return { s, g };
+}
+function startAmbience() {
+  if (!actx) return; stopAmbience(0.01);
+  const t = actx.currentTime, fade = (node, to) => { node.g.gain.setValueAtTime(0.0001, t); node.g.gain.linearRampToValueAtTime(to, t + 3); };
+  const amb = (activeInst() && activeInst().ambience) || {}, wp = amb.water === undefined ? new V3(0, 1.0, FZ) : amb.water;
+  const fp = wp ? panner(wp.x, wp.y, wp.z, 2.5) : null; if (fp) fp.connect(master);
+  if (SND.ambience_forest) { const a = playBuf(SND.ambience_forest, master, 0, true); fade(a, 0.8); loops.push(a); }
+  else { const s = noise(), lp = actx.createBiquadFilter(), g = actx.createGain(); lp.type = 'lowpass'; lp.frequency.value = 450; s.connect(lp).connect(g).connect(master); s.start(); const a = { s, g }; fade(a, 0.03); loops.push(a); }
+  if (!fp) {}
+  else if (SND.fountain_water) { const a = playBuf(SND.fountain_water, fp, 0, true); fade(a, amb.waterGain || 1.3); loops.push(a); }
+  else { const s = noise(), bp = actx.createBiquadFilter(), g = actx.createGain(); bp.type = 'bandpass'; bp.frequency.value = 2400; bp.Q.value = 0.6; s.connect(bp).connect(g).connect(fp); s.start(); const a = { s, g }; fade(a, 0.22); loops.push(a); }
+}
+function stopAmbience(sec = 2.5) {
+  if (!actx) return; const t = actx.currentTime;
+  for (const l of loops) { try { l.g.gain.cancelScheduledValues(t); l.g.gain.setValueAtTime(l.g.gain.value, t); l.g.gain.linearRampToValueAtTime(0.0001, t + sec); l.s.stop(t + sec + 0.05); } catch (e) {} }
+  loops = [];
+}
+const _lp = new V3(), _lf = new V3(), _lu = new V3(), _lq = new THREE.Quaternion();
+function updateListener() {
+  if (!actx) return;
+  camera.getWorldPosition(_lp); camera.getWorldDirection(_lf); camera.getWorldQuaternion(_lq); _lu.set(0, 1, 0).applyQuaternion(_lq);
+  const L = actx.listener;
+  if (L.positionX) {
+    L.positionX.value = _lp.x; L.positionY.value = _lp.y; L.positionZ.value = _lp.z;
+    L.forwardX.value = _lf.x; L.forwardY.value = _lf.y; L.forwardZ.value = _lf.z;
+    L.upX.value = _lu.x; L.upY.value = _lu.y; L.upZ.value = _lu.z;
+  } else { L.setPosition(_lp.x, _lp.y, _lp.z); L.setOrientation(_lf.x, _lf.y, _lf.z, _lu.x, _lu.y, _lu.z); }
+}
+function birdCall(pos, which) {
+  if (!actx) return;
+  const p = panner(pos.x, pos.y, pos.z, 4); p.connect(master);
+  if (SND[which]) { playBuf(SND[which], p, 1.1); return; }
+  const g = actx.createGain(); g.gain.value = 1.3; g.connect(p);
+  const base = which === 'bird_right' ? 3500 : 2800, t0 = actx.currentTime + 0.05;
+  const phrase = (start, n) => {
+    for (let i = 0; i < n; i++) {
+      const t = start + i * 0.16, o = actx.createOscillator(), e = actx.createGain(), f = base * (1 + 0.04 * (i % 3));
+      o.type = 'sine'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.45, t + 0.05); o.frequency.exponentialRampToValueAtTime(f * 0.9, t + 0.1);
+      e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(0.35, t + 0.015); e.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+      o.connect(e).connect(g); o.start(t); o.stop(t + 0.13);
+    }
+  };
+  phrase(t0, 5); phrase(t0 + 1.4, 4); phrase(t0 + 3.0, 6);
+}
+function breezeSound() {
+  if (!actx) return;
+  const t0 = actx.currentTime + 0.05, p = panner(-8, 3, -4, 6); p.connect(master);
+  if (p.positionX) { p.positionX.setValueAtTime(-8, t0); p.positionX.linearRampToValueAtTime(8, t0 + 9); }
+  if (SND.breeze) { playBuf(SND.breeze, p, 1.3); return; }
+  const s = noise(), bp = actx.createBiquadFilter(), e = actx.createGain();
+  bp.type = 'bandpass'; bp.Q.value = 0.5; bp.frequency.setValueAtTime(380, t0); bp.frequency.linearRampToValueAtTime(900, t0 + 4); bp.frequency.linearRampToValueAtTime(480, t0 + 9);
+  e.gain.setValueAtTime(0.0001, t0); e.gain.linearRampToValueAtTime(0.55, t0 + 2.5); e.gain.setValueAtTime(0.55, t0 + 5.5); e.gain.linearRampToValueAtTime(0.0001, t0 + 9);
+  s.connect(bp).connect(e).connect(p); s.start(t0); s.stop(t0 + 9.2);
+}
+function chimeSound(pos) {
+  if (!actx) return;
+  const p = panner(pos.x, pos.y, pos.z, 3); p.connect(master);
+  if (SND.wind_chimes) { playBuf(SND.wind_chimes, p, 2.4); return; }
+  const g = actx.createGain(); g.gain.value = 0.5; g.connect(p);
+  const notes = [1046, 1175, 1397, 1568, 1760, 2093];
+  for (let k = 0; k < 9; k++) {
+    const t = actx.currentTime + 0.05 + k * 0.45 + Math.random() * 0.25, f = notes[Math.floor(Math.random() * notes.length)];
+    for (const [r, a] of [[1, 0.4], [2.76, 0.12], [5.4, 0.05]]) { const o = actx.createOscillator(), e = actx.createGain(); o.frequency.value = f * r; e.gain.setValueAtTime(0.0001, t); e.gain.linearRampToValueAtTime(a, t + 0.004); e.gain.exponentialRampToValueAtTime(0.0001, t + 2.2 / r); o.connect(e).connect(g); o.start(t); o.stop(t + 2.4); }
+  }
+}
+function playNarration() {
+  if (!actx || !narrationBuf) return;
+  narrationSrc = actx.createBufferSource(); narrationSrc.buffer = narrationBuf; narrationSrc.connect(master); narrationSrc.start();
+}
+function stopNarration() { if (narrationSrc) { try { narrationSrc.stop(); } catch (e) {} narrationSrc = null; } }
+function speak(text) {
+  if (!('speechSynthesis' in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text), vs = speechSynthesis.getVoices();
+    const v = vs.find(v => /en[-_]GB/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)); if (v) u.voice = v;
+    u.rate = 0.88; u.volume = 0.9; speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+/* ---------- Session state ---------- */
+const look = { yaw: 0, pitch: -0.05 };
+let S = { state: 'preview' };
+let lastRun = null;
+const els = {
+  hudState: $('#hudState'), hudTime: $('#hudTime'), caption: $('#caption'), bar: $('#bar'), track: $('#track'),
+  stState: $('#stState'), stTime: $('#stTime'), stCond: $('#stCond'), stSamples: $('#stSamples'), stEvent: $('#stEvent'),
+};
+function plannedDuration() {
+  const v = $('#dur').value;
+  if (v === 'audio') return narrationBuf ? narrationBuf.duration : 180;
+  return +v;
+}
+function drawTicks() {
+  els.track.querySelectorAll('.tick').forEach(t => t.remove());
+  for (const e of EVENTS) { const d = document.createElement('div'); d.className = 'tick'; d.style.left = (e.f * 100) + '%'; els.track.appendChild(d); }
+  if (S.state !== 'running') els.hudTime.textContent = '0:00 / ' + fmt(plannedDuration());
+}
+let xrOK = false;
+function setRunningUI(on) {
+  ['#pid', '#theme', '#cond', '#dur', '#voice', '#audioFile', '#startBtn', '#soundCheck'].forEach(s => { $(s).disabled = on; });
+  $('#vrBtn').disabled = on || !xrOK;
+  $('#stopBtn').hidden = !on;
+}
+function showCaption(text, st) {
+  S.capUntil = st + Math.max(5, Math.min(9, text.split(' ').length * 0.5));
+  if (S.voice === 'audio') return;
+  els.caption.textContent = text; els.caption.hidden = false;
+  drawCapTexture(text); S.capText = text;
+  if (S.voice === 'tts') speak(text);
+}
+function hideCaption() { els.caption.hidden = true; S.capText = null; capMesh.visible = false; }
+
+function startSession(mode) {
+  ensureCtx(); if (actx && actx.state !== 'running') actx.resume().catch(() => {});
+  let choice = $('#cond').value;
+  // An uploaded recording belongs to one script, so the arm must be chosen to match it: a hidden random draw could pair
+  // it with the other arm's visuals.
+  if (choice === 'random' && $('#voice').value === 'audio' && narrationBuf) { $('#xrNote').textContent = 'With an uploaded recording, choose the condition that matches it. "Random, hidden" cannot check which script the file contains.'; $('#cond').focus(); return false; }
+  const cond = choice === 'random' ? (Math.random() < 0.5 ? 'mindfulness' : 'control') : choice;
+  let voice = $('#voice').value; if (voice === 'audio' && !narrationBuf) voice = 'captions';
+  S = {
+    state: 'running', mode, cond, blinded: choice === 'random', voice,
+    pid: ($('#pid').value || 'P000').replace(/[^\w.-]/g, '_').slice(0, 24),
+    dur: plannedDuration(), t0: performance.now() / 1000, samples: [], events: [], cueIdx: 0, evIdx: 0, nextSample: 0,
+    theme: $('#theme').value, fx: {}, cues: cuesForTheme($('#theme').value, cond), startedAt: new Date().toISOString(), capUntil: 0,
+  };
+  look.yaw = 0; look.pitch = 0; if (mode === 'desktop') camera.rotation.set(0, 0, 0); perf = null;   // no trace of how the preview was dragged
+  hideCaption(); startAmbience();
+  if (voice === 'audio') playNarration();
+  setRunningUI(true);
+  els.stCond.textContent = S.blinded ? 'Hidden' : COND_LABEL[cond];
+  els.stEvent.textContent = 'None'; return true;
+}
+function fireEvent(ev, st) {
+  S.events.push({ id: ev.id, t: +st.toFixed(2) });
+  els.stEvent.textContent = ev.label;
+  if (ev.id === 'bird_left' || ev.id === 'bird_right') birdCall(ev.pos, ev.id);
+  else if (ev.id === 'breeze') { breezeSound(); S.fx.breeze = st; }
+  else if (ev.id === 'butterfly') S.fx.butterfly = st;
+  else if (ev.id === 'light') S.fx.light = st;
+  else if (ev.id === 'chimes') { chimeSound(ev.pos); S.fx.chimes = st; }
+}
+const _d = new V3();
+function sample(st) {
+  camera.getWorldDirection(_d);
+  S.samples.push({ t: +st.toFixed(3), yaw: +(Math.atan2(_d.x, -_d.z) * R2D).toFixed(2), pitch: +(Math.asin(Math.min(1, Math.max(-1, _d.y))) * R2D).toFixed(2) });
+}
+function endSession(reason) {
+  if (S.state !== 'running') return;
+  const st = Math.min(performance.now() / 1000 - S.t0, S.dur);
+  S.state = 'done'; S.endSt = st;
+  if (reason !== 'completed') { try { speechSynthesis.cancel(); } catch (e) {} }
+  stopNarration(); stopAmbience(); hideCaption(); setRunningUI(false);
+  const run = {
+    meta: {
+      participant: S.pid, condition: S.cond, conditionHiddenOnScreen: S.blinded, mode: S.mode === 'vr' ? 'headset' : 'screen',
+      plannedDurationS: +S.dur.toFixed(1), actualDurationS: +st.toFixed(1), completed: reason === 'completed', endReason: reason,
+      theme: THEME_MODS[S.theme] ? THEME_MODS[S.theme].metaLabel : 'Opening the Senses',
+      startedAt: S.startedAt, narration: S.voice === 'audio' ? 'uploaded audio: ' + narrationName : (THEME_MODS[S.theme] ? THEME_MODS[S.theme].scriptIds[S.cond] + ' intro and bridge' : 'placeholder') + (S.voice === 'tts' ? ', synthesised voice' : ', captions only'),
+      sounds: $('#stSounds').textContent, sampleRateHz: 10, version: VERSION,
+      ...(S.mode === 'vr' ? { display: perfMeta(), headsetInterruptions: S.breaks || [] } : {}),
+    },
+    samples: S.samples, events: S.events,
+  };
+  lastRun = run; renderResults(run, false);
+  els.stState.textContent = reason === 'completed' ? 'Finished' : 'Stopped early';
+  const xs = renderer.xr.getSession && renderer.xr.getSession();
+  if (xs) xs.end().catch(() => {});
+  else $('#results').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}
+
+/* ---------- Analysis ---------- */
+function analyse(run) {
+  const s = run.samples, n = s.length;
+  const out = { samples: n, durationS: n > 1 ? s[n - 1].t - s[0].t : 0 };
+  const dirs = s.map(r => dirFromYP(r.yaw, r.pitch));
+  let path = 0, turns = 0, inT = false, acc = 0;
+  const dwell = new Array(12).fill(0);
+  for (let i = 1; i < n; i++) {
+    const dt = Math.max(1e-3, s[i].t - s[i - 1].t), a = angDeg(dirs[i - 1], dirs[i]), v = a / dt;
+    path += a;
+    if (!inT) { if (v > 40) { inT = true; acc = a; } }
+    else { acc += a; if (v < 20) { if (acc >= 15) turns++; inT = false; } }
+    dwell[Math.floor((wrap(s[i].yaw) + 180) / 30) % 12] += dt;
+  }
+  if (inT && acc >= 15) turns++;
+  const mins = Math.max(out.durationS / 60, 1e-6);
+  let C = 0, Sn = 0, pm = 0, off = 0;
+  for (const r of s) { C += Math.cos(r.yaw * D2R); Sn += Math.sin(r.yaw * D2R); pm += r.pitch; if (Math.abs(wrap(r.yaw)) > 60) off++; }
+  const R = n ? Math.hypot(C, Sn) / n : 1; pm = n ? pm / n : 0;
+  let pv = 0; for (const r of s) pv += (r.pitch - pm) ** 2;
+  Object.assign(out, {
+    headRotationDeg: path, headRotationDegPerMin: path / mins,
+    yawCircularSDDeg: Math.sqrt(-2 * Math.log(Math.max(R, 1e-9))) * R2D,
+    pitchMeanDeg: pm, pitchSDDeg: n > 1 ? Math.sqrt(pv / (n - 1)) : 0,
+    headTurns: turns, headTurnsPerMin: turns / mins,
+    sectorsExplored: dwell.filter(d => d >= 1).length, offAxisPct: n ? off / n * 100 : 0,
+  });
+  const rows = [];
+  for (const e of run.events) {
+    const def = EV[e.id]; if (!def) continue;
+    const row = { id: e.id, label: def.label, onsetS: e.t, spatial: !!def.spatial, windowS: def.win };
+    if (def.spatial) {
+      const win = s.filter(r => r.t >= e.t && r.t <= e.t + def.win);
+      row.sourceAzimuthDeg = azOf(srcDir(def, 0));
+      if (win.length) {
+        const ang = r => angDeg(dirFromYP(r.yaw, r.pitch), srcDir(def, r.t - e.t));
+        row.angleAtOnsetDeg = ang(win[0]); row.eligible = row.angleAtOnsetDeg > 30;
+        let lat = null, minA = 180; for (const r of win) { const a = ang(r); minA = Math.min(minA, a); if (lat === null && a <= 30) lat = r.t - e.t; }
+        row.minAngleDeg = minA;
+        row.oriented = row.eligible ? lat !== null : null;
+        row.latencyS = row.eligible && lat !== null ? lat : null;
+      } else { row.eligible = false; row.oriented = null; row.latencyS = null; row.incomplete = true; }
+    }
+    rows.push(row);
+  }
+  out.events = rows;
+  const el = rows.filter(r => r.eligible);
+  out.orientedCount = el.filter(r => r.oriented).length; out.orientingEligible = el.length;
+  return out;
+}
+const r1 = x => x == null ? null : Math.round(x * 10) / 10;
+function fmtAz(a) { const s = Math.abs(a) > 150 ? ' (behind)' : ''; return Math.abs(a).toFixed(0) + '° ' + (a >= 0 ? 'right' : 'left') + s; }
+
+function renderResults(run, example) {
+  const A = analyse(run), m = run.meta;
+  $('#resFlag').hidden = !example;
+  $('#resMeta').textContent = example
+    ? 'Simulated 3-minute mindfulness session. Run a session to replace it.'
+    : `${m.participant} · ${COND_LABEL[m.condition]} · ${m.mode} · ${fmt(m.actualDurationS)} of ${fmt(m.plannedDurationS)}${m.completed ? '' : ' (stopped early)'}`;
+  const tiles = [
+    ['Head rotation', Math.round(A.headRotationDegPerMin) + '°/min', 'total ' + Math.round(A.headRotationDeg) + '°'],
+    ['Yaw dispersion', A.yawCircularSDDeg.toFixed(1) + '°', 'circular SD of yaw'],
+    ['Head turns', String(A.headTurns), A.headTurnsPerMin.toFixed(1) + ' per minute'],
+    ['Sectors explored', A.sectorsExplored + ' / 12', '30° sectors with ≥ 1 s dwell'],
+    ['Off-axis time', Math.round(A.offAxisPct) + '%', 'yaw more than 60° from ahead'],
+    ['Orienting to events', A.orientedCount + ' / ' + A.orientingEligible, 'scored spatial events'],
+  ];
+  $('#metrics').innerHTML = tiles.map(([k, v, s]) => `<div class="metric"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s}</span></div>`).join('');
+  $('#evRows').innerHTML = A.events.length ? A.events.map((r, i) => {
+    let pill = '<span class="pill na">Not scored</span>';
+    if (r.spatial) pill = r.incomplete ? '<span class="pill na">No data</span>' : !r.eligible ? '<span class="pill na">Already in view</span>' : r.oriented ? '<span class="pill yes">Yes</span>' : '<span class="pill no">No</span>';
+    return `<tr><td class="n">${i + 1}</td><td>${r.label}</td><td class="mono">${r.onsetS.toFixed(1)} s</td><td class="mono">${r.spatial ? fmtAz(r.sourceAzimuthDeg) : '—'}</td><td class="mono">${r.spatial && r.angleAtOnsetDeg != null ? r.angleAtOnsetDeg.toFixed(0) + '°' : '—'}</td><td>${pill}</td><td class="mono">${r.latencyS != null ? r.latencyS.toFixed(1) + ' s' : '—'}</td></tr>`;
+  }).join('') : '<tr><td colspan="7" class="note">No events were reached before the session stopped.</td></tr>';
+  const summary = {
+    meta: m,
+    measures: {
+      samples: A.samples, durationS: r1(A.durationS), headRotationDeg: r1(A.headRotationDeg), headRotationDegPerMin: r1(A.headRotationDegPerMin),
+      yawCircularSDDeg: r1(A.yawCircularSDDeg), pitchMeanDeg: r1(A.pitchMeanDeg), pitchSDDeg: r1(A.pitchSDDeg),
+      headTurns: A.headTurns, headTurnsPerMin: r1(A.headTurnsPerMin), sectorsExplored: A.sectorsExplored, offAxisPct: r1(A.offAxisPct),
+      orientedCount: A.orientedCount, orientingEligible: A.orientingEligible,
+    },
+    events: A.events.map(r => ({ id: r.id, onsetS: r.onsetS, spatial: r.spatial, windowS: r.windowS, sourceAzimuthDeg: r1(r.sourceAzimuthDeg), angleAtOnsetDeg: r1(r.angleAtOnsetDeg), minAngleDeg: r1(r.minAngleDeg), eligible: r.spatial ? r.eligible : null, oriented: r.spatial ? r.oriented : null, latencyS: r1(r.latencyS) })),
+    definitions: { headTurn: 'speed > 40 deg/s, ends < 20 deg/s, >= 15 deg', sector: '12 x 30 deg yaw, dwell >= 1 s', offAxis: '|yaw| > 60 deg', orienting: 'head within 30 deg of source in window; scored if > 30 deg at onset', yawSign: 'positive = right of ahead' },
+  };
+  $('#outJson').value = JSON.stringify(summary, null, 2);
+  $('#outCsv').value = 'participant,condition,mode,t_s,yaw_deg,pitch_deg\n' + run.samples.map(r => `${m.participant},${m.condition},${m.mode},${r.t},${r.yaw},${r.pitch}`).join('\n');
+  lastRun = run;
+  drawTrace(run);
+}
+
+function drawTrace(run) {
+  const c = $('#trace'), w = c.clientWidth, h = c.clientHeight; if (!w || !h) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2); c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const css = getComputedStyle(document.documentElement), col = k => css.getPropertyValue(k).trim();
+  const s = run.samples; const dur = Math.max(1, s.length ? s[s.length - 1].t : run.meta.plannedDurationS);
+  const L = 78, Rm = 10, T0p = 20, B = 24, pw = w - L - Rm, ph = h - T0p - B;
+  const X = t => L + Math.min(1, t / dur) * pw, Y = y => T0p + (1 - (y + 180) / 360) * ph;
+  g.font = '11px "IBM Plex Mono", ui-monospace, monospace'; g.textBaseline = 'middle';
+  g.strokeStyle = col('--line'); g.lineWidth = 1; g.fillStyle = col('--muted'); g.textAlign = 'right';
+  for (const [y, lab] of [[180, 'behind'], [90, '90° right'], [0, 'ahead'], [-90, '90° left'], [-180, 'behind']]) {
+    g.beginPath(); g.moveTo(L, Y(y) + 0.5); g.lineTo(w - Rm, Y(y) + 0.5); g.stroke(); g.fillText(lab, L - 8, Y(y));
+  }
+  const step = [5, 10, 15, 30, 60, 120, 180].find(st => dur / st <= 7) || 240;
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  for (let t = 0; t <= dur + 0.01; t += step) g.fillText(fmt(t), X(t), h - B + 6);
+  const ev = col('--event');
+  run.events.forEach((e, i) => {
+    const def = EV[e.id]; if (!def) return;
+    const x0 = X(e.t), x1 = X(Math.min(dur, e.t + def.win));
+    g.globalAlpha = 0.13; g.fillStyle = ev; g.fillRect(x0, T0p, Math.max(2, x1 - x0), ph); g.globalAlpha = 1;
+    g.fillStyle = ev; g.textAlign = 'left'; g.textBaseline = 'bottom'; g.font = '600 11px "IBM Plex Mono", ui-monospace, monospace';
+    g.fillText(String(i + 1), x0 + 3, T0p - 3);
+    if (def.spatial) {
+      g.strokeStyle = ev; g.lineWidth = 2; g.setLineDash([4, 3]); g.beginPath();
+      let prev = null;
+      for (let k = 0; k <= 24; k++) {
+        const tt = e.t + k / 24 * def.win; if (tt > dur) break;
+        const a = azOf(srcDir(def, tt - e.t));
+        if (prev === null || Math.abs(a - prev) > 180) g.moveTo(X(tt), Y(a)); else g.lineTo(X(tt), Y(a));
+        prev = a;
+      }
+      g.stroke(); g.setLineDash([]);
+    }
+  });
+  g.strokeStyle = col('--accent'); g.lineWidth = 1.6; g.lineJoin = 'round'; g.beginPath();
+  let prev = null;
+  for (const r of s) { const y = wrap(r.yaw); if (prev === null || Math.abs(y - prev) > 180) g.moveTo(X(r.t), Y(y)); else g.lineTo(X(r.t), Y(y)); prev = y; }
+  g.stroke();
+}
+
+/* ---------- Example data (simulated) ---------- */
+function simulateRun() {
+  const rnd = mulberry32(20261124), dur = 180;
+  const events = EVENTS.map(e => ({ id: e.id, t: +(e.f * dur).toFixed(2) }));
+  const plans = [];
+  for (let t = 6 + rnd() * 6; t < dur - 4; t += 9 + rnd() * 12) plans.push({ t, hold: 1.5 + rnd() * 3, yaw: (rnd() * 2 - 1) * 75, pitch: -8 + rnd() * 12 });
+  const lat = { bird_left: 1.3, butterfly: 0.9, chimes: 2.2 };
+  for (const e of events) { const d = EV[e.id]; if (d.spatial && lat[e.id] != null) plans.push({ t: e.t + lat[e.id], hold: d.moving ? d.win - 2 : 3.2, track: d, onset: e.t }); }
+  plans.sort((a, b) => a.t - b.t);
+  let yaw = 0, pitch = -4; const samples = [];
+  for (let i = 0; i <= dur * 10; i++) {
+    const t = i / 10; let act = null;
+    for (const p of plans) if (p.t <= t && t < p.t + p.hold) act = p;
+    let ty = 0, tp = -4;
+    if (act) { if (act.track) { const d = srcDir(act.track, t - act.onset); ty = azOf(d); tp = Math.asin(d.y) * R2D; } else { ty = act.yaw; tp = act.pitch; } }
+    yaw = wrap(yaw + wrapDiff(ty, yaw) * 0.16 + (rnd() - 0.5) * 1.2); pitch += (tp - pitch) * 0.12 + (rnd() - 0.5) * 0.6;
+    samples.push({ t: +t.toFixed(3), yaw: +yaw.toFixed(2), pitch: +pitch.toFixed(2) });
+  }
+  return { meta: { participant: 'EXAMPLE', condition: 'mindfulness', conditionHiddenOnScreen: false, mode: 'simulated', plannedDurationS: 180, actualDurationS: 180, completed: true, endReason: 'completed', startedAt: null, narration: 'placeholder', sampleRateHz: 10, version: VERSION }, samples, events };
+}
+
+/* ---------- Frame loop ---------- */
+const T0 = performance.now() / 1000;
+let lastVisualTime = T0;
+let uiTick = 0, lastShade = -1, shadowTick = false;
+const _cp = new V3(), _cf = new V3(), _tgt = new V3();
+// Frame times in the headset, for the export; foveation goes up a step when more than a tenth of the last 2 s of frames ran late.
+let perf = null;
+function trackFrameTime(now) {
+  if (!perf) { const xs = renderer.xr.getSession(), hz = (xs && xs.frameRate) || 72; perf = { hz, last: now, n: 0, sum: 0, sq: 0, late: 0, wn: 0, wl: 0, fov: FOV_START }; return; }
+  const dt = (now - perf.last) * 1000; perf.last = now; if (dt > 1000 || S.state !== 'running') return;
+  const late = dt > 1500 / perf.hz; perf.n++; perf.sum += dt; perf.sq += dt * dt; perf.late += late; perf.wn++; perf.wl += late;
+  if (perf.wn >= perf.hz * 2) { if (perf.wl > perf.wn * 0.1 && perf.fov < 1) { perf.fov = Math.min(1, +(perf.fov + 0.35).toFixed(2)); renderer.xr.setFoveation(perf.fov); } perf.wn = perf.wl = 0; }
+}
+function perfMeta() {
+  if (!perf || perf.n < 2) return null; const m = perf.sum / perf.n;
+  return { targetHz: perf.hz, frames: perf.n, frameMsMean: +m.toFixed(2), frameMsSD: +Math.sqrt(Math.max(0, (perf.sq - perf.n * m * m) / (perf.n - 1))).toFixed(2), lateFramesPct: +(perf.late / perf.n * 100).toFixed(1), foveationEnd: perf.fov };
+}
+// The headset's own origin can date from the last time someone recentred it, so each session is recentred on the wearer:
+// seat position, eye height (1.2 m in the scene) and forward direction are taken from the head pose, and the session
+// clock, events and head samples start on the next frame.
+let vrStart = null;
+function recentreThenStart(xf) {
+  if (vrStart === 'ready') { vrStart = null; renderer.xr.updateCamera(camera); startSession('vr'); return; }
+  const base = renderer.xr.getReferenceSpace(), pose = xf && base && xf.getViewerPose(base); if (!pose) return;
+  const p = pose.transform.position, q = pose.transform.orientation, fx = -2 * (q.x * q.z + q.w * q.y), fz = -(1 - 2 * (q.x * q.x + q.y * q.y)), half = Math.atan2(-fx, -fz) / 2;
+  renderer.xr.setReferenceSpace(base.getOffsetReferenceSpace(new XRRigidTransform({ x: p.x, y: p.y, z: p.z }, { x: 0, y: Math.sin(half), z: 0, w: Math.cos(half) })));
+  vrStart = 'ready';
+}
+function frame(_time, xf) {
+  const now = performance.now() / 1000, t = now - T0;
+  const frames = 60 * Math.min(0.1, Math.max(0, now - lastVisualTime)); lastVisualTime = now;
+  const presenting = renderer.xr.isPresenting;
+  if (presenting && vrStart) recentreThenStart(xf);
+  // In the headset, take this frame's head pose before anything reads it (three.js would only do so inside render(), so
+  // samples, spatial sound and captions would use the previous frame, and the first sample the desktop preview).
+  if (presenting) { renderer.xr.updateCamera(camera); trackFrameTime(now); } else camera.rotation.set(look.pitch, look.yaw, 0, 'YXZ');
+  let wind = 0, cloudOff = 260, chimeAmp = 0; bfly.visible = false;
+  if (S.state === 'running') {
+    const st = now - S.t0;
+    while (S.cueIdx < S.cues.length && st >= S.cues[S.cueIdx][0] * S.dur) { showCaption(S.cues[S.cueIdx][1], st); S.cueIdx++; }
+    while (S.evIdx < EVENTS.length && st >= EVENTS[S.evIdx].f * S.dur) { fireEvent(EVENTS[S.evIdx], st); S.evIdx++; }
+    if (st >= S.nextSample) { sample(st); S.nextSample += 0.1; if (S.nextSample < st) S.nextSample = st + 0.1; }
+    if (S.capText && st > S.capUntil) hideCaption();
+    if (S.fx.breeze != null) { const u = st - S.fx.breeze; if (u >= 0 && u < 9) wind = envTrap(u, 2.5, 3, 9); }
+    if (S.fx.light != null) { const u = st - S.fx.light; if (u >= 0) cloudOff = u < 10 ? 150 - 300 * smooth(u / 10) + 110 * (1 - smooth(u / 1.5)) : -150 - (u - 10) * 0.5; }
+    if (S.fx.chimes != null) { const u = st - S.fx.chimes; if (u >= 0 && u < 7) chimeAmp = envTrap(u, 0.3, 3, 7); }
+    if (S.fx.butterfly != null) {
+      const u = (st - S.fx.butterfly) / EV.butterfly.win;
+      if (u >= 0 && u <= 1) {
+        bfly.visible = true; bfly.position.copy(bflyCurve.getPointAt(u)); bfly.position.y += Math.sin(t * 6) * 0.05;
+        bfly.lookAt(bflyCurve.getPointAt(Math.min(1, u + 0.01)));
+        const a = Math.sin(t * 20) * 0.9; wR.rotation.z = a; wL.rotation.z = -a;
+      }
+    }
+    if (st >= S.dur) endSession('completed');
+  }
+  const ti = activeInst(); if (ti) ti.update(S.theme === $('#theme').value ? (S.state === 'running' ? Math.min(now - S.t0, S.dur) : S.state === 'done' ? S.endSt : null) : null, S.dur || 120, S.cond || 'mindfulness', t);
+  // cloud across the sun: shade follows how close it is to the sun
+  placeSunCloud(cloudOff);
+  const shade = 1 - 0.62 * smooth(1 - Math.abs(cloudOff) / 95);
+  if (Math.abs(shade - lastShade) > 0.002) {
+    lastShade = shade;
+    sun.intensity = SUN_I * shade; hemi.intensity = HEMI_I * (0.8 + 0.2 * shade);
+    for (const [m, base] of envMats) m.envMapIntensity = base * (0.7 + 0.3 * shade);
+    skyDome.uniforms.uDim.value = 0.85 + 0.15 * shade; skyDome.uniforms.uDisk.value = Math.max(0, (shade - 0.38) / 0.62);
+  }
+  U.time.value = t; U.wind.value = wind;
+  chimes.rotation.z = Math.sin(t * 1.3) * (0.015 + 0.12 * chimeAmp);
+  chimes.userData.tubes.rotation.x = Math.sin(t * 2.1) * (0.01 + 0.2 * chimeAmp);
+  chimes.userData.tubes.rotation.y += frames * (0.002 + 0.02 * chimeAmp);
+  // The clouds drift by up to 11 degrees over a long session, a function of session time so that every participant sees
+  // the same sky, and always away from the sun: only the scripted cloud ever crosses it.
+  if (S.state === 'running') skyDome.uniforms.uRot.value = 0.1 * (1 - Math.cos((now - S.t0) * 0.003)) / (2 * Math.PI);
+  if (garden.visible) { updateFountain(t); updatePollen(t, wind); }
+  updateListener();
+  if (presenting && S.capText) {
+    camera.getWorldPosition(_cp); camera.getWorldDirection(_cf); _cf.y = 0; if (_cf.lengthSq() < 1e-4) _cf.set(0, 0, -1); _cf.normalize();
+    _tgt.copy(_cp).addScaledVector(_cf, 1.6); _tgt.y -= 0.42;
+    if (!capMesh.visible) capMesh.position.copy(_tgt); else capMesh.position.lerp(_tgt, 1 - Math.pow(0.95, frames));
+    capMesh.lookAt(_cp); capMesh.visible = true;
+  } else capMesh.visible = false;
+  if (presenting) { renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = (shadowTick = !shadowTick); } else renderer.shadowMap.autoUpdate = true;   // slow scene: every second frame is enough
+  renderer.render(scene, camera);
+  if (now - uiTick > 0.25) {
+    uiTick = now;
+    if (S.state === 'running') {
+      const st = Math.min(now - S.t0, S.dur);
+      els.bar.style.width = (st / S.dur * 100) + '%';
+      els.hudTime.textContent = fmt(st) + ' / ' + fmt(S.dur);
+      els.hudState.textContent = (S.mode === 'vr' ? 'In headset' : 'Running') + (S.blinded ? '' : ' · ' + COND_LABEL[S.cond]);
+      els.stState.textContent = S.mode === 'vr' ? 'Running in headset' : 'Running on screen';
+      els.stTime.textContent = fmt(st); els.stSamples.textContent = S.samples.length;
+    } else {
+      els.hudState.textContent = S.state === 'done' ? 'Finished · drag to look' : 'Preview · drag to look';
+    }
+  }
+}
+
+/* ---------- Sizing ---------- */
+function resize() {
+  if (renderer.xr.isPresenting) return;
+  const w = viewport.clientWidth, h = viewport.clientHeight; if (!w || !h) return;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(viewport);
+resize();
+renderer.setAnimationLoop(frame);
+
+/* ---------- Input ---------- */
+let drag = null;
+canvas.addEventListener('pointerdown', e => {
+  if (renderer.xr.isPresenting) return;
+  drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); canvas.classList.add('dragging'); $('#dragHint').hidden = true;
+});
+canvas.addEventListener('pointermove', e => {
+  if (!drag) return;
+  look.yaw += (e.clientX - drag.x) * 0.0045; look.pitch = Math.max(-1.3, Math.min(1.3, look.pitch + (e.clientY - drag.y) * 0.0045));
+  drag = { x: e.clientX, y: e.clientY };
+});
+const endDrag = () => { drag = null; canvas.classList.remove('dragging'); };
+canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
+viewport.addEventListener('keydown', e => {
+  const k = { ArrowLeft: [0.09, 0], ArrowRight: [-0.09, 0], ArrowUp: [0, 0.07], ArrowDown: [0, -0.07] }[e.key];
+  if (!k) return; e.preventDefault(); look.yaw += k[0]; look.pitch = Math.max(-1.3, Math.min(1.3, look.pitch + k[1]));
+});
+$('#fsBtn').addEventListener('click', () => {
+  try { if (document.fullscreenElement) document.exitFullscreen(); else { const p = viewport.requestFullscreen && viewport.requestFullscreen(); if (p && p.catch) p.catch(() => {}); } } catch (e) {}
+});
+$('#setup').addEventListener('submit', e => { e.preventDefault(); startSession('desktop'); viewport.focus(); });
+$('#stopBtn').addEventListener('click', () => endSession('stopped by experimenter'));
+$('#dur').addEventListener('change', drawTicks);
+for (const m of Object.values(THEME_MODS)) { const o = document.createElement('option'); o.value = m.id; o.textContent = m.label; $('#theme').appendChild(o); }
+function syncTheme() {
+  const m = THEME_MODS[$('#theme').value];
+  $('#cond').querySelector('[value=mindfulness]').textContent = m ? m.condLabels.mindfulness : 'Mindfulness (open noticing)';
+  $('#cond').querySelector('[value=control]').textContent = m ? m.condLabels.control : 'Control (count and estimate)';
+  const dur = $('#dur'); if (dur.value !== 'audio') dur.value = m ? String(m.durationS || 120) : (dur.value === '120' ? '180' : dur.value);
+  activateTheme($('#theme').value); drawTicks();
+}
+$('#theme').addEventListener('change', syncTheme);
+syncTheme();
+$('#soundCheck').addEventListener('click', () => {
+  if (!ensureCtx()) return; actx.resume().catch(() => {});
+  camera.getWorldDirection(_cf); _cf.y = 0; _cf.normalize(); const right = new V3(-_cf.z, 0, _cf.x);
+  const left = HEAD.clone().addScaledVector(right, -4), rightP = HEAD.clone().addScaledVector(right, 4);
+  updateListener(); birdCall(left, 'bird_left'); setTimeout(() => birdCall(rightP, 'bird_right'), 3200);
+});
+$('#audioFile').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  const note = $('#xrNote');
+  try {
+    if (!ensureCtx()) throw new Error('no audio');
+    narrationBuf = await decode(await f.arrayBuffer()); narrationName = f.name.replace(/["\\\r\n]/g, '').slice(0, 80);
+    const o1 = $('#optAudioDur'), o2 = $('#optVoiceAudio');
+    o1.disabled = false; o1.textContent = 'Length of uploaded audio (' + fmt(narrationBuf.duration) + ')'; o2.disabled = false;
+    $('#dur').value = 'audio'; $('#voice').value = 'audio'; drawTicks();
+    note.textContent = 'Loaded "' + f.name + '". The session will run for the length of the file, with captions off.';
+  } catch (err) {
+    narrationBuf = null; note.textContent = 'That file could not be read as audio. Try an MP3, M4A or WAV file.';
+  }
+});
+
+/* ---------- WebXR ---------- */
+(async () => {
+  const note = $('#xrNote');
+  try { if (!('xr' in navigator)) throw new Error('none'); xrOK = await navigator.xr.isSessionSupported('immersive-vr'); } catch (e) { xrOK = false; }
+  $('#vrBtn').disabled = !xrOK || S.state === 'running';
+  if (!narrationBuf) note.textContent = xrOK
+    ? 'Headset ready. Sit, face forward, then press Start in VR.'
+    : 'No VR headset available in this view. On a Quest, open a hosted copy of this page in Meta Quest Browser (see the notes below).';
+})();
+$('#vrBtn').addEventListener('click', async () => {
+  if ($('#cond').value === 'random' && $('#voice').value === 'audio' && narrationBuf) { startSession('vr'); return; }   // shows why it cannot start
+  ensureCtx(); if (actx) actx.resume().catch(() => {});
+  try {
+    const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor'] });
+    if (sun.shadow.mapSize.x > Q.shadowVR) { sun.shadow.mapSize.set(Q.shadowVR, Q.shadowVR); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+    renderer.xr.setReferenceSpaceType('local');
+    await renderer.xr.setSession(session);
+    session.addEventListener('end', () => {
+      vrStart = null; if (S.state === 'running') endSession('left the headset view');
+      look.yaw = 0; look.pitch = -0.05; renderer.shadowMap.autoUpdate = true;
+      // three.js leaves the headset's pose, scale and field of view on the camera
+      camera.position.set(0, 0, 0); camera.rotation.set(0, 0, 0); camera.scale.set(1, 1, 1); camera.fov = 70; camera.zoom = 1; resize(); camera.updateProjectionMatrix();
+    });
+    // Taking the headset off or opening the system menu hides the page while the session clock runs on: note when.
+    session.addEventListener('visibilitychange', () => {
+      if (S.state !== 'running') return; const at = +(performance.now() / 1000 - S.t0).toFixed(1), b = S.breaks || (S.breaks = []);
+      if (session.visibilityState !== 'visible') { if (!b.length || b[b.length - 1].to != null) b.push({ from: at, to: null, state: session.visibilityState }); } else if (b.length && b[b.length - 1].to == null) b[b.length - 1].to = at;
+    });
+    vrStart = 'recentre';   // frame() starts the session
+  } catch (err) {
+    $('#xrNote').textContent = 'The headset session could not start (' + (err && err.message ? err.message : 'unknown error') + ').';
+  }
+});
+
+/* ---------- Exports ---------- */
+let framed = true; try { framed = window.self !== window.top; } catch (e) { framed = true; }
+document.querySelectorAll('.dl').forEach(b => { b.hidden = framed; });
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {
+  const ta = document.getElementById(b.dataset.copy), msg = document.getElementById(b.dataset.msg);
+  const fallback = () => { ta.focus(); ta.select(); msg.textContent = 'Selected. Press Ctrl+C or Cmd+C.'; };
+  try { navigator.clipboard.writeText(ta.value).then(() => { msg.textContent = 'Copied'; setTimeout(() => { msg.textContent = ''; }, 2000); }, fallback); } catch (e) { fallback(); }
+}));
+document.querySelectorAll('.dl').forEach(b => b.addEventListener('click', () => {
+  if (framed) return;
+  const isJson = b.dataset.dl === 'json', text = isJson ? $('#outJson').value : $('#outCsv').value;
+  const m = lastRun ? lastRun.meta : { participant: 'run' };
+  const name = `somavr_${m.participant}_${(m.startedAt || 'example').replace(/[:.]/g, '-')}.${isJson ? 'json' : 'csv'}`;
+  const url = URL.createObjectURL(new Blob([text], { type: isJson ? 'application/json' : 'text/csv' }));
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}));
+
+/* ---------- Boot ---------- */
+drawTicks();
+renderResults(simulateRun(), true);
+loadSounds();
+new ResizeObserver(() => lastRun && drawTrace(lastRun)).observe($('#trace'));
+const redraw = () => lastRun && drawTrace(lastRun);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
+new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
+</script>
+</html>
