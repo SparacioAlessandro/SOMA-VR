@@ -86,8 +86,12 @@ pixelTexture, canvasToTex, clamp255, smooth, envTrap, mergeGeos, KEEP_NORMAL, sw
   `hands: false` drops the body's hands when a theme draws its own. Optional pose keys `gL`, `gR` (finger curl, 0 to 1) and `tL`, `tR` (thumbs).
 - `stdMat` returns the cheaper Lambert material for matt surfaces (roughness 0.69 or more, no transparency) and Standard otherwise.
 - Blinks happen at fixed session times, the same in both arms.
-- Known differences between the arms, kept because the scripts differ: in the river the man releases a stone and stands with
-  hanging hands, while in the control he plants a staff and keeps both hands on it, so his arms stay in front of him. On the bench a
-  bird breathes in one arm and a scale stands still in the other. The control also has a small wooden case on the thigh.
-- The river script speaks of fast water and a hard current. The picture shows a slow, knee-deep stream on purpose (nobody should
-  look at risk), so words and picture differ there. Changing the script is a decision for the SOMA team.
+- Known differences between the arms are listed in `SCIENTIFIC_FIDELITY_AUDIT.md`.
+
+## Added in 0.12 (river)
+
+- `letting_go_river_place.js` owns the river: `FLOW_V` (m/s) is the one speed for foam, ripples and everything that floats; `pathAt(s)` is the streamline through the actor;
+  `BOULDER` is part of the merged rocks and is never animated; `boulderAt(x, z)` gives its real surface, used once to place the hands.
+- Beats are written in seconds of a 120 s session. Other lengths start each beat at the same fraction; longer sessions do not play the acts in slow motion.
+- Pose key `sh` raises both shoulders (m). `clothHook` (realism/materials.js) adds folds and knit to vertex-coloured clothes.
+- Do not make the water calmer, brighter or slower at the release: that the river stays the same is the point of the scene.

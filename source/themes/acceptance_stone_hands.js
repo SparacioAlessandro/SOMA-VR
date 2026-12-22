@@ -5,6 +5,7 @@
 // All poses are a pure function of session time. Contacts are solved once at build time against the objects' own
 // signed-distance fields (the same fields that made their meshes) and measured on the skinned hand vertices.
 import * as THREE from '../../vendor/three.module.js';
+import { clothHook } from '../realism/materials.js';
 import { createHand, skinMaterial, createSeatedBody, HB, FINGERS, THUMB, HP, mixHP, addHP, smooth, lerp, clamp01 } from './hands.js';
 import { createStone, createRecorder, BTN, topAt, endAt } from './acceptance_stone_props.js';
 import { createSeatedBody as createSeatedBodyLocal } from './acceptance_stone_body.js';
@@ -59,6 +60,7 @@ function skinTense(stdMat) {
       #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => 'accept-skin';
+  clothHook(m);
   return { mat: m, uW };
 }
 // per-vertex weight of the parts that blanch in a hard grip: the knuckles (MCP and PIP, back of the hand) and two

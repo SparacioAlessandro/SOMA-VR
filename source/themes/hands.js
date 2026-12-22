@@ -7,6 +7,7 @@
 // The left hand is the mirror image (thumb towards -X). Joint rotations: flexion is +X rotation of a finger bone
 // (towards the palm), spread is a rotation about the bone's Y.
 import * as THREE from '../../vendor/three.module.js';
+import { clothHook } from '../realism/materials.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion;
 export const clamp01 = x => Math.min(1, Math.max(0, x));
 export const smooth = x => { x = clamp01(x); return x * x * (3 - 2 * x); };
@@ -394,7 +395,7 @@ export function skinMaterial(stdMat, o = {}) {
       #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => 'gentle-skin';
-  return m;
+  clothHook(m); return m;
 }
 
 /* ------------------------------------------------------------------ the participant's seated body ------------------------------------------------------------------ */
@@ -447,7 +448,7 @@ export function createSeatedBody(ctx, o = {}) {
   }
   const all = geos.map(g => { const n = g.toNonIndexed ? g : g; return n; });
   const merged = mergeStatic(all);
-  const mat = ctx.stdMat({ vertexColors: true, roughness: 0.92, metalness: 0 });
+  const mat = ctx.stdMat({ vertexColors: true, roughness: 0.92, metalness: 0 }); clothHook(mat, { fold: 1.5 });
   const mesh = new THREE.Mesh(merged, mat); mesh.castShadow = true; mesh.receiveShadow = true;
   return { mesh, shoulders: [new V3(-0.18, seatY + 0.55, tz + 0.01), new V3(0.18, seatY + 0.55, tz + 0.01)], triangles: merged.index.count / 3 };
 }

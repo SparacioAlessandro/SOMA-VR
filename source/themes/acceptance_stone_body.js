@@ -2,6 +2,7 @@
 // thigh tube tapers into the knee and the knee caps are flattened (y scale 0.6), so they do not read as two domes when
 // the participant looks down at the hands.
 import * as THREE from '../../vendor/three.module.js';
+import { clothHook } from '../realism/materials.js';
 import { CLOTH, mergeStatic } from './hands.js';
 const V3 = THREE.Vector3;
 const lin = hex => { const c = new THREE.Color().setHex(hex); return [c.r, c.g, c.b]; };
@@ -52,7 +53,7 @@ export function createSeatedBody(ctx, o = {}) {
   }
   const all = geos.map(g => { const n = g.toNonIndexed ? g : g; return n; });
   const merged = mergeStatic(all);
-  const mat = ctx.stdMat({ vertexColors: true, roughness: 0.92, metalness: 0 });
+  const mat = ctx.stdMat({ vertexColors: true, roughness: 0.92, metalness: 0 }); clothHook(mat, { fold: 1.5 });
   const mesh = new THREE.Mesh(merged, mat); mesh.castShadow = true; mesh.receiveShadow = true;
   return { mesh, shoulders: [new V3(-0.18, seatY + 0.55, tz + 0.01), new V3(0.18, seatY + 0.55, tz + 0.01)], triangles: merged.index.count / 3 };
 }

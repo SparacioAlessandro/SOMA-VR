@@ -130,7 +130,7 @@ code{font-family:var(--font-mono);font-size:.85em}
 <header class="top">
   <div class="wrap">
     <span class="mark">SOMA-VR</span>
-    <span class="tag">Prototype 0.11.1 · themes</span>
+    <span class="tag">Prototype 0.12 · themes</span>
     <p class="sub">Seated scenes for short SOMA sessions. Both conditions share the same place; the narration and one key action differ. Head direction is logged at 10 Hz.</p>
   </div>
 </header>
@@ -248,11 +248,11 @@ code{font-family:var(--font-mono);font-size:.85em}
 
   <section class="notes" aria-label="About this prototype">
     <h2>About this prototype</h2>
-    <p>Version 0.11.1. Event downloads now include timing and coverage. The people now have real proportions, faces, clothes and hands, and blink. Drawing is much lighter, and the page lowers its resolution by itself when a computer struggles. In the headset the session waits until the participant presses the trigger. Results now say how completely each event was observed. The river in Letting Go is a slow, knee-deep stream. It is a prototype for checking the design and the data pipeline, not yet for data collection.</p>
+    <p>Version 0.12. The river scene in Letting Go is new: a man clings to a boulder against the current, lets go and floats with the water; in the control he wades the same way with a compass staff. The backpack looks and moves like a heavy one. Results say how completely each event was observed, and event downloads include timing and coverage. In the headset the session waits until the participant presses the trigger. It is a prototype for checking the design and the data pipeline, not yet for data collection.</p>
     <p>For every theme except Opening the Senses, start with the two-minute introduction. Longer settings stretch the same choreography and captions. Check the sound status before starting.</p>
     <h3>New themes</h3>
     <ul>
-      <li><b>Letting Go, river</b> (SOMA-M-T05B, SOMA-C-T05B): from a boulder on the bank, the participant watches a man standing knee-deep in a slow stream. He sets down and lets go of a heavy stone (mindfulness) or takes a water reading (control) at the same moment.</li>
+      <li><b>Letting Go, river</b> (SOMA-M-T05B, SOMA-C-T05B): from a boulder on the bank, the participant watches a man chest-deep in a mountain river. In the mindfulness arm he holds on to a large rock against the current, opens his hands, lies back and floats downstream; the rock and the river stay the same. In the control he stands in the same place with a compass staff, sets a new line and wades the same path at the same speed, checking and correcting his course.</li>
       <li><b>Patience, seed</b> (SOMA-M-T03A, SOMA-C-T03A): a gardener kneels at a raised bed. The watering and the waiting are shared; only the key action differs.</li>
       <li><b>Acceptance, stone</b> (SOMA-M-T04B, SOMA-C-T04B): the participant's own arm holds a stone (mindfulness) or a small field recorder (control) over a quiet courtyard garden.</li>
     </ul>
@@ -336,7 +336,7 @@ const QUALITY = {
 };
 const qLow = new URLSearchParams(location.search).get('q') === 'low';
 const Q = qLow ? QUALITY.low : QUALITY.high;
-const VERSION = '0.11.1' + (qLow ? ' (low graphics)' : '');
+const VERSION = '0.12' + (qLow ? ' (low graphics)' : '');
 const $ = s => document.querySelector(s);
 const R2D = 180 / Math.PI, D2R = Math.PI / 180;
 const V3 = THREE.Vector3;

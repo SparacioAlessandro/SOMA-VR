@@ -53,3 +53,19 @@ export function terrainHook(A, mat, { turf = 1.5, soil = 1.3, canopy = 74, fores
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.indirectSpecular *= 0.25; reflectedLight.directSpecular *= 0.3;');
   });
 }
+// Cloth: soft folds and a fine knit on vertex-coloured clothes (skin, recognised by its warm colour, is left alone). The
+// pattern is fixed to the garment (bind-pose position), so it moves with the arm.
+export function clothHook(mat, { fold = 1, knit = 1 } = {}) {
+  return chain(mat, sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vClP;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vClP = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vClP;
+      float clothH( vec3 p ) { float w = sin( p.x * 31.0 + 2.0 * sin( p.z * 19.0 ) + p.y * 13.0 ) * sin( p.z * 27.0 + 1.7 * sin( p.y * 23.0 + p.x * 11.0 ) ); return w * w * sign( w ) * 0.0034 * ${fold.toFixed(2)} + 0.0016 * ${fold.toFixed(2)} * sin( p.z * 58.0 + 3.0 * sin( p.x * 24.0 + p.y * 17.0 ) ); }`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        { float clM = 1.0 - smoothstep( 1.18, 1.4, vColor.r / max( vColor.g, 1e-3 ) );
+          if ( clM > 0.0 ) { float hh = clothH( vClP ); float kn = sin( ( vClP.x + vClP.y ) * 900.0 ) * sin( vClP.z * 1100.0 ) * ${knit.toFixed(2)} * ( 1.0 - smoothstep( 0.35, 1.1, length( vViewPosition ) ) );
+            vec3 sx = dFdx( -vViewPosition ), sy = dFdy( -vViewPosition ); vec3 r1 = cross( sy, normal ), r2 = cross( normal, sx ); float dt = dot( sx, r1 );
+            vec3 gr = sign( dt ) * ( dFdx( hh ) * r1 + dFdy( hh ) * r2 ); normal = normalize( mix( normal, normalize( abs( dt ) * normal - gr ), clM ) );
+            diffuseColor.rgb *= 1.0 + clM * ( 0.07 * kn + 14.0 * hh ); } }`);
+  });
+}

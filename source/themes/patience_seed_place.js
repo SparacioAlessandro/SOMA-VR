@@ -164,18 +164,25 @@ export function buildPlace(ctx, group, H, layout) {
   const plants = [], r = mulberry32(17);
   const ico = (rad, det = 1) => { const g = new THREE.IcosahedronGeometry(rad, det); g.deleteAttribute('uv'); return g; };
   const addPlant = (g, hex, fn) => { if (g.index) g = g.toNonIndexed(); g.deleteAttribute('uv'); plants.push(paint(g, hex, fn)); };
-  const lettuce = (x, y, z, s) => {
-    for (let k = 0; k < 6; k++) {
-      const a = k / 6 * Math.PI * 2 + r(), g = ico(0.07 * s, 0); g.scale(1, 0.55, 1.25); g.rotateX(-0.5); g.rotateY(a);
-      g.translate(x + Math.sin(a) * 0.05 * s, y + 0.035 * s, z + Math.cos(a) * 0.05 * s);
-      addPlant(g, k % 2 ? 0x7d9a4a : 0x8fa656, (px, py) => 0.75 + 0.5 * clamp01((py - y) / (0.08 * s)));
+  // one leaf: a cupped blade with a wavy edge, seen from both sides; `up` 0 lies open, 1 stands and curls inwards
+  const leafGeo = (len, wid, up, wav, sd) => {
+    const U = 2, V = 4, pos = [], idx = [];
+    for (let j = 0; j <= V; j++) for (let i = 0; i <= U; i++) {
+      const v = j / V, u = i / U * 2 - 1, w = wid * Math.pow(Math.sin(Math.PI * Math.min(0.97, 0.12 + 0.86 * v)), 0.6), a = up * 1.25 + (up > 0.5 ? 0.9 : -0.75) * v * v;
+      const edge = Math.abs(u) ** 3 * wav * Math.sin(v * 11 + sd + u * 2);
+      pos.push(u * w, len * v * Math.sin(Math.max(0.05, 0.35 + a * 0.8)) + 0.35 * w * u * u + edge, len * v * Math.cos(Math.max(0.05, 0.35 + a * 0.8)));
     }
-    const h = ico(0.05 * s, 1); h.scale(1, 0.8, 1); h.translate(x, y + 0.05 * s, z); addPlant(h, 0xa8b968);
+    for (let j = 0; j < V; j++) for (let i = 0; i < U; i++) { const a = j * (U + 1) + i, b = a + 1, c = a + U + 1, d = c + 1; idx.push(a, c, b, b, c, d, a, b, c, b, d, c); }
+    const f = new THREE.BufferGeometry(); f.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); f.setIndex(idx); const g = f.toNonIndexed(); g.computeVertexNormals();
+    // smooth across the blade: both faces use the blade's mean normal, bent upwards, so it shades like a thin leaf
+    const n = g.attributes.normal; for (let i = 0; i < n.count; i++) { const q = new THREE.Vector3(n.getX(i) * 0.6, Math.abs(n.getY(i)) + 0.35, n.getZ(i) * 0.6).normalize(); n.setXYZ(i, q.x, q.y, q.z); } return g;
   };
-  const cabbage = (x, y, z, s) => {
-    const h = ico(0.11 * s, 1); h.scale(1, 0.85, 1); h.translate(x, y + 0.09 * s, z); addPlant(h, 0x8a9e86, (px, py) => 0.8 + 0.4 * clamp01((py - y) / (0.2 * s)));
-    for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2 + r(), g = ico(0.1 * s, 0); g.scale(1.2, 0.3, 0.8); g.rotateZ(0.5); g.rotateY(a); g.translate(x + Math.cos(a) * 0.11 * s, y + 0.05 * s, z - Math.sin(a) * 0.11 * s); addPlant(g, 0x6f8a6c); }
-  };
+  const rosette = (x, y, z, s, rings, hexes) => { for (const [n, len, wid, up, wav, ho] of rings) for (let k = 0; k < n; k++) {
+    const g = leafGeo(len * s * (0.9 + 0.2 * r()), wid * s, up, wav * s, r() * 6); g.rotateY((k + 0.5 * up) / n * Math.PI * 2 + r() * 0.35); g.translate(x, y + ho * s, z);
+    addPlant(g, hexes[k % hexes.length], (px, py, pz) => { const d = Math.hypot(px - x, pz - z) / (len * s); return 0.55 + 0.6 * clamp01((py - y) / (0.12 * s)) + 0.15 * clamp01(d); }); } };
+  const lettuce = (x, y, z, s) => rosette(x, y, z, s, [[7, 0.15, 0.062, 0.12, 0.016, 0.0], [6, 0.115, 0.05, 0.55, 0.014, 0.01], [4, 0.075, 0.036, 0.95, 0.01, 0.02]], [0x86a24c, 0x93ad58, 0x7c9846]);
+  const cabbage = (x, y, z, s) => { const h = ico(0.085 * s, 3); h.scale(1, 0.9, 1); h.translate(x, y + 0.09 * s, z); addPlant(h, 0x93a98c, (px, py) => 0.7 + 0.4 * clamp01((py - y) / (0.18 * s)));
+    rosette(x, y, z, s, [[7, 0.23, 0.095, 0.15, 0.014, 0.0], [6, 0.17, 0.085, 0.62, 0.012, 0.01]], [0x6f8c70, 0x7b977a, 0x688468]); };
   const seedling = (x, y, z, s, yaw) => {   // stem and two seed leaves
     const st = new THREE.CylinderGeometry(0.0025 * s, 0.003 * s, 0.05 * s, 4); st.translate(x, y + 0.025 * s, z); addPlant(st, 0x8aa05a);
     for (const sd of [-1, 1]) { const l = ico(0.014 * s, 0); l.scale(1.5, 0.35, 0.9); l.translate(sd * 0.018 * s, 0, 0); l.rotateZ(sd * 0.25); l.rotateY(yaw); l.translate(x, y + 0.052 * s, z); addPlant(l, 0x7fa346); }
