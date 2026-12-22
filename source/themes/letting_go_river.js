@@ -8,7 +8,7 @@
 // same speed, checking the instrument and steering back when the current sets him off his line.
 // Every pose is a pure function of session time (st, dur, cond). Contract: themes/README.md.
 import * as THREE from '../../vendor/three.module.js';
-import { P, mixP, walk, createHiker } from './hiker.js';
+import { P, mixP, walk, legH, footFwd, createHiker } from './hiker.js';
 import { buildPlace, WL, ACTOR, BOULDER, FLOW_V, flowDir, pathAt } from './letting_go_river_place.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion;
 const smooth = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
@@ -273,7 +273,7 @@ export default {
         const w = ramp(t, 68.4, 70.6), stop = clamp01(diag.speed / FLOW_V);
         pose = mixP(pose, WADE, go);
         hp = lerp(HP0, HP_WADE, go); py = BED + hp;
-        yaw = YAW_UP + (flowYaw + (flowYaw < YAW_UP - Math.PI ? 2 * Math.PI : 0) - YAW_UP) * ramp(t, 67.4, 70.8);
+        yaw = YAW_UP + (flowYaw - YAW_UP) * ramp(t, 67.4, 70.8);          // turning by way of the participant's bank, so his face is seen
         yaw += 0.22 * bump(t, 73.6, 78.6) - 0.1 * bump(t, 86, 93);                 // steers back to his line
         if (w > 0) pose = walk(pose, s, w * stop, 0.78, 0.55, 0.42, 0);
         const lookI = Math.max(ramp(t, 79.6, 80.6) * (1 - ramp(t, 83.4, 84.4)), ramp(t, 91.6, 92.4) * (1 - ramp(t, 93.6, 94.4)), ramp(t, 101, 102) * (1 - ramp(t, 104.6, 105.6)));
@@ -287,6 +287,11 @@ export default {
       else { pose.gL = pose.gR = 0.95; pose.tL = pose.tR = 0.8; }
       HK.person.blink(st);
 
+      if (!Mi && go > 0) {   // the hips ride at the height that puts the lower boot on the bed
+        const fx = Math.sin(yaw), fz = Math.cos(yaw); let y = -1e9;
+        for (const [L, sd] of [['L', 1], ['R', -1]]) { const f = footFwd(pose['th' + L], pose['k' + L]); y = Math.max(y, H(_p.x + fx * f + fz * 0.095 * sd, _p.z + fz * f - fx * 0.095 * sd) + legH(pose['th' + L], pose['k' + L])); }
+        py = lerp(BED + HP0, y, go);
+      }
       pelvis.position.y = hp;
       _q.setFromAxisAngle(_up, yaw); _qr.copy(_q).multiply(_q2.setFromAxisAngle(_x, tilt)).multiply(_q2.setFromAxisAngle(_up, roll));
       root.quaternion.copy(_qr);
@@ -304,6 +309,7 @@ export default {
       }
       if (Mi) for (const L of ['L', 'R']) pose['a' + L] = lerp(pose['a' + L] || 0, -(pose['th' + L] + pose['k' + L]) - 0.62, lie);   // toes relax
       applyPose(pose); pelvis.position.y = hp; root.updateMatrixWorld(true);
+      { let d = 0; for (const L of ['L', 'R']) { feet[L].getWorldPosition(_c); d = Math.max(d, 0.078 - (_c.y - H(_c.x, _c.z))); } if (d > 0) { root.position.y += d; root.updateMatrixWorld(true); } }   // boots stand on the bed, never in it
 
       // ---- hands ----
       if (Mi) {

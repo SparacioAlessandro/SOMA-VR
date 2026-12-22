@@ -168,7 +168,7 @@ export function buildPlace(ctx, group) {
     const prev = rockMat.onBeforeCompile, pk = rockMat.customProgramCacheKey ? rockMat.customProgramCacheKey() : '';
     rockMat.onBeforeCompile = (sh, rr) => { prev.call(rockMat, sh, rr);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vRkY;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vRkY = position.y;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vRkY;').replace('#include <dithering_fragment>', `#include <dithering_fragment>\n gl_FragColor.rgb = mix( gl_FragColor.rgb, vec3( 0.2, 0.33, 0.31 ), step( vRkY, ${WL.toFixed(3)} ) * ( 1.0 - exp( ( vRkY - ${WL.toFixed(3)} ) * 5.0 ) ) * 0.94 );`); };
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vRkY;').replace('#include <dithering_fragment>', `#include <dithering_fragment>\n gl_FragColor.rgb = mix( gl_FragColor.rgb, vec3( 0.2, 0.33, 0.31 ), step( vRkY, ${WL.toFixed(3)} ) * ( 1.0 - exp( ( vRkY - ${WL.toFixed(3)} ) * 5.0 ) ) * 0.84 );`); };
     rockMat.customProgramCacheKey = () => pk + 'rk-river';
   }
   function rockGeo(o) {
@@ -217,7 +217,7 @@ export function buildPlace(ctx, group) {
   // boulders in the stream (their wakes are drawn by the water shader); none on the actor's pad or under the butterfly
   const STREAM_ROCKS = [[-3.2, -0.72, 0.85, 51], [6.2, -0.4, 0.95, 52], [-6.2, 0.86, 0.7, 53], [9.5, 0.6, 0.6, 54], [-0.6, -0.8, 0.6, 55], [13, -0.2, 1.0, 56], [-8.4, -0.7, 0.8, 57]];
   const staticSrc = [];
-  const boulderGeo = { x: BOULDER.x, z: BOULDER.z, y: WL + BOULDER.top - BOULDER.sy * 0.66, sx: BOULDER.sx, sy: BOULDER.sy, sz: BOULDER.sz, rot: 0.5, sink: 0, seed: 71, detail: LOW ? 4 : 5, moss: 0.7, flatTop: 0.66, boulder: true };
+  const boulderGeo = { x: BOULDER.x, z: BOULDER.z, y: WL + BOULDER.top - BOULDER.sy * 0.66, sx: BOULDER.sx, sy: BOULDER.sy, sz: BOULDER.sz, rot: 0.5, sink: 0, seed: 71, detail: 8, moss: 0.7, flatTop: 0.66, boulder: true };
   rockList.push(boulderGeo); staticSrc.push([BOULDER.x, BOULDER.z, 0.72, 1]);
   for (const [x, aOff, s, seed] of STREAM_ROCKS) {
     const z = zc(x) + aOff * halfW(x);

@@ -2,7 +2,7 @@
 // who acts out the script. Contract with the core page: see themes/README.md. The place is in patience_seed_place.js.
 //
 // Mindfulness (Patience): the gardener makes a small hole with two fingers, takes one seed from a paper packet, sets it
-//   in, covers it and pats the soil, later touches an existing seedling lightly with a fingertip and leaves it alone,
+//   in, covers it and pats the soil, later reaches towards a seedling, stops short of it and leaves it alone,
 //   waters the spot from a small can, then sits back on the heels with the hands on the thighs and waits.
 // Control (Synchronization, Spatial Measurement): the same gardener, bed, timing and amount of motion: he runs a string
 //   line from one stake to the other, lays a measuring rule along it and presses in three pegs at equal intervals in a
@@ -71,7 +71,7 @@ const LINES = {
    chimes 0.65 (78), bird R 0.79 (94.8). Actions are placed between onsets; nothing starts at an onset.
    LEAN   0.040-0.050  both: leans in to the bed
    TASK   0.050-0.150  M: smooths the row, hole, pushes in a plant label (0.076-0.086), seed, cover, pat    C: string line, rule, three pegs
-   CHECK  0.185-0.235  M: fingertip on a seedling, left alone  C: sights along the line, fingertip on the stake
+   CHECK  0.185-0.235  M: hand stops short of a seedling, left alone  C: sights along the line, fingertip on the stake
    WATER  0.238-0.286  both: the same can, the same amount, on the same spot (ends before the breeze onset 0.29)
    PROP   0.366-0.386  M: takes up the seed packet   C: takes up the rule; each rests on the left thigh to the end
    SIT    0.380-0.403  both: sits back on the heels; rest gaze M: the seed spot, C: along the line to the far stake
@@ -247,7 +247,8 @@ export default {
         [0.078, ABOVE], [0.086, PK_UNDER], [0.094, PK_UNDER], [0.104, ABOVE, 0.04], [0.11, S.clone().setY(SOIL + 0.012)], [0.114, ABOVE],
         [0.118, W(S_AB[0] - 0.07, S_AB[1] + 0.11, SOIL + 0.012)], [0.122, W(S_AB[0] + 0.01, S_AB[1] - 0.01, SOIL + 0.008)], [0.126, W(S_AB[0] + 0.02, S_AB[1] - 0.12, SOIL + 0.012)], [0.13, W(S_AB[0] - 0.01, S_AB[1] + 0.02, SOIL + 0.008)],
         [0.134, ABOVE], [0.137, S.clone().setY(SOIL + 0.004)], [0.14, ABOVE], [0.15, restR]];
-      const TOUCH_SEEDLING = SEEDLING.clone().setY(SEEDLING.y + 0.095), HOV_SEEDLING = TOUCH_SEEDLING.clone().setY(TOUCH_SEEDLING.y + 0.06);
+      // the script says he does not pull on the sprout: the hand comes near, stops a few centimetres short and is taken back
+      const TOUCH_SEEDLING = SEEDLING.clone().add(new V3(0.02, 0.15, 0.03)), HOV_SEEDLING = TOUCH_SEEDLING.clone().add(new V3(0.03, 0.05, 0.03));
       const KEYS_M_CHECK = [[0.185, restR], [0.198, HOV_SEEDLING], [0.204, TOUCH_SEEDLING], [0.218, TOUCH_SEEDLING], [0.224, HOV_SEEDLING], [0.235, restR]];
       const FAR_LINE = STAKES[1].clone().setY(LINE_Y + 0.03);
       const KEYS_C_TASK = [[B.task[0], restR], [0.058, REEL], [0.062, REEL], [0.074, FAR_LINE, 0.05], [0.076, W(STAKE_AB[1][0] + 0.03, STAKE_AB[1][1] + 0.02, LINE_Y + 0.02)],

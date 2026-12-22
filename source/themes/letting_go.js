@@ -475,18 +475,18 @@ export default {
       const { person, root, pelvis, chest, straps, harness, packAnchor, pack, map, blob, packBlob, applyPose, reach, gripPoint, HAUL, feet, hands, packet, mapEdges } = createHiker(ctx, group, { person: 'traveller' });
       const g0 = (p, k) => p[k] || 0;
       const mir = p => ({ ...p, ty: -g0(p, 'ty'), tz: -g0(p, 'tz'), hy: -g0(p, 'hy'), px: -g0(p, 'px'), py: -g0(p, 'py'), pz: -g0(p, 'pz'), sLx: p.sRx, sRx: p.sLx, sLz: -p.sRz, sRz: -p.sLz, eL: p.eR, eR: p.eL, thL: p.thR, thR: p.thL, kL: p.kR, kR: p.kL, aL: g0(p, 'aR'), aR: g0(p, 'aL'), wL: g0(p, 'wR'), wR: g0(p, 'wL') });
-      const HEAVY = P({ tx: 0.3, hx: -0.22, sLx: -0.25, sLz: 0.2, sRx: -0.25, sRz: -0.2, eL: -2.3, eR: -2.3, kL: 0.1, kR: 0.1 });   // fists on the shoulder straps
-      const UPR = P({ tx: 0.03, sLx: 0.05, sLz: 0.08, sRx: 0.05, sRz: -0.08, eL: -0.18, eR: -0.18, kL: 0.03, kR: 0.03 });
+      const HEAVY = P({ tx: 0.42, hx: -0.24, sh: -0.022, sLx: -0.25, sLz: 0.2, sRx: -0.25, sRz: -0.2, eL: -2.3, eR: -2.3, kL: 0.1, kR: 0.1 });   // fists on the shoulder straps
+      const UPR = P({ tx: -0.01, sh: 0.006, sLx: 0.05, sLz: 0.08, sRx: 0.05, sRz: -0.08, eL: -0.18, eR: -0.18, kL: 0.03, kR: 0.03 });
       const UPB = P({ ...UPR, tx: 0.06 });
-      const LIGHT = P({ tx: 0.05, sLx: 0.05, sLz: 0.08, sRx: 0.05, sRz: -0.08, eL: -0.35, eR: -0.35, kL: 0.05, kR: 0.05 });
+      const LIGHT = P({ tx: 0.01, sh: 0.004, sLx: 0.05, sLz: 0.08, sRx: 0.05, sRz: -0.08, eL: -0.35, eR: -0.35, kL: 0.05, kR: 0.05 });
       // mindfulness: a careful set-down of a heavy object, against the marker stone on his left (towards the viewer).
       // u = progress through the removal window (54-67.2 s at 120 s). Arms are posed here and then pulled onto the
       // buckles, straps and haul loop by arm IK (see handTargets below); legs are re-solved so the boots stay planted.
-      const SETTLE = P({ ...HEAVY, tx: 0.16, px: -0.03, pz: -0.035, tz: 0.03, kL: 0.05, kR: 0.13 });   // weight onto the right leg, a settling breath
-      const UNBUCKLE = P({ tx: 0.12, hx: 0.32, px: -0.025, pz: -0.025, kL: 0.06, kR: 0.11, sLx: -0.5, sRx: -0.5, eL: -1.6, eR: -1.6 });   // head down to the clips
-      const BELT = P({ ...UNBUCKLE, tx: 0.2, hx: 0.45 });
-      const SHRUG_R = P({ tx: 0.1, ty: 0.2, tz: 0.05, hx: 0.08, hy: 0.4, px: -0.03, pz: -0.03, kL: 0.06, kR: 0.12, sRx: 0.3, sRz: -0.3, eR: -0.6, sLx: -0.4, eL: -1.4 });
-      const HOLD_SIDE = P({ tx: 0.07, ty: 0.14, tz: 0.08, hx: 0.22, hy: 0.5, px: -0.04, pz: -0.04, kL: 0.1, kR: 0.14, sLx: -0.1, sLz: 0.25, eL: -0.3, sRx: 0.05, sRz: -0.18, eR: -0.3 });   // the bag hangs at his left; he leans away from it
+      const SETTLE = P({ ...HEAVY, tx: 0.31, hx: -0.02, px: -0.035, pz: -0.04, tz: 0.035, kL: 0.05, kR: 0.13 });   // weight onto the right leg, a settling breath
+      const UNBUCKLE = P({ tx: 0.24, sh: -0.02, hx: 0.32, px: -0.025, pz: -0.025, kL: 0.06, kR: 0.11, sLx: -0.5, sRx: -0.5, eL: -1.6, eR: -1.6 });   // head down to the clips
+      const BELT = P({ ...UNBUCKLE, tx: 0.3, hx: 0.45 });
+      const SHRUG_R = P({ tx: 0.18, ty: 0.24, tz: 0.12, sh: -0.012, hx: 0.08, hy: 0.4, px: -0.03, pz: -0.03, kL: 0.06, kR: 0.12, sRx: 0.3, sRz: -0.3, eR: -0.6, sLx: -0.4, eL: -1.4 });
+      const HOLD_SIDE = P({ tx: 0.1, ty: 0.16, tz: -0.17, hx: 0.22, hy: 0.5, px: -0.06, pz: -0.05, kL: 0.2, kR: 0.26, sh: -0.012, sLx: -0.1, sLz: 0.25, eL: -0.3, sRx: 0.05, sRz: -0.18, eR: -0.3 });   // the bag hangs at his left; he leans away from it
       const LOWER = P({ tx: 0.46, ty: 0.3, tz: -0.1, hx: 0.3, hy: 0.42, px: -0.02, pz: -0.02, kL: 1.15, kR: 1.25, sLx: -0.5, sLz: 0.25, eL: -0.4, sRx: -0.45, sRz: -0.12, eR: -1.0 });   // knees and hips brake the descent
       const LOWER_DEEP = P({ ...LOWER, tx: 0.6, ty: 0.36, tz: -0.18, kL: 1.55, kR: 1.62, hx: 0.36 });
       const RISE = P({ tx: 0.22, ty: 0.1, hx: 0.2, hy: 0.3, kL: 0.4, kR: 0.45, sLx: -0.05, sLz: 0.06, eL: -0.35, sRx: 0.0, sRz: -0.06, eR: -0.3 });   // shoulders still low
@@ -501,10 +501,10 @@ export default {
       // control (Orientation): the same stop, settle and timing. He takes the folded map from his right thigh pocket,
       // opens it with both hands on its edges, checks compass, marker and trail, turns the map to fit the ground (the
       // one deliberate correction) and points the new line, then folds it, stows it and goes on with the pack.
-      const POCKET = P({ ...HEAVY, tx: 0.3, ty: -0.16, tz: 0.1, hx: 0.5, hy: -0.35, px: 0.02, pz: 0.02, kL: 0.28, kR: 0.4 });
-      const READ = P({ tx: 0.16, hx: 0.55, kL: 0.07, kR: 0.09, px: -0.01 });
-      const AT_MARK = P({ ...READ, tx: 0.12, ty: 0.12, hx: 0.3, hy: 0.62 });      // looks from the map to the marker stone
-      const AHEAD = P({ ...READ, tx: 0.08, ty: -0.08, hx: -0.04, hy: -0.4 });      // and up the trail
+      const POCKET = P({ ...HEAVY, tx: 0.36, ty: -0.16, tz: 0.1, hx: 0.5, hy: -0.35, px: 0.02, pz: 0.02, kL: 0.28, kR: 0.4 });
+      const READ = P({ tx: 0.28, sh: -0.022, hx: 0.55, kL: 0.07, kR: 0.09, px: -0.01 });
+      const AT_MARK = P({ ...READ, tx: 0.25, ty: 0.12, hx: 0.3, hy: 0.62 });      // looks from the map to the marker stone
+      const AHEAD = P({ ...READ, tx: 0.22, ty: -0.08, hx: -0.04, hy: -0.4 });      // and up the trail
       const TURNED = P({ ...READ, ty: -0.16, hx: 0.5 });
       const POINTING = P({ ...READ, ty: -0.18, hx: 0.08, hy: -0.32 });
       const MAP_OUT = [[0, HEAVY], [0.06, SETTLE], [0.12, SETTLE], [0.2, POCKET], [0.26, POCKET], [0.36, P({ ...READ, hx: 0.42 })], [0.58, READ], [1, READ]];
@@ -736,7 +736,10 @@ export default {
           const F = (STAND_S.x - root.position.x) * Math.sin(hdg) + (STAND_S.z - root.position.z) * Math.cos(hdg);   // boots stay where he stood
           seatLegs(pose, py, [F + 0.03, F - 0.03], 1); applyPose(pose); pelvis.position.y = py;
         } else pelvis.position.y = standH;
-        packAnchor.position.y = 0.29 + 0.03 * heave;
+        // the load follows the body a little late: it dips and rolls after each step
+        const gaitPh = walking && packMode === 'worn' ? d * 2 * Math.PI / 0.425 : 0;
+        packAnchor.position.y = 0.29 + 0.03 * heave + (gaitPh ? 0.009 * Math.sin(gaitPh - 0.9) : 0); packAnchor.rotation.z = gaitPh ? 0.022 * Math.sin(gaitPh / 2 - 0.6) : 0;
+        pack.scale.set(1, 1, 1);
         const rm = packMode === 'remove';
         straps.visible = packMode === 'worn' || (rm && packU < 0.47);
         harness.sternum.visible = !rm || packU < 0.13;                  // sternum clip opens
@@ -787,7 +790,8 @@ export default {
               pack.quaternion.copy(TOUCH_Q).slerp(REST_Q, s4);
               const w = clamp01((u - 0.86) / 0.1);   // a small damped settle about the contact edge
               if (w > 0 && w < 1) { _ax.set(1, 0, 0).applyQuaternion(REST_Q); pack.quaternion.premultiply(_q2.setFromAxisAngle(_ax, 0.018 * Math.sin(w * Math.PI * 2.2) * Math.exp(-3.5 * w) * (1 - w))); }
-              pack.position.copy(CONTACT_W).sub(_m.copy(CONTACT_L).applyQuaternion(pack.quaternion));
+              { const q = clamp01((u - 0.775) / 0.13), sq = Math.sin(Math.PI * Math.sqrt(q)) * (1 - q); pack.scale.set(1 + 0.03 * sq, 1 - 0.075 * sq, 1 + 0.045 * sq); }   // a full bag gives when the ground takes it
+              pack.position.copy(CONTACT_W).sub(_m.copy(CONTACT_L).multiply(pack.scale).applyQuaternion(pack.quaternion));
             }
           }
           // --- the hands (targets in world space) ---
@@ -806,8 +810,8 @@ export default {
           if (u < 0.14) lerpV(tStrapR, tSternR, seq(u, 0.06, 0.12), tR);
           else if (u < 0.24) lerpV(tSternR, tBeltR, seq(u, 0.14, 0.2), tR);
           else if (u < 0.28) lerpV(tBeltR, LW(-0.11, 0.21, 0.165, _a), seq(u, 0.24, 0.28), tR);
-          else lerpV(LW(-0.11, 0.21, 0.165, _a), LW(-0.24, 0.2, -0.02, _b), seq(u, 0.28, 0.33), tR);
-          handR = u < 0.33 ? 1 : 1 - seq(u, 0.33, 0.42);
+          else { lerpV(LW(-0.11, 0.21, 0.165, _a), LW(-0.27, 0.13, 0.03, _b), seq(u, 0.28, 0.335), tR); if (u > 0.335) tR.lerp(RW(-0.27, 0.86, 0.06, _a), seq(u, 0.335, 0.43)); }   // out of the strap and down to his side
+          handR = u < 0.46 ? 1 : 1 - seq(u, 0.46, 0.54);
           // ...and braces on the right thigh, just above the knee, while he crouches
           const brace = seq(u, 0.56, 0.68) * (1 - seq(u, 0.88, 0.96));
           if (brace > 0) { feet.R.parent.localToWorld(_c.set(0.01, 0.07, 0.075)); tR.copy(_c); handR = brace; }
