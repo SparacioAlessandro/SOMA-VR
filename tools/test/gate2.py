@@ -17,10 +17,10 @@ with sync_playwright() as p:
     ctx = b.new_context(viewport={'width': 420, 'height': 420}); pg = ctx.new_page()
     errs = []; pg.on('pageerror', lambda e: errs.append('pageerror: ' + str(e))); pg.on('console', lambda m: m.type == 'error' and errs.append('console: ' + m.text))
     pg.clock.install(); pg.goto(f'http://127.0.0.1:{port}/index.html'); pg.wait_for_selector('#startBtn:not([disabled])', timeout=60000)
-    step = lambda n: [pg.clock.fast_forward(500) for _ in range(n)]
+    STEP = int(os.environ.get('STEP', 500)); step = lambda n: [pg.clock.fast_forward(STEP) for _ in range(-(-n * 500 // STEP))]
     getj = lambda: json.loads(pg.eval_on_selector('#outJson', 'e => e.value'))
     # 1. theme switching while previewing (builds each theme), then back
-    for th in ['letting_go', 'gentleness_hands', 'gentleness_figure', 'opening', 'letting_go']:
+    for th in ['letting_go', 'gentleness_hands', 'gentleness_figure', 'letting_go_river', 'patience_seed', 'acceptance_stone', 'opening', 'letting_go']:
         pg.select_option('#theme', th); pg.dispatch_event('#theme', 'change'); step(6)
     out.append({'test': 'theme switching in preview', 'errors': list(errs)})
     # 2. start, stop early, restart, complete
@@ -32,12 +32,13 @@ with sync_playwright() as p:
     # 3. hidden random condition
     pg.select_option('#cond', 'random'); pg.click('#startBtn'); step(3)
     hud = pg.eval_on_selector('#hudState', 'e => e.textContent'); step(100); d = getj()
-    out.append({'test': 'random hidden', 'hudDuringRun': hud, 'condition_saved': d['meta'].get('condition'), 'blinded': d['meta'].get('blinded'), 'events': len(d['events'])})
+    out.append({'test': 'random hidden', 'hudDuringRun': hud, 'condition_saved': d['meta'].get('condition'), 'blinded': d['meta'].get('conditionHiddenOnScreen'), 'events': len(d['events'])})
     # 4. uploaded audio: duration option and Random disabled
     pg.set_input_files('#audioFile', wavp); step(6)
     st = pg.evaluate("() => ({ durAudio: !document.querySelector('#optAudioDur').disabled, voiceAudio: !document.querySelector('#optVoiceAudio').disabled, randomDisabled: [...document.querySelectorAll('#cond option')].find(o => o.value === 'random').disabled })")
     try:
-        pg.select_option('#voice', 'audio'); pg.select_option('#dur', 'audio'); pg.select_option('#cond', 'mindfulness'); pg.click('#startBtn'); step(70); d = getj()
+        pg.select_option('#voice', 'audio'); pg.select_option('#cond', 'random'); pg.click('#startBtn'); step(2); st['randomRefused'] = pg.eval_on_selector('#stState', 'e => e.textContent') != 'Running on screen'; st['message'] = pg.eval_on_selector('#xrNote', 'e => e.textContent')[:70]
+        pg.select_option('#dur', 'audio'); pg.select_option('#cond', 'mindfulness'); pg.click('#startBtn'); step(70); d = getj()
         st.update(planned=d['meta'].get('plannedDurationS'), narration=d['meta'].get('narration'), narrationAudio=d['meta'].get('narrationAudio'), completed=d['meta'].get('completed'))
     except Exception as e: st['exception'] = str(e)[:200]
     out.append({'test': 'uploaded audio (30 s WAV)', **st})

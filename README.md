@@ -51,6 +51,7 @@ node tools/bundle.mjs
 python3 tools/test/gate.py . gate.json              # full sessions, every theme and arm
 python3 tools/test/gate2.py . gate2.json            # stop, restart, hidden condition, uploaded audio
 python3 tools/test/mkdev.py . /tmp/dev              # a copy with a hook to jump to any moment
+python3 tools/test/scrub.py /tmp/dev                # poses depend only on session time
 python3 tools/test/headlock.py /tmp/dev             # nothing in view may move with the head
 python3 tools/test/cost.py /tmp/dev                 # draw calls and triangles
 npm i iwer && python3 tools/test/vr.py . node_modules/iwer/build/iwer.min.js   # the VR path in a simulated Quest 3
