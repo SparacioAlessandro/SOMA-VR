@@ -75,8 +75,8 @@ const T_GO = 68.0, S_FREE = 26, S_TAIL = 5;   // S_FREE: metres at the river's s
 
 export default {
   id: 'letting_go_river',
-  label: 'Letting Go, T05B intro (river)',
-  metaLabel: 'Letting Go (T05B intro, river, man at a boulder)',
+  label: 'Letting Go / Orientation, T05B (river)',
+  metaLabel: 'Letting Go / Orientation (T05B intro, river, man at a boulder)',
   scriptIds: { mindfulness: 'SOMA-M-T05B', control: 'SOMA-C-T05B' },
   condLabels: { mindfulness: 'Mindfulness (Letting Go, M-T05B)', control: 'Control (Orientation, C-T05B)' },
   durationS: 120,
@@ -261,6 +261,10 @@ export default {
         // from standing to sitting back into the water to lying on it; the body turns about the hips
         const sit = ramp(t, 68.4, 70.4), ext = ramp(t, 70.4, 73.8);
         const leg0 = mixP(SIT, FLOAT, ext);
+        // awake and at ease: a slow, loose paddle of the feet, the head turning to the sky and the trees, one knee drawn up and let go
+        const pad = 0.055 * Math.sin(2 * Math.PI * st / 4.6), knee = bump(t, 88.5, 93.5) + bump(t, 108, 113);
+        leg0.thL += (pad - 0.42 * knee) * ext; leg0.kL += (0.05 - 0.6 * pad + 0.75 * knee) * ext; leg0.thR -= pad * ext; leg0.kR += (0.05 + 0.6 * pad) * ext;
+        leg0.hy += (0.3 * bump(t, 79, 87) - 0.34 * bump(t, 90, 100) + 0.25 * bump(t, 103, 111)) * ext; leg0.tz += 0.03 * Math.sin(2 * Math.PI * st / 6.1) * ext;
         pose = mixP(pose, leg0, sit);
         tilt = FLOAT_TILT * lie * (1 + 0.02 * Math.sin(st * 0.9)) + 0.42 * (1 - ramp(t, 67.6, 69.6)) + 0.03 * shove * hold;
         hp = HP0;
@@ -285,7 +289,7 @@ export default {
       // grip: hard while he holds on, softer, then open and loose
       if (Mi) { const g1 = lerp(lerp(0.46 + 0.1 * gust, 0.26, soft), 0.2, hands1), g2 = lerp(lerp(0.46 + 0.1 * gust, 0.26, soft), 0.2, hands2); pose.gR = lerp(g1, 0.3, lie); pose.gL = lerp(g2, 0.27, lie); pose.tL = pose.tR = lerp(0.12, 0.2, lie); }
       else { pose.gL = pose.gR = 0.95; pose.tL = pose.tR = 0.8; }
-      HK.person.blink(st);
+      HK.person.blink(st, Mi ? 0.5 * ramp(t, 73.5, 76) : 0);   // floating: heavy, half-closed lids
 
       if (!Mi && go > 0) {   // the hips ride at the height that puts the lower boot on the bed
         const fx = Math.sin(yaw), fz = Math.cos(yaw); let y = -1e9;
@@ -319,7 +323,8 @@ export default {
           // off the rock: a hand's breadth clear, then out to the side of the body, resting on the water
           _b.copy(G.p).addScaledVector(G.n, 0.09).addScaledVector(FWD, -0.1); _a.lerp(_b, ramp(off, 0, 0.45));
           CW(0.44 * sd, 0.02, 0.3 - 0.02 * sd, _c);                                 // in front of him, on the way out
-          CW((0.55 + 0.012 * Math.sin(st * 0.8 + sd)) * sd, -0.2 + 0.02 * Math.sin(st * 0.63 + sd), 0.015, _d); if (lie > 0) _d.y = lerp(_d.y, Math.min(_d.y, WL + 0.005), lie);
+          { const T = 5.4, p = 2 * Math.PI * (st / T + (sd > 0 ? 0 : 0.08)), a = 0.92 + 0.3 * Math.sin(p) + 0.05 * Math.sin(st * 0.37 + sd);   // loose arms sweep out and back through the water, no stroke
+            CW((0.182 + 0.55 * Math.sin(a)) * sd, 0.19 - 0.55 * Math.cos(a), 0.085 + 0.03 * Math.cos(p), _d); } if (lie > 0) _d.y = lerp(_d.y, Math.min(_d.y, WL + 0.055), lie);
           _c.lerp(_d, lie); _a.lerp(_c, ramp(off, 0.35, 1) * (L === 'R' ? ramp(t, 66.9, 69.2) : ramp(t, 68.0, 69.8)));
           const g = reach(L, _a, 1, lie > 0.5 ? POLE_FL : POLE_ROCK);
           diag['gap' + L] = g; diag['hold' + L] = off <= 0 && adj < 0.02 ? 1 : 0;

@@ -4,14 +4,14 @@
 // Mindfulness (Patience): the gardener makes a small hole with two fingers, takes one seed from a paper packet, sets it
 //   in, covers it and pats the soil, later reaches towards a seedling, stops short of it and leaves it alone,
 //   waters the spot from a small can, then sits back on the heels with the hands on the thighs and waits.
-// Control (Synchronization, Spatial Measurement): the same gardener, bed, timing and amount of motion: he runs a string
-//   line from one stake to the other, lays a measuring rule along it and presses in three pegs at equal intervals in a
-//   steady rhythm, later sights along the line and checks the stake with a fingertip, pours the same water on the
-//   marked spot, then sits back on the heels with the hands on the thighs, looking at the line.
+// Synchronization (the control theme; not a version of Patience): the same gardener, bed, timing and amount of motion. He runs
+//   a drip line from one stake to the other and sets three bamboo tippers under its taps, opens the line at the stake, pours
+//   the same water on the same spot and sits back. Each tipper fills and tips in its own time; he goes along the taps with a
+//   fingertip (small adjustments), after which the three draw together and tip as one.
 // Deliberate matching: the watering (same can, same amount, same spot) and the calm kneeling posture are shared by both
-//   arms on purpose, so the arms differ only in the meaning of the actions (planting/patience vs measuring/synchronizing);
+//   arms on purpose, so the arms differ only in the meaning of the actions (planting and waiting vs bringing things into time with each other);
 //   the shared parts are not meant as a mindfulness cue. Both beds carry matched light-tan markers from ~10 s
-//   (M: one plant label at the seed spot; C: three pegs and the string line).
+//   (M: one plant label at the seed spot; C: three tippers and the drip line).
 // Everything the actor does is a pure function of session time (st, dur, cond); seeks give identical poses.
 import * as THREE from '../../vendor/three.module.js';
 import { P, KEYS, createHiker } from './hiker.js';
@@ -97,8 +97,8 @@ const SEEDLING_AB = [0.41, 0.43];
 
 export default {
   id: 'patience_seed',
-  label: 'Patience, T03A intro (gardener)',
-  metaLabel: 'Patience (T03A intro, gardener, kitchen garden)',
+  label: 'Patience / Synchronization, T03A (garden)',
+  metaLabel: 'Patience / Synchronization (T03A intro, gardener, kitchen garden)',
   scriptIds: { mindfulness: 'SOMA-M-T03A', control: 'SOMA-C-T03A' },
   condLabels: { mindfulness: 'Mindfulness (Patience, M-T03A)', control: 'Control (Synchronization, C-T03A)' },
   durationS: 120,
@@ -185,13 +185,21 @@ export default {
       })();
       const RULE_L = 0.6;
       const rule = (() => {
-        const c = document.createElement('canvas'); c.width = 256; c.height = 16; const g = c.getContext('2d');
-        g.fillStyle = '#c9b88c'; g.fillRect(0, 0, 256, 16); g.fillStyle = '#3a3026';
-        for (let i = 0; i <= 60; i++) { const x = 2 + i * 252 / 60; g.fillRect(x, 0, 1, i % 10 === 0 ? 10 : (i % 5 === 0 ? 7 : 4)); }
-        const t = canvasToTex(c, true); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
-        const geo = new THREE.BoxGeometry(RULE_L, 0.01, 0.045); const uv = geo.attributes.uv;   // the top face carries the scale
-        const m = new THREE.Mesh(geo, stdMat({ map: t, roughness: 0.75 })); m.castShadow = true; group.add(m); void uv; return m;
+        // a plain bamboo cane: held along the row while the posts go in, so they stand in line
+        const L = [], rod = (r, h, x, hex) => { const g = new THREE.CylinderGeometry(r, r, h, 9).rotateZ(Math.PI / 2); g.translate(x, 0.004, 0); g.deleteAttribute('uv'); L.push(paint(g.toNonIndexed(), hex)); };
+        rod(0.0125, RULE_L, 0, 0xcdb884); for (const x of [-0.21, -0.05, 0.1, 0.24]) rod(0.0142, 0.007, x, 0xa98f5a);
+        const m = new THREE.Mesh(mergeAll(L), propMat); m.castShadow = true; group.add(m); return m;
       })();
+      // three bamboo tippers (Synchronization): a post and a hollow arm that fills from the drip line, tips and swings back.
+      // Until a post is planted its arm lies folded along it (and stays so in the Patience arm).
+      const ARM_Y = 0.138, tips = (() => {
+        const L = [], cyl = (r0, r1, h, z, hex) => { const g = new THREE.CylinderGeometry(r0, r1, h, 9).rotateX(Math.PI / 2); g.translate(0, 0, z); g.deleteAttribute('uv'); L.push(paint(g.toNonIndexed(), hex)); };
+        cyl(0.0145, 0.0145, 0.2, 0.02, 0xcdb884); for (const z of [-0.076, -0.005, 0.062, 0.117]) cyl(0.0162, 0.0162, 0.007, z, 0xa98f5a); cyl(0.0105, 0.0105, 0.003, -0.081, 0x3a2f1e);
+        const m = new THREE.InstancedMesh(mergeAll(L), propMat, 3); m.castShadow = true; m.frustumCulled = false; group.add(m); return m;
+      })();
+      // the drip line's three small taps, over the arms' open ends
+      const taps = (() => { const L = []; const a = new THREE.CylinderGeometry(0.009, 0.006, 0.026, 7); a.translate(0, -0.012, 0); a.deleteAttribute('uv'); L.push(paint(a.toNonIndexed(), 0x3f4a44)); const b = new THREE.BoxGeometry(0.03, 0.007, 0.01); b.translate(0, 0.008, 0); b.deleteAttribute('uv'); L.push(paint(b.toNonIndexed(), 0x9a6a3c));
+        const m = new THREE.InstancedMesh(mergeAll(L), propMat, 3); m.frustumCulled = false; m.visible = false; group.add(m); return m; })();
       const pegs = (() => {
         const g = new THREE.CylinderGeometry(0.011, 0.006, 0.15, 6); g.translate(0, 0.075, 0); g.deleteAttribute('uv');
         const top = new THREE.CylinderGeometry(0.016, 0.016, 0.016, 6); top.translate(0, 0.15, 0); top.deleteAttribute('uv');
@@ -201,7 +209,7 @@ export default {
       const seed = (() => { const g = new THREE.SphereGeometry(0.008, 8, 6); g.scale(1, 0.7, 1.4); const m = new THREE.Mesh(g, stdMat({ color: 0xcdbb8e, roughness: 0.8 })); m.visible = false; group.add(m); return m; })();
       // plant label (mindfulness marker, matched to the pegs): 15 x 2.2 cm, light tan; lies on the soil in both arms at the start
       const label = (() => { const g = new THREE.BoxGeometry(0.022, 0.15, 0.004); g.translate(0, 0.075, 0); const m = new THREE.Mesh(g, stdMat({ color: 0xcbbd9a, roughness: 0.85 })); m.castShadow = true; group.add(m); return m; })();
-      const line = (() => { const g = new THREE.CylinderGeometry(0.0028, 0.0028, 1, 5, 1, true); g.translate(0, 0.5, 0); g.rotateX(Math.PI / 2); const m = new THREE.Mesh(g, stdMat({ color: 0xcbbd9a, roughness: 0.9 })); m.castShadow = false; m.visible = false; group.add(m); return m; })();
+      const line = (() => { const g = new THREE.CylinderGeometry(0.0046, 0.0046, 1, 6, 1, true); g.translate(0, 0.5, 0); g.rotateX(Math.PI / 2); const m = new THREE.Mesh(g, stdMat({ color: 0x46524a, roughness: 0.75 })); m.castShadow = false; m.visible = false; group.add(m); return m; })();
       // soil marks: the small hole (mindfulness) and the wet patch (both arms) - one decal mesh each
       const decal = (col, op) => { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: T.aoDot, color: col, transparent: true, opacity: op, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.renderOrder = 1; m.visible = false; group.add(m); return m; };
       const hole = decal(0x0c0805, 0.85), wet = decal(0x0f0b08, 0.6);
@@ -221,14 +229,13 @@ export default {
       const PEG_REST = [0.16, 0.33, 0.5].map(b => W(0.14, b, BOARD_Y + 0.011));
       const CAN_REST = W(0.32, -0.41, 0);
       const STAKES = STAKE_AB.map(([a, b]) => W(a, b, SOIL + 0.18));
-      const LINE_Y = SOIL + 0.035, REEL = W(STAKE_AB[0][0], STAKE_AB[0][1], SOIL + 0.11);
+      const LINE_Y = SOIL + 0.172, REEL = W(STAKE_AB[0][0], STAKE_AB[0][1], SOIL + 0.11);
       const POUR_DIR = new V3().addScaledVector(F, 0.45).addScaledVector(RT, 0.89).normalize();
       const PEG_HOVER = W(0.3, 0.2, 0.5);
       const HILLS = new V3(-60, 9, -35), handR = () => _tR;
-      // rest gaze from 0.40: M at the seed spot, C sighting along the line to the far stake; both look at the hand in the beats
+      // rest gaze from 0.40: M at the seed spot, C at the middle tipper on the same spot; both look at the hand in the beats
       const LOOK_M = [[0.185, S], [0.196, SEEDLING], [0.226, SEEDLING], [0.238, S], [0.618, S], [0.625, handR], [0.637, handR], [0.644, S], [0.858, S], [0.866, handR], [0.884, handR], [0.892, S]];
-      const LOOK_C = [[0.05, S], [0.057, handR], [0.075, handR], [0.083, S], [0.185, S], [0.196, STAKES[1]], [0.226, STAKES[1]], [0.238, S], [0.39, S], [0.405, STAKES[1]],
-        [0.618, STAKES[1]], [0.625, handR], [0.637, handR], [0.644, STAKES[1]], [0.858, STAKES[1]], [0.866, handR], [0.884, handR], [0.892, STAKES[1]]];
+      const LOOK_C = [[0.05, S], [0.057, handR], [0.075, handR], [0.083, S], [0.185, S], [0.196, STAKES[0]], [0.226, STAKES[0]], [0.238, S], [0.618, S], [0.625, handR], [0.637, handR], [0.644, S], [0.858, S], [0.866, handR], [0.884, handR], [0.892, S]];
       const CAN_YAW = Math.atan2(-POUR_DIR.z, POUR_DIR.x), TILT = 0.95, EXIT_V = 1.3;
       const Y_AXIS = new V3(0, 1, 0), ONE = new V3(1, 1, 1);
       const Q_FLAT = new THREE.Quaternion().setFromAxisAngle(Y_AXIS, BED_YAW), Q_PACKET = new THREE.Quaternion().setFromAxisAngle(Y_AXIS, BED_YAW + 0.2);
@@ -260,7 +267,17 @@ export default {
       const KEYS_M_B1 = [[0.62, restR], [0.6265, W(0.33, 0.32, SOIL + 0.035)], [0.6355, W(0.33, 0.0, SOIL + 0.035)], [0.642, restR]];
       const KEYS_C_B1 = [[0.62, restR], [0.6265, W(STAKE_AB[0][0], PEG_B[0], LINE_Y + 0.004)], [0.6355, W(STAKE_AB[0][0], PEG_B[2], LINE_Y + 0.004)], [0.642, restR]];
       const KEYS_M_B2 = [[0.86, restR], [0.868, W(0.29, S_AB[1] + 0.07, SOIL + 0.002)], [0.882, W(0.29, S_AB[1] + 0.07, SOIL + 0.002)], [0.89, restR]];
-      const KEYS_C_B2 = [[0.86, restR], [0.868, PEG_DST[1].clone().setY(SOIL - 0.06 + 0.166)], [0.882, PEG_DST[1].clone().setY(SOIL - 0.06 + 0.166)], [0.89, restR]];
+      const KEYS_C_B2 = [[0.86, restR], [0.868, W(STAKE_AB[0][0], PEG_B[1], LINE_Y + 0.012)], [0.882, W(STAKE_AB[0][0], PEG_B[1], LINE_Y + 0.012)], [0.89, restR]];
+      // When the tippers tip (s of a 120 s session). At first each keeps its own time; he adjusts the taps at 74.4-77 s ("small,
+      // careful adjustments until the timing clicks into place", 73.0); then they draw together ("things that were slightly
+      // off begin to align", 82.0) and stay together. No tip falls in the window of an event that has a place.
+      const TIP_AT = [[29.4, 36.6, 43.8, 62.6, 69.8, 84.5, 92.6, 101.1, 109.4, 117.5], [31.9, 39.4, 45.4, 65.2, 72.2, 84.95, 92.75, 101.1, 109.4, 117.5], [33.4, 41.6, 46.8, 67.6, 73.6, 85.45, 92.9, 101.1, 109.4, 117.5]];
+      const tipAngle = (i, st, dur) => { let a = 0.24; for (const t0 of TIP_AT[i]) { const t = st - t0 * dur / 120; if (t > -2.5 && t <= 0) a = 0.24 - 0.05 * smooth((t + 2.5) / 2.5); else if (t > 0 && t < 2.2) { const dn = smooth(t / 0.3), up = smooth((t - 0.62) / 0.5); a = lerp(lerp(0.19, -0.5, dn), 0.24, up) + (t > 1.12 ? 0.05 * Math.sin((t - 1.12) * 13) * Math.exp(-(t - 1.12) * 4) : 0); } } return a; };
+      const TAP_P = PEG_B.map(b => W(STAKE_AB[0][0], b, LINE_Y)), _tm = new THREE.Matrix4(), _tq = new THREE.Quaternion(), _tp = new V3(), X_AXIS = new V3(1, 0, 0);
+      TAP_P.forEach((p, i) => taps.setMatrixAt(i, _tm.compose(p, Q_FLAT, ONE)));
+      const placeArms = (st, dur, u, on) => { for (let i = 0; i < 3; i++) { pegs.getMatrixAt(i, _tm); _tm.decompose(_tp, _tq, _a1); const open = on ? smooth((u - PT[i] - 0.004) / 0.006) : 0;
+        _tp.add(_a1.set(open ? 0 : 0.0, ARM_Y - 0.03 * (1 - open), 0).applyQuaternion(_tq)); _tq.multiply(_q2.setFromAxisAngle(X_AXIS, lerp(-Math.PI / 2, on ? tipAngle(i, st, dur) : 0, open)));
+        tips.setMatrixAt(i, _tm.compose(_tp, _tq, ONE)); } tips.instanceMatrix.needsUpdate = true; };
       const KEYS_C_CHECK = [[0.185, restL], [0.198, HOV_STAKE], [0.204, TOUCH_STAKE], [0.218, TOUCH_STAKE], [0.224, HOV_STAKE], [0.235, restL]];
 
       // ---------- body poses ----------
@@ -367,7 +384,7 @@ export default {
         rule.position.copy(RULE_REST); rule.quaternion.copy(Q_FLAT);
         for (let i = 0; i < 3; i++) { _m.compose(PEG_REST[i], Q_PEG_LYING, ONE); pegs.setMatrixAt(i, _m); }
         pegs.instanceMatrix.needsUpdate = true;
-        seed.visible = false; hole.visible = false; wet.visible = false; line.visible = false; stream.visible = false;
+        seed.visible = false; hole.visible = false; wet.visible = false; line.visible = false; stream.visible = false; taps.visible = false;
         seedling.quaternion.copy(Q_SEEDLING);
         let canPos = _canP.copy(CAN_REST), canTilt = 0, canHeld = 0;
 
@@ -417,6 +434,7 @@ export default {
             // CHECK (control): sights along the line, a fingertip on the near stake's head
             if (u > 0.185 && u < 0.235) { track(u, KEYS_C_CHECK, tL); tipL = true; }
             if (u >= 0.078) setLine(LINE_A, LINE_B);
+            taps.visible = u >= 0.082;
             void holdMax;
           }
           // REST (from 0.366): the left hand takes up the packet (M) / the rule (C) and rests with it on the thigh to the end
@@ -446,6 +464,7 @@ export default {
           // wet patch: grows while the water lands, then stays (both arms)
           if (uw > 0.322) { const k = seg(uw, 0.322, 0.345); wet.visible = true; wet.position.copy(S).setY(SOIL + 0.0025); wet.scale.setScalar(0.03 + 0.07 * k); wet.material.opacity = 0.55 * Math.min(1, k * 3); }
         }
+        pegs.instanceMatrix.needsUpdate = true; placeArms(st, dur, u, vis && !M);
         // can pose
         can.position.copy(canPos);
         can.quaternion.setFromEuler(_e.set(0, CAN_YAW, -canTilt, 'YXZ'));
@@ -528,7 +547,7 @@ export default {
         pos.needsUpdate = true; nrm.needsUpdate = true; stream.visible = head > tail;
         lastGap.land = _w.set(_o.x + _d.x * tl, SOIL, _o.z + _d.z * tl).distanceTo(S);
       }
-      return { update, root, dev: () => ({ CAN_REST, root, lastGap, POSE, K, F, RT, S, STAKES, can, packet, rule, pegs, seed, hands, feet, pelvis, head, tipPoint, gripPoint, stats: hk.stats, W }) };
+      return { update, root, dev: () => ({ CAN_REST, root, lastGap, POSE, K, F, RT, S, STAKES, can, packet, rule, pegs, tips, seed, hands, feet, pelvis, head, tipPoint, gripPoint, stats: hk.stats, W }) };
     })();
 
     /* ---------- Per frame ---------- */

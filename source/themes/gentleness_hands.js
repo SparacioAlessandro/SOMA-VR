@@ -14,8 +14,8 @@ const V3 = THREE.Vector3, Q4 = THREE.Quaternion;
 
 export default {
   id: 'gentleness_hands',
-  label: 'Gentleness, T06B intro (A: your own hands)',
-  metaLabel: 'Gentleness (T06B intro, variant A: first-person hands with a bird / a scale, garden)',
+  label: 'Gentleness / Calibration, T06B (A: your own hands)',
+  metaLabel: 'Gentleness / Calibration (T06B intro, variant A: first-person hands with a bird / a scale, garden)',
   scriptIds: { mindfulness: 'SOMA-M-T06B', control: 'SOMA-C-T06B' },
   condLabels: { mindfulness: 'Mindfulness (Gentleness, M-T06B)', control: 'Control (Calibration, C-T06B)' },
   durationS: 120,

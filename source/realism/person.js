@@ -40,6 +40,6 @@ export function createPerson(ctx, name, J, parent, opts = {}) {
   const m = new THREE.SkinnedMesh(g, mat); m.frustumCulled = false; m.castShadow = m.receiveShadow = true;
   m.bind(new THREE.Skeleton(h.bones.map(b => joints[b]), inv), new THREE.Matrix4()); parent.add(m);   // 'attached': the parent's own movement is cancelled by the bind
   // Blinks at irregular but fixed moments of the session, so every participant sees the same ones
-  const blink = st => { let v = 0; if (st != null) { const n = Math.floor(st / 3.7), r = Math.sin(n * 91.7 + 3.1) * 43758.5; const t0 = n * 3.7 + 0.3 + (r - Math.floor(r)) * 2.9, u = st - t0; if (u > 0 && u < 0.24) v = u < 0.08 ? u / 0.08 : 1 - (u - 0.08) / 0.16; } uBlink.value = v; };
+  const blink = (st, lids = 0) => { let v = 0; if (st != null) { const n = Math.floor(st / 3.7), r = Math.sin(n * 91.7 + 3.1) * 43758.5; const t0 = n * 3.7 + 0.3 + (r - Math.floor(r)) * 2.9, u = st - t0; if (u > 0 && u < 0.24) v = u < 0.08 ? u / 0.08 : 1 - (u - 0.08) / 0.16; } uBlink.value = Math.max(v, lids); };
   return { mesh: m, grip, joints, blink, tris: h.tri };
 }

@@ -56,8 +56,8 @@ const LINES = {
 
 export default {
   id: 'acceptance_stone',
-  label: 'Acceptance, T04B intro (stone in hand)',
-  metaLabel: 'Acceptance (T04B intro, first-person hands with a stone / a field recorder, garden veranda)',
+  label: 'Acceptance / Analysis, T04B (object in hand)',
+  metaLabel: 'Acceptance / Analysis (T04B intro, first-person hands with a stone / a field recorder, garden veranda)',
   scriptIds: { mindfulness: 'SOMA-M-T04B', control: 'SOMA-C-T04B' },
   condLabels: { mindfulness: 'Mindfulness (Acceptance, M-T04B)', control: 'Control (Analysis, C-T04B)' },
   durationS: 120,

@@ -17,16 +17,18 @@ page runs in a browser: on a screen by dragging the view, or in a headset throug
 
 ## Themes
 
-| Theme | Mindfulness | Control |
+The controls are themes of their own, not versions of the mindfulness themes.
+
+| Scene | Mindfulness theme | Control theme |
 |---|---|---|
 | Opening the Senses (garden) | open noticing, placeholder script | counting and estimating, placeholder script |
-| Letting Go, mountain traveller | SOMA-M-T05A | SOMA-C-T05A |
-| Letting Go, river | SOMA-M-T05B | SOMA-C-T05B |
-| Gentleness, A: own hands, B: person on a bench | SOMA-M-T06B | SOMA-C-T06B |
-| Patience, gardener | SOMA-M-T03A | SOMA-C-T03A |
-| Acceptance, stone in hand | SOMA-M-T04B | SOMA-C-T04B |
+| Mountain traveller | Letting Go, SOMA-M-T05A | Orientation, SOMA-C-T05A |
+| River | Letting Go, SOMA-M-T05B | Orientation, SOMA-C-T05B |
+| A: own hands, B: person on a bench | Gentleness, SOMA-M-T06B | Calibration, SOMA-C-T06B |
+| Garden | Patience, SOMA-M-T03A | Synchronization, SOMA-C-T03A |
+| Veranda, object in hand | Acceptance, SOMA-M-T04B | Analysis, SOMA-C-T04B |
 
-Both arms of a theme share the place, the path, the timing and the six sensory events. The narration and one key action differ. `SCIENTIFIC_FIDELITY_AUDIT.md` compares every scene with its script and lists open decisions and possible confounds.
+Both arms of a scene share the place, the path, the timing and the six sensory events. The narration and one key action differ. `SCIENTIFIC_FIDELITY_AUDIT.md` compares every scene with its script and lists open decisions and possible confounds.
 
 The event CSV and JSON `eventAudit` include all six scheduled events, even after an early stop. Times are seconds relative to session start. Dispatch measures software timing only. Sample offsets are relative to dispatch. The maximum gap includes both edges of the nominal window. Inspect quality and truncation before interpreting orientation. Speech timestamps separate planned cues, queue entry and browser callbacks.
 
@@ -57,6 +59,7 @@ python3 tools/test/mkdev.py . /tmp/dev              # a copy with a hook to jump
 python3 tools/test/scrub.py /tmp/dev                # poses depend only on session time
 node tools/test/session-audit.mjs                   # timing, coverage, CSV and speech callbacks
 python3 tools/test/river.py /tmp/dev                # river: boulder fixed, hands on it, drift with the water, arms on one path
+python3 tools/test/sync.py /tmp/dev                 # garden: the tippers fall into step; light pack only in Orientation
 python3 tools/test/match.py /tmp/dev                # how much the two arms of each theme differ in the picture
 python3 tools/test/quality.py /tmp/dev              # observation-quality rules on made-up recordings
 python3 tools/test/speed.py /tmp/dev /tmp/dev-old   # relative drawing cost of two builds on this computer

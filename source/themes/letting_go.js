@@ -82,8 +82,8 @@ const STEP_IN = 0.35;   // the hiker stops this far before the hairpin apex, so 
 
 export default {
   id: 'letting_go',
-  label: 'Letting Go, T05A intro (with traveller)',
-  metaLabel: 'Letting Go (T05A intro, with traveller, mountain viewpoint)',
+  label: 'Letting Go / Orientation, T05A (mountain)',
+  metaLabel: 'Letting Go / Orientation (T05A intro, traveller, mountain viewpoint)',
   scriptIds: { mindfulness: 'SOMA-M-T05A', control: 'SOMA-C-T05A' },
   condLabels: { mindfulness: 'Mindfulness (Letting Go, M-T05A)', control: 'Control (Orientation, C-T05A)' },
   durationS: 120,
@@ -472,10 +472,12 @@ export default {
     // compass against the marker, corrects course and sits on the same rock with the pack still on, studying the map.
     // The pose is a pure function of session time, so it never drifts and can be scrubbed.
     const TRAV = (() => {
-      const { person, root, pelvis, chest, straps, harness, packAnchor, pack, map, blob, packBlob, applyPose, reach, gripPoint, HAUL, feet, hands, packet, mapEdges } = createHiker(ctx, group, { person: 'traveller' });
+      const { person, setPack, dayPack, root, pelvis, chest, straps, harness, packAnchor, pack, map, blob, packBlob, applyPose, reach, gripPoint, HAUL, feet, hands, packet, mapEdges } = createHiker(ctx, group, { person: 'traveller' });
       const g0 = (p, k) => p[k] || 0;
       const mir = p => ({ ...p, ty: -g0(p, 'ty'), tz: -g0(p, 'tz'), hy: -g0(p, 'hy'), px: -g0(p, 'px'), py: -g0(p, 'py'), pz: -g0(p, 'pz'), sLx: p.sRx, sRx: p.sLx, sLz: -p.sRz, sRz: -p.sLz, eL: p.eR, eR: p.eL, thL: p.thR, thR: p.thL, kL: p.kR, kR: p.kL, aL: g0(p, 'aR'), aR: g0(p, 'aL'), wL: g0(p, 'wR'), wR: g0(p, 'wL') });
       const HEAVY = P({ tx: 0.42, hx: -0.24, sh: -0.022, sLx: -0.25, sLz: 0.2, sRx: -0.25, sRz: -0.2, eL: -2.3, eR: -2.3, kL: 0.1, kR: 0.1 });   // fists on the shoulder straps
+      // Orientation: a light day pack, hands on its straps, an easy upright climb (its script has no burden in it)
+      const DAY = P({ ...HEAVY, tx: 0.14, hx: -0.08, sh: 0 }), DAY_SETTLE = P({ ...DAY, tx: 0.1, px: -0.02, pz: -0.02, kL: 0.05, kR: 0.09 });
       const UPR = P({ tx: -0.01, sh: 0.006, sLx: 0.05, sLz: 0.08, sRx: 0.05, sRz: -0.08, eL: -0.18, eR: -0.18, kL: 0.03, kR: 0.03 });
       const UPB = P({ ...UPR, tx: 0.06 });
       const LIGHT = P({ tx: 0.01, sh: 0.004, sLx: 0.05, sLz: 0.08, sRx: 0.05, sRz: -0.08, eL: -0.35, eR: -0.35, kL: 0.05, kR: 0.05 });
@@ -501,15 +503,15 @@ export default {
       // control (Orientation): the same stop, settle and timing. He takes the folded map from his right thigh pocket,
       // opens it with both hands on its edges, checks compass, marker and trail, turns the map to fit the ground (the
       // one deliberate correction) and points the new line, then folds it, stows it and goes on with the pack.
-      const POCKET = P({ ...HEAVY, tx: 0.36, ty: -0.16, tz: 0.1, hx: 0.5, hy: -0.35, px: 0.02, pz: 0.02, kL: 0.28, kR: 0.4 });
-      const READ = P({ tx: 0.28, sh: -0.022, hx: 0.55, kL: 0.07, kR: 0.09, px: -0.01 });
-      const AT_MARK = P({ ...READ, tx: 0.25, ty: 0.12, hx: 0.3, hy: 0.62 });      // looks from the map to the marker stone
-      const AHEAD = P({ ...READ, tx: 0.22, ty: -0.08, hx: -0.04, hy: -0.4 });      // and up the trail
+      const POCKET = P({ ...DAY, tx: 0.24, ty: -0.16, tz: 0.1, hx: 0.5, hy: -0.35, px: 0.02, pz: 0.02, kL: 0.28, kR: 0.4 });
+      const READ = P({ tx: 0.15, hx: 0.55, kL: 0.07, kR: 0.09, px: -0.01 });
+      const AT_MARK = P({ ...READ, tx: 0.12, ty: 0.12, hx: 0.3, hy: 0.62 });      // looks from the map to the marker stone
+      const AHEAD = P({ ...READ, tx: 0.08, ty: -0.08, hx: -0.04, hy: -0.4 });      // and up the trail
       const TURNED = P({ ...READ, ty: -0.16, hx: 0.5 });
       const POINTING = P({ ...READ, ty: -0.18, hx: 0.08, hy: -0.32 });
-      const MAP_OUT = [[0, HEAVY], [0.06, SETTLE], [0.12, SETTLE], [0.2, POCKET], [0.26, POCKET], [0.36, P({ ...READ, hx: 0.42 })], [0.58, READ], [1, READ]];
+      const MAP_OUT = [[0, DAY], [0.06, DAY_SETTLE], [0.12, DAY_SETTLE], [0.2, POCKET], [0.26, POCKET], [0.36, P({ ...READ, hx: 0.42 })], [0.58, READ], [1, READ]];
       const SCAN = [[0, READ], [0.14, READ], [0.24, AT_MARK], [0.34, AT_MARK], [0.43, READ], [0.51, AHEAD], [0.58, AHEAD], [0.66, TURNED], [0.78, TURNED], [0.84, POINTING], [0.92, POINTING], [1, P({ ...READ, ty: -0.1 })]];
-      const MAP_AWAY = [[0, P({ ...READ, ty: -0.1 })], [0.3, READ], [0.45, POCKET], [0.62, POCKET], [0.85, SETTLE], [1, HEAVY]];
+      const MAP_AWAY = [[0, P({ ...READ, ty: -0.1 })], [0.3, READ], [0.45, POCKET], [0.62, POCKET], [0.85, DAY_SETTLE], [1, DAY]];
       // seated on the rock: leaning back on the hands, looking out (mindfulness); on the edge with the map (control)
       const SEATED = P({ tx: -0.16, hx: -0.14, sLx: 0.32, sLz: 0.16, sRx: 0.32, sRz: -0.16, eL: -0.08, eR: -0.08, thL: -1.36, thR: -1.24, kL: 1.3, kR: 1.12 });
       const SEATED_EDGE = P({ tx: 0.28, hx: -0.1, sLx: -0.2, sLz: 0.1, sRx: -0.2, sRz: -0.1, eL: -0.5, eR: -0.5, thL: -1.5, thR: -1.5, kL: 1.65, kR: 1.6 });
@@ -652,7 +654,7 @@ export default {
       // (a pure function of session time, cached per duration and arm). [fraction, period s, depth]
       const BREATH = {
         m: [[0, 2.6, 0.025], [0.19, 2.6, 0.025], [0.21, 2.0, 0.05], [0.3, 2.4, 0.035], [0.43, 2.2, 0.045], [0.46, 2.4, 0.04], [0.56, 3.8, 0.045], [0.6, 5, 0.05], [0.66, 5, 0.022], [0.75, 4, 0.02], [0.82, 5.5, 0.022], [1, 5.5, 0.022]],
-        c: [[0, 2.6, 0.025], [0.19, 2.6, 0.025], [0.21, 2.0, 0.05], [0.3, 2.4, 0.035], [0.43, 2.2, 0.045], [0.46, 2.4, 0.04], [0.56, 2.8, 0.03], [0.75, 2.6, 0.025], [0.82, 4.5, 0.018], [1, 4.5, 0.018]],
+        c: [[0, 2.9, 0.022], [0.19, 2.9, 0.022], [0.21, 2.6, 0.03], [0.3, 2.8, 0.025], [0.43, 2.7, 0.028], [0.46, 2.8, 0.028], [0.56, 2.8, 0.03], [0.75, 2.6, 0.025], [0.82, 4.5, 0.018], [1, 4.5, 0.018]],
       };
       const brAt = (K, f, j) => { for (let i = 1; i < K.length; i++) if (f <= K[i][0]) return lerp(K[i - 1][j], K[i][j], smooth((f - K[i - 1][0]) / (K[i][0] - K[i - 1][0]))); return K[K.length - 1][j]; };
       const brCache = new Map(), BR_DT = 0.05;
@@ -667,19 +669,19 @@ export default {
         const vis = st != null;
         root.visible = pack.visible = blob.visible = vis; packBlob.visible = false;
         if (!vis) return;
-        const T_ = f => f * dur, Mi = cond !== 'control';
+        const T_ = f => f * dur, Mi = cond !== 'control', LOAD = Mi ? HEAVY : DAY; setPack(!Mi);
         let ctl = null, sitA = -1, turnWalk = null, d = D_START, heading = 0, pose, seat = 0, packMode = 'worn', packU = 0, mapOpen = -1, hOff = 0, heave = 0, bw = 0.025, bp = 2.6, walking = false, strapW = 0, back = 0;
         const tSit = T_(0.815), sitLen = Math.min(2.6, T_(0.06));
         const u1 = (st - T_(0.45)) / T_(0.11), u2 = (st - T_(0.56)) / T_(0.10), u3 = (st - T_(0.66)) / T_(0.085);
         if (st < T_(0.30)) {           // climb from behind the crag to the second hairpin, then stop to hitch the pack up
           const s1 = seg(st, T_(0.02), D_START, D_HITCH, 0.45, T_(0.235), 0.85);
-          d = s1.d; heading = headingAt(d); pose = walk(HEAVY, s1.dd, s1.w, s1.stride, 0.3, 0.6, 0); walking = s1.w > 0; strapW = 1;
+          d = s1.d; heading = headingAt(d); pose = walk(LOAD, s1.dd, s1.w, s1.stride, 0.3, 0.6, 0); walking = s1.w > 0; strapW = 1;
           const hu = (st - T_(0.24)) / Math.min(3.2, T_(0.06));
-          if (hu > 0 && hu < 1) heave = Math.sin(Math.PI * hu) * Math.max(0, Math.sin(hu * Math.PI * 4));
+          if (hu > 0 && hu < 1) heave = Math.sin(Math.PI * hu) * Math.max(0, Math.sin(hu * Math.PI * 4)) * (Mi ? 1 : 0.35);   // C only settles the straps
           if (s1.w === 0 && st > T_(0.2)) { bw = 0.05; bp = 2.0; }
         } else if (st < T_(0.45)) {    // on up to the trail marker, then stand under the weight
           const s2 = seg(st, T_(0.30), D_HITCH, D_KEY, 0.45, T_(0.425), 0.85);
-          d = s2.d; heading = headingAt(d); pose = walk(HEAVY, s2.dd, s2.w, s2.stride, 0.3, 0.6, 0); walking = s2.w > 0; strapW = 1;
+          d = s2.d; heading = headingAt(d); pose = walk(LOAD, s2.dd, s2.w, s2.stride, 0.3, 0.6, 0); walking = s2.w > 0; strapW = 1;
           if (s2.w === 0) { bw = 0.045; bp = 2.2; }
         } else if (st < T_(0.75)) {    // the action that differs between arms
           d = D_KEY; heading = headingAt(d);
@@ -701,13 +703,13 @@ export default {
           const s3 = seg(st, T_(0.75), D_KEY, D_REST, Mi ? 0.95 : 0.6, T_(0.805), Mi ? 1.3 : 0.85);
           d = s3.d; heading = headingAt(d); walking = s3.w > 0;
           if (Mi) { packMode = 'ground'; pose = walk(LIGHT, s3.dd, s3.w, s3.stride, 0.42, 0.7, 0.38); bw = 0.02; bp = 4; }
-          else { pose = walk(HEAVY, s3.dd, s3.w, s3.stride, 0.3, 0.6, 0); strapW = 1; }
+          else { pose = walk(LOAD, s3.dd, s3.w, s3.stride, 0.3, 0.6, 0); strapW = 1; }
         } else {                       // turn, sit down on the rock and rest (or study the map)
           // two turning steps to stand in front of the rock (where his boots will stay), then he sits back onto it
           const u = (st - tSit) / sitLen, ua = clamp01(u / 0.4); d = D_REST; if (Mi) packMode = 'ground';
           heading = lerpAng(headingAt(D_REST), REST_YAW, smooth(clamp01((ua - 0.15) / 0.7))); sitA = smooth(clamp01((ua - 0.15) / 0.7));
           seat = smooth((u - 0.4) / 0.6);
-          turnWalk = walk(Mi ? LIGHT : HEAVY, smooth(clamp01((ua - 0.15) / 0.7)) * STAND_D + STAND_D * 0.45, smooth(ua / 0.15) * (1 - smooth((ua - 0.85) / 0.15)), STAND_D, 0.3, 0.6, 0);
+          turnWalk = walk(Mi ? LIGHT : LOAD, smooth(clamp01((ua - 0.15) / 0.7)) * STAND_D + STAND_D * 0.45, smooth(ua / 0.15) * (1 - smooth((ua - 0.85) / 0.15)), STAND_D, 0.3, 0.6, 0);
           let SEAT_P = SEATED;
           if (!Mi) { const mu = st - T_(0.85); SEAT_P = mixP(SEATED_EDGE, SEATED_MAP, smooth(mu / 2.5)); if (mu > 0) ctl = { ph: 'seat', u: mu }; else strapW = 1; }
           pose = mixP(turnWalk, SEAT_P, seat); bw = Mi ? 0.022 : 0.018; bp = Mi ? 5.5 : 4.5;
@@ -715,7 +717,7 @@ export default {
         pose = Object.assign({}, pose);
         _p.copy(trailPt(d));
         const grade = seat > 0 ? 0 : gradeAt(_p.x, _p.z, heading);
-        if (walking && packMode === 'worn') pose.tx += 0.45 * Math.max(0, grade);   // lean into the climb under the load
+        if (walking && packMode === 'worn') pose.tx += (Mi ? 0.45 : 0.25) * Math.max(0, grade);   // lean into the climb under the load
         pose.br += breath(st, dur, Mi);
         if (seat === 0) { const ta = Math.atan(grade); pose.aL = (pose.aL || 0) + ta; pose.aR = (pose.aR || 0) + ta; }   // soles follow the slope
         if (heave) { pose.tx -= 0.12 * heave; pose.kL += 0.25 * heave; pose.kR += 0.25 * heave; pose.sLz += 0.08 * heave; pose.sRz -= 0.08 * heave; }
@@ -738,12 +740,12 @@ export default {
         } else pelvis.position.y = standH;
         // the load follows the body a little late: it dips and rolls after each step
         const gaitPh = walking && packMode === 'worn' ? d * 2 * Math.PI / 0.425 : 0;
-        packAnchor.position.y = 0.29 + 0.03 * heave + (gaitPh ? 0.009 * Math.sin(gaitPh - 0.9) : 0); packAnchor.rotation.z = gaitPh ? 0.022 * Math.sin(gaitPh / 2 - 0.6) : 0;
+        packAnchor.position.y = 0.29 + 0.03 * heave + (gaitPh ? (Mi ? 0.009 : 0.004) * Math.sin(gaitPh - 0.9) : 0); packAnchor.rotation.z = gaitPh ? (Mi ? 0.022 : 0.01) * Math.sin(gaitPh / 2 - 0.6) : 0;
         pack.scale.set(1, 1, 1);
         const rm = packMode === 'remove';
         straps.visible = packMode === 'worn' || (rm && packU < 0.47);
         harness.sternum.visible = !rm || packU < 0.13;                  // sternum clip opens
-        harness.belt.visible = !rm || packU < 0.22;                     // hip buckle opens
+        harness.belt.visible = Mi && (!rm || packU < 0.22);                     // hip buckle opens
         harness.R.visible = !rm || packU < 0.31;                        // right shoulder slips free
         harness.L.visible = !rm || packU < 0.47;                        // left strap rolls off once the hand holds the bag
         map.visible = false; packet.visible = false;
@@ -836,7 +838,7 @@ export default {
         lastHands.handL = handL; lastHands.handR = handR;
       }
       const lastHands = { handL: 0, handR: 0 };
-      return { update, root, pack, dev: () => ({ DP, hD, MARK, GROUND_P, GROUND_Q, lD, fD, H, trailY, ARC, root, pack, packBlob, gripPoint, HAUL, clearance, lastHands, feet, hands }) };
+      return { update, root, pack, dev: () => ({ lightPack: () => dayPack.visible, DP, hD, MARK, GROUND_P, GROUND_Q, lD, fD, H, trailY, ARC, root, pack, packBlob, gripPoint, HAUL, clearance, lastHands, feet, hands }) };
     })();
 
     /* ---------- Per-frame: fog for the mountain air while this place is shown ---------- */

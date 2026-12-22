@@ -361,7 +361,18 @@ export function createHiker(ctx, group, opts = {}) {
       part(pk, band(w1, w1.map(() => new V3(sd, 0, 0)), 0.075, 0.022), COL.strap);
     }
   }
-  finish(pack);
+  const bigPack = finish(pack);
+  // a light day pack for scenes in which the load has no meaning: same colours and place, about a third of the volume
+  const dayPack = new THREE.Group(); dayPack.visible = false; pack.add(dayPack);
+  {
+    part(dayPack, loft([[-0.15, 0.1, 0.05, 0.075, 3], [-0.135, 0.125, 0.07, 0.07, 3], [0.0, 0.135, 0.085, 0.06, 3], [0.13, 0.125, 0.075, 0.065, 2.8], [0.2, 0.095, 0.05, 0.08, 2.4], [0.225, 0.05, 0.03, 0.09, 2.2]], 16), COL.pack);
+    part(dayPack, roundedBox(0.19, 0.15, 0.04, 0.018), COL.packDk, 0, -0.045, -0.03);
+    part(dayPack, roundedBox(0.15, 0.008, 0.004, 0.002, 1), COL.black, 0, 0.02, -0.051);
+    part(dayPack, roundedBox(0.23, 0.32, 0.02, 0.009), COL.panel, 0, 0.03, 0.13);
+    { const hl = curvePts([[-0.03, 0.2, 0.135], [-0.025, 0.235, 0.145], [0.025, 0.235, 0.145], [0.03, 0.2, 0.135]], 6); part(dayPack, band(hl, hl.map(() => new V3(0, 0, 1)), 0.016, 0.006), COL.strap); }
+    finish(dayPack);
+  }
+  const setPack = light => { bigPack.visible = !light; dayPack.visible = light; };
 
   // ---------- map and compass (control arm), held in front of the chest ----------
   const mc = document.createElement('canvas'); mc.width = 256; mc.height = 188; const mg = mc.getContext('2d');
@@ -507,5 +518,5 @@ export function createHiker(ctx, group, opts = {}) {
     reach(side, _tg, 1, pole);
     return gripPoint(side, _gp).distanceTo(target);
   }
-  return { person, root, pelvis, chest, straps, harness: { L: harnessL, R: harnessR, sternum, belt: hipBelt }, packAnchor, pack, map, blob, packBlob, applyPose, reach: reach2, packet, mapEdges, head, hands: { L: aL.wr, R: aR.wr }, feet: { L: lL.an, R: lR.an }, gripPoint, HAUL, stats };
+  return { person, root, pelvis, chest, straps, setPack, dayPack, harness: { L: harnessL, R: harnessR, sternum, belt: hipBelt }, packAnchor, pack, map, blob, packBlob, applyPose, reach: reach2, packet, mapEdges, head, hands: { L: aL.wr, R: aR.wr }, feet: { L: lL.an, R: lR.an }, gripPoint, HAUL, stats };
 }

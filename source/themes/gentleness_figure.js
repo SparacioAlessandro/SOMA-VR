@@ -18,8 +18,8 @@ const SEAT_Y = 0.45;
 
 export default {
   id: 'gentleness_figure',
-  label: 'Gentleness, T06B intro (B: a person on a bench)',
-  metaLabel: 'Gentleness (T06B intro, variant B: seated person with a bird / a scale, garden)',
+  label: 'Gentleness / Calibration, T06B (B: person on a bench)',
+  metaLabel: 'Gentleness / Calibration (T06B intro, variant B: seated person with a bird / a scale, garden)',
   scriptIds: { mindfulness: 'SOMA-M-T06B', control: 'SOMA-C-T06B' },
   condLabels: { mindfulness: 'Mindfulness (Gentleness, M-T06B)', control: 'Control (Calibration, C-T06B)' },
   durationS: 120,
