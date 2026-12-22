@@ -1,5 +1,28 @@
 # Changes
 
+## 0.11 (December 2026)
+
+**Speed.** Matt surfaces use a simpler lighting model, shadows take four samples instead of up to seventeen and update every
+third frame, and ground and rock read fewer textures. On a screen the page lowers its resolution when frames run late and
+raises it again when there is room. In a headset it draws at 90% resolution and blurs the edges sooner when frames run late.
+
+**People.** The traveller, the wader, the gardener and the person on the bench have realistic bodies, faces, clothes and jointed
+fingers, on the same joints as before. They blink at fixed session times, identical in both arms.
+
+**River.** Restaged as a clear, slow, knee-deep stream on level gravel, with a smaller stone. He bends his knees and sets it down,
+then stands with open hands. Script wording and the times of the key moments are unchanged. The control follows the same body movement.
+
+**Data.** For every event the results add `observedS`, `coveragePct` and `quality` (complete, partial, interrupted, none), and a
+`dataQuality` summary. The original scoring is unchanged and still reported: a window cut short used to look the same as a
+fully observed window without orienting; now the two can be told apart.
+
+**Narration.** Synthesised lines queue instead of cutting each other off, and the voice speeds up slightly when a session is short.
+The planned and actual time of every line is saved (`speech`).
+
+**Headset.** The session starts when the participant presses the trigger or pinches; "Immediately" is still available.
+
+**Tests** now end with a failing status when anything fails. New: `quality.py`, `speed.py`.
+
 ## 0.10 (December 2026)
 
 **Fixed**

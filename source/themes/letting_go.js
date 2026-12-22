@@ -287,6 +287,12 @@ export default {
         const dens = fbm(nB, x * 0.012, z * 0.012, 4096, 3); if (dens < 0.5 + 0.06 * rf()) continue;
         farTree(x, z, 1.6 + rf() * 1.4 + d * 0.004, rf); m++;
       }
+      // woods on the slope across the valley, with clearings
+      for (let k = 0, w = 0; k < 9000 && w < Math.round(1500 * LEAF); k++) {
+        const a = (rf() - 0.5) * 2.9, d = 260 + Math.pow(rf(), 0.7) * 1000, x = Math.sin(a) * d, z = -Math.cos(a) * d;
+        if (fbm(nC, x * 0.009 + 3, z * 0.009 + 8, 4096, 3) < 0.44 + 0.1 * rf()) continue;
+        farTree(x, z, 2.0 + rf() * 1.2 + d * 0.0016, rf); w++;
+      }
     }
     // Rocks: the crag that hides the start of the trail, the marker, the rest rock and boulders around the meadow
     const MARK = DP.clone().addScaledVector(lD, 0.98).addScaledVector(fD, 0.55);
@@ -466,7 +472,7 @@ export default {
     // compass against the marker, corrects course and sits on the same rock with the pack still on, studying the map.
     // The pose is a pure function of session time, so it never drifts and can be scrubbed.
     const TRAV = (() => {
-      const { root, pelvis, chest, straps, harness, packAnchor, pack, map, blob, packBlob, applyPose, reach, gripPoint, HAUL, feet, hands, packet, mapEdges } = createHiker(ctx, group);
+      const { person, root, pelvis, chest, straps, harness, packAnchor, pack, map, blob, packBlob, applyPose, reach, gripPoint, HAUL, feet, hands, packet, mapEdges } = createHiker(ctx, group, { person: 'traveller' });
       const g0 = (p, k) => p[k] || 0;
       const mir = p => ({ ...p, ty: -g0(p, 'ty'), tz: -g0(p, 'tz'), hy: -g0(p, 'hy'), px: -g0(p, 'px'), py: -g0(p, 'py'), pz: -g0(p, 'pz'), sLx: p.sRx, sRx: p.sLx, sLz: -p.sRz, sRz: -p.sLz, eL: p.eR, eR: p.eL, thL: p.thR, thR: p.thL, kL: p.kR, kR: p.kL, aL: g0(p, 'aR'), aR: g0(p, 'aL'), wL: g0(p, 'wR'), wR: g0(p, 'wL') });
       const HEAVY = P({ tx: 0.3, hx: -0.22, sLx: -0.25, sLz: 0.2, sRx: -0.25, sRz: -0.2, eL: -2.3, eR: -2.3, kL: 0.1, kR: 0.1 });   // fists on the shoulder straps
@@ -713,6 +719,7 @@ export default {
         pose.br += breath(st, dur, Mi);
         if (seat === 0) { const ta = Math.atan(grade); pose.aL = (pose.aL || 0) + ta; pose.aR = (pose.aR || 0) + ta; }   // soles follow the slope
         if (heave) { pose.tx -= 0.12 * heave; pose.kL += 0.25 * heave; pose.kR += 0.25 * heave; pose.sLz += 0.08 * heave; pose.sRz -= 0.08 * heave; }
+        person.blink(st);
         applyPose(pose);
         if (sitA >= 0) { _p.lerp(STAND_S, sitA); _p.lerp(SEAT, seat); }
         const gY = sitA >= 0 ? lerp(trailY(d), H(_p.x, _p.z), sitA) : trailY(d);

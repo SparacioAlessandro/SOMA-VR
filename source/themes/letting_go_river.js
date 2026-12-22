@@ -1,7 +1,7 @@
 // Letting Go, T05B intro (river): SOMA-M-T05B / SOMA-C-T05B. A place of its own (letting_go_river_place.js): the
-// participant sits on a mossy boulder on the bank of a clear mountain river; one man stands thigh-deep midstream, braced
-// against the current. Mindfulness: he holds a heavy rock to his chest, then lowers it into the water and lets it go
-// to the riverbed; he stops bracing and rests his open hands on the surface. Control (Orientation): the same man, place,
+// participant sits on a mossy boulder on the bank of a clear mountain river; one man stands knee-deep in a clear, slow
+// stretch, on level gravel: effortful, never in danger. Mindfulness: he holds a heavy stone against his body, then bends
+// his knees, lowers it to the water and lets it go to the riverbed; he straightens, his shoulders drop, his hands hang open. Control (Orientation): the same man, place,
 // timing and lean; he holds a graduated wading staff with a compass head, takes readings, makes one deliberate
 // realignment, lowers the staff to stand on the riverbed and rests his hands on it.
 // Every pose is a pure function of session time (st, dur, cond). Contract: themes/README.md.
@@ -84,7 +84,7 @@ export default {
     const MFOG = { color: new THREE.Color(0xc3d2de), near: 140, far: 3400 };
 
     /* ---------- The man ---------- */
-    const HK = createHiker(ctx, group);
+    const HK = createHiker(ctx, group, { person: 'wader' });
     const { root, pelvis, chest, straps, pack, map, packet, blob, packBlob, applyPose, reach, gripPoint, feet, hands } = HK;
     straps.visible = false; pack.visible = false; map.visible = false; packet.visible = false;
     const BED = H(ACTOR.x, ACTOR.z);                                   // flat gravel pad under him
@@ -100,8 +100,8 @@ export default {
       for (let i = 0; i < p.count; i++) {
         v.fromBufferAttribute(p, i);
         const n = (nA(v.x * 1.3 + 4, v.y * 1.3 + 2, 4096) + nB(v.y * 1.3 + 7, v.z * 1.3, 4096) + nC(v.z * 1.3, v.x * 1.3 + 9, 4096)) / 3;
-        v.multiplyScalar(0.9 + 0.22 * n); if (v.y < -0.62) v.y = -0.62 + (v.y + 0.62) * 0.35;   // a flatter underside it can rest on
-        p.setXYZ(i, v.x * 0.19, v.y * 0.14, v.z * 0.16);
+        v.multiplyScalar(0.78 + 0.46 * n); if (v.y < -0.62) v.y = -0.62 + (v.y + 0.62) * 0.35;   // a flatter underside it can rest on
+        p.setXYZ(i, v.x * 0.145, v.y * 0.105, v.z * 0.125);
       }
       g.computeVertexNormals();
       const col = []; for (let i = 0; i < p.count; i++) { const k = 0.4 + 0.1 * nC(p.getX(i) * 20 + 3, p.getZ(i) * 20 + p.getY(i) * 9, 4096) + 0.04 * r(); col.push(k * 1.02, k, k * 0.97); }
@@ -109,7 +109,7 @@ export default {
       const m = new THREE.Mesh(g, stdMat({ map: ctx.T.stone, roughness: 0.8, vertexColors: true }));
       m.castShadow = true; m.receiveShadow = true; m.visible = false; group.add(m); return m;
     })();
-    const RX = 0.19 * 1.12, RY = 0.14, RZ = 0.16 * 1.12;               // rock half extents (for the grips and the foam ring)
+    const RX = 0.145 * 1.12, RY = 0.105, RZ = 0.125 * 1.12;               // rock half extents (for the grips and the foam ring)
     // the staff (control): 1.0 m graduated wading staff, compass head on top, a small current meter near the foot
     const STAFF_L = 1.0;
     let staffHead = null;
@@ -150,7 +150,7 @@ export default {
       const p = rock.geometry.attributes.position, v = new V3(); let mn = 1e9;
       for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyQuaternion(REST_Q); mn = Math.min(mn, v.y); }
       // released 0.47 m ahead of the stance centre and a little to his right; it drifts 6 cm downstream while it sinks
-      REL_P.copy(S0).addScaledVector(FWD, 0.36).addScaledVector(LEFT, 0.01); REL_P.y = WL - 0.03;
+      REL_P.copy(S0).addScaledVector(FWD, 0.40).addScaledVector(LEFT, 0.01); REL_P.y = WL + 0.04;
       const fd = flowDir(REL_P.x, new V3());
       REST_P.copy(REL_P).addScaledVector(fd, 0.06); REST_P.y = H(REST_P.x, REST_P.z) - mn - 0.005;
     }
@@ -163,7 +163,7 @@ export default {
       if (m.userData.uw) return; m.userData.uw = true; const prev = m.onBeforeCompile;
       m.onBeforeCompile = (sh, r) => {
         if (prev) prev(sh, r);
-        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vUwY;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vUwY = ( modelMatrix * vec4( transformed, 1.0 ) ).y;');
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vUwY;').replace('#include <skinning_vertex>', '#include <skinning_vertex>\n vUwY = ( modelMatrix * vec4( transformed, 1.0 ) ).y;');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vUwY;').replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' + UW);
       };
       m.customProgramCacheKey = () => 'uw' + WL;
@@ -174,15 +174,15 @@ export default {
 
     /* ---------- Poses ---------- */
     // Upper body keys only; the legs are solved each frame so both boots stay where they are on the bed.
-    const BRACE = P({ tx: 0.38, tz: -0.07, hx: -0.16, hy: 0.05 });
-    const HITCH = P({ tx: 0.26, tz: -0.04, hx: 0.05, hy: 0.0 });         // shoulders come back as the load is pulled up
-    const LOOKDN = P({ tx: 0.36, tz: -0.07, hx: 0.3, hy: 0.06 });       // M: looks down at the rock and the water
-    const LOOKCP = P({ tx: 0.33, tz: -0.07, hx: 0.26, hy: 0.32 });       // C: looks at the compass head by his left shoulder
-    const BEND = P({ tx: 0.52, tz: -0.03, hx: 0.42, hy: 0.0 });
-    const REST = P({ tx: -0.05, tz: 0.0, hx: 0.42, hy: -0.04 });   // yields: leans back a little and sinks at the knees
+    const BRACE = P({ tx: 0.22, tz: -0.05, hx: 0.06, hy: 0.05 });
+    const HITCH = P({ tx: 0.12, tz: -0.03, hx: 0.1, hy: 0.0 });         // shoulders come back as the load is pulled up
+    const LOOKDN = P({ tx: 0.24, tz: -0.05, hx: 0.42, hy: 0.06 });       // M: looks down at the rock and the water
+    const LOOKCP = P({ tx: 0.22, tz: -0.05, hx: 0.3, hy: 0.32 });       // C: looks at the compass head by his left shoulder
+    const BEND = P({ tx: 1.15, tz: -0.02, hx: 0.25, hy: 0.0 });
+    const REST = P({ tx: -0.02, tz: 0.0, hx: 0.12, hy: -0.04 });   // upright and at ease
     const GAZE = P({ tx: 0.13, hx: 0.08, hy: -0.62 });
     // pelvis height above the bed and how far the hips sit back of the stance centre, per phase
-    const HP = { brace: 0.84, bend: 0.75, rest: 0.75 }, BACK = { brace: 0.05, bend: 0.11, rest: -0.03 };
+    const HP = { brace: 0.86, bend: 0.52, rest: 0.89 }, BACK = { brace: 0.03, bend: 0.10, rest: 0.0 };
 
     // breathing: [fraction, period s, depth]; the phase is integrated so a change of rate never jumps (cached per dur/arm)
     const BREATH = {
@@ -224,7 +224,7 @@ export default {
     const RW = (x, y, z, out) => root.localToWorld(out.set(x, y, z));
     const diag = { gapL: 0, gapR: 0, phase: '', rockY: 0, staffFootY: 0, legL: 0 };
     const rockQ0 = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.15, 0.08, 0.05));   // carried orientation (chest space)
-    const ROCK_IN_CHEST = new V3(0.0, -0.01, 0.255);
+    const ROCK_IN_CHEST = new V3(0.0, -0.06, 0.262);
     const _rockCarryP = new V3(), _rockCarryQ = new THREE.Quaternion(), _cq = new THREE.Quaternion();
     // grip points on the rock's sides (rock space), a little below its middle so the hands support it
     const POLE = [0.9, -0.6, -0.5];
@@ -271,15 +271,18 @@ export default {
       const braceW = 1 - rest;                                     // the current's push shows while he braces
       // the current: a slow deterministic sway (pure function of st), weaker once he stops bracing
       const sw = Math.sin(2 * Math.PI * st / 3.7) * 0.6 + Math.sin(2 * Math.PI * st / 1.9 + 1.1) * 0.4;
-      pose.tx += 0.025 * sw * (0.5 + 0.5 * braceW); pose.tz += 0.015 * sw; pose.px = 0.012 * sw * (0.4 + 0.6 * braceW);
+      pose.tx += 0.012 * sw * (0.5 + 0.5 * braceW); pose.tz += 0.015 * sw; pose.px = 0.012 * sw * (0.4 + 0.6 * braceW);
       // stronger surges of the current while he braces (same moments in both arms, clear of every event onset): he is
       // pushed a little, gives at the knees and leans back into it
       let gust = 0; for (const g of GUSTS) gust = Math.max(gust, bell(f, g, g + 1.8 / dur) * (1 - rest));
       const gk = Math.sin(Math.PI * gust) * Math.sign(gust);
-      pose.tx += 0.07 * gust - 0.03 * gk; pose.tz += 0.05 * gust; pose.hx -= 0.05 * gust; pose.px += 0.008 * gust;
+      pose.tx += 0.03 * gust - 0.015 * gk; pose.tz += 0.02 * gust; pose.hx -= 0.05 * gust; pose.px += 0.008 * gust;
       pose.br = (pose.br || 0) + breath(st, dur, Mi);
       let hp = lerp(HP.brace, HP.bend, bend); hp = lerp(hp, HP.rest, rest * (1 - bend)); hp -= 0.035 * heave + 0.025 * gust;
       let back = lerp(BACK.brace, BACK.bend, bend); back = lerp(back, BACK.rest, rest * (1 - bend));
+      // fingers: spread around the stone, open after it goes; closed on the staff
+      pose.gL = pose.gR = Mi ? lerp(0.34, 0.14, ramp(f, K.REL, K.REL + 0.006)) + 0.08 * rest : 0.92; pose.tL = pose.tR = Mi ? 0.15 : 0.8;
+      HK.person.blink(st);
       solveLegs(pose, hp, back);
       applyPose(pose);
       pelvis.position.y = hp;
@@ -306,15 +309,14 @@ export default {
           rock.quaternion.copy(REL_Q).slerp(REST_Q, e);
           rock.position.copy(REL_P).lerp(REST_P, e);
           rock.updateMatrixWorld(true);
-          // hands: open and part a little where they let go, then drift to rest on the surface beside his thighs
+          // hands: open and part a little where they let go, then hang open at his sides, a little forward
           const op = ramp(st, tRel, tRel + 0.6), toRest = ramp(f, K.SOFT[0], K.SOFT[1]);
           _a.copy(GRIP_L).applyQuaternion(REL_Q).add(REL_P).addScaledVector(LEFT, 0.06 * op); _a.y += 0.03 * op;
           _b.copy(GRIP_R).applyQuaternion(REL_Q).add(REL_P).addScaledVector(LEFT, -0.06 * op); _b.y += 0.03 * op;
-          RW(0.36, WLr - 0.015, 0.16, _c); RW(-0.35, WLr - 0.015, 0.13, _d);
+          RW(0.27, 0.83, 0.13, _c); RW(-0.27, 0.83, 0.11, _d);
           _a.lerp(_c, toRest); _b.lerp(_d, toRest);
           gL = reach('L', _a, 1, POLE); gR = reach('R', _b, 1, POLE);
           diag.phase = toRest > 0 ? 'rest' : 'released';
-          if (toRest > 0.5) { PL.setSource(3, _c.x, _c.z, 0.06, 0.6 * toRest); PL.setSource(4, _d.x, _d.z, 0.06, 0.6 * toRest); }
           // contact shade under the stone on the bed
           packBlob.visible = e > 0.3; packBlob.material.opacity = 0.45 * e; packBlob.position.set(REST_P.x, H(REST_P.x, REST_P.z) + 0.02, REST_P.z); packBlob.scale.set(0.55, 1, 0.48); packBlob.quaternion.identity();
         }
@@ -330,19 +332,21 @@ export default {
         _sdir.subVectors(_a, _staffTop).normalize();
         _staffFoot.copy(_staffTop).addScaledVector(_sdir, STAFF_L);
         // upright and lowered: foot on the bed 0.42 m ahead; top 1 m above it
-        RW(-0.02, 0, 0.44, _b); _b.y = BED;
+        _b.copy(S0).addScaledVector(FWD, 0.56).addScaledVector(LEFT, 0.06); _b.y = BED;   // planted at a fixed spot, clear of his head
         const up = ramp(f, K.KEY + 0.008, K.HOLD[0]), lo = ramp(f, K.HOLD[1], K.REL);
         // upright but still held up: foot 0.28 m above the bed (in the water), then lowered onto it
         _c.copy(_b); _c.y += 0.28 * (1 - lo);
         _d.copy(_c); _d.y += STAFF_L;
         _staffFoot.lerp(_c, up); _staffTop.lerp(_d, up);
         if (up >= 1) { _staffFoot.copy(_c); _staffTop.copy(_d); }
+        { const lean = 0.34 * ramp(f, K.SOFT[0] - 0.004, K.SOFT[0] + 0.022); if (lean > 0) { _staffTop.addScaledVector(FWD, -lean); _sdir.subVectors(_staffTop, _staffFoot).setLength(STAFF_L); _staffTop.copy(_staffFoot).add(_sdir); } }   // as he straightens he draws its top towards him and rests on it
         const roll = 0.65 * ramp(f, K.KEY, K.ADJ - 0.006) + 0.12 * Math.sin(Math.PI * clamp01((f - K.H1[0]) / (K.H1[1] - K.H1[0]))) * 0;   // the realignment twist
         placeStaff(_staffFoot, _staffTop, roll);
         // hands along the staff: carried grips (0.22 and 0.5 m from the top); after the plant they slide up to rest on the top
         const along = (dTop, out) => out.copy(_staffTop).addScaledVector(_sdir.subVectors(_staffFoot, _staffTop).normalize(), dTop);
         const slide = ramp(f, K.SOFT[0], K.SOFT[1]);
-        along(lerp(lerp(0.17, 0.12, up), -0.01, slide), _a); along(lerp(lerp(0.36, 0.3, up), 0.06, slide), _b);
+        const dn = 0.36 * bend;   // bent low, he holds the staff lower down
+        along(lerp(lerp(0.17, 0.12, up), -0.01, slide) + dn, _a); along(lerp(lerp(0.36, 0.3, up), 0.06, slide) + dn, _b);
         // the grip point sits in the curled fingers, just off the staff's axis on the body side
         RW(0, 0, 0, _c); _e.subVectors(_c, _staffTop); _e.y = 0; _e.normalize();
         _a.addScaledVector(_e, 0.028); _b.addScaledVector(_e, 0.028);
@@ -357,14 +361,14 @@ export default {
         }
       }
       // resting hands turn palm-down (onto the water in M, onto the staff top in C): a forearm twist about the wrist
-      if (rest > 0) { const tw = 1.2 * rest; hands.L.rotation.y = tw; hands.R.rotation.y = -tw; hands.L.updateMatrixWorld(true); hands.R.updateMatrixWorld(true); }
+      if (rest > 0) { const tw = (Mi ? -0.5 : 1.2) * rest; hands.L.rotation.y = tw; hands.R.rotation.y = -tw; hands.L.updateMatrixWorld(true); hands.R.updateMatrixWorld(true); }
       if (!Mi && staffHead) staffHead.material.color.setScalar(1 - 0.6 * ramp(f, K.SOFT[0], K.SOFT[1]));   // pale -> mid-grey (~0x9a968f) after the key moment
       diag.gapL = gL; diag.gapR = gR;
       // ---- legs meet the water: foam rings on the thighs ----
       for (const [i, s] of [[0, 'L'], [1, 'R']]) {
         feet[s].parent.getWorldPosition(_a); feet[s].parent.parent.getWorldPosition(_b);   // knee, hip
         const t = clamp01((WL - _a.y) / Math.max(1e-3, _b.y - _a.y));
-        PL.setSource(i, lerp(_a.x, _b.x, t), lerp(_a.z, _b.z, t), lerp(0.08, 0.15, t * t), 1);   // the thigh widens into the hips near the hip joint
+        PL.setSource(i, lerp(_a.x, _b.x, t), lerp(_a.z, _b.z, t), lerp(0.075, 0.15, t * t), 0.55);   // the thigh widens into the hips near the hip joint
       }
       // contact shade on the bed under him
       blob.position.set(root.position.x, BED + 0.02, root.position.z); blob.scale.set(0.95, 1, 0.8); blob.quaternion.identity();

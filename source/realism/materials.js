@@ -7,11 +7,12 @@ export function rockHook(A, mat, { scale = 0.42, bump = 0.9, gain = 1.75 } = {})
     sh.uniforms.uRock = { value: A.rock }; sh.uniforms.uRockN = { value: A.rock_n };
     sh.vertexShader = WORLD_V(sh.vertexShader);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRW; varying vec3 vRN; uniform sampler2D uRock, uRockN;')
-      .replace('#include <map_fragment>', `vec3 rN = normalize( vRN ), rW = pow( abs( rN ), vec3( 4.0 ) ); rW /= rW.x + rW.y + rW.z; vec3 rP = vRW * ${scale.toFixed(3)};
-        diffuseColor.rgb *= ( texture2D( uRock, rP.zy ).rgb * rW.x + texture2D( uRock, rP.xz + 0.31 ).rgb * rW.y + texture2D( uRock, rP.xy + 0.67 ).rgb * rW.z ) * ${gain.toFixed(2)};`)
-      .replace('#include <normal_fragment_maps>', `vec2 rx = texture2D( uRockN, rP.zy ).xy * 2.0 - 1.0, ry = texture2D( uRockN, rP.xz + 0.31 ).xy * 2.0 - 1.0, rz = texture2D( uRockN, rP.xy + 0.67 ).xy * 2.0 - 1.0;
-        vec3 rB = rW.x * vec3( 0.0, rx.y, rx.x ) + rW.y * vec3( ry.x, 0.0, ry.y ) + rW.z * vec3( rz.x, rz.y, 0.0 );
-        normal = normalize( ( viewMatrix * vec4( normalize( rN + rB * ${bump.toFixed(2)} ), 0.0 ) ).xyz ) * ( gl_FrontFacing ? 1.0 : 1.0 );`);
+      .replace('#include <map_fragment>', `vec3 rN = normalize( vRN ), rW = pow( abs( rN ), vec3( 4.0 ) ); bool rX = rW.x > rW.z; float rH = rX ? rW.x : rW.z; rW /= rH + rW.y; rH = 1.0 - rW.y; vec3 rP = vRW * ${scale.toFixed(3)};
+        vec2 rS = rX ? rP.zy : rP.xy + 0.67, rDx = rX ? dFdx( rP.zy ) : dFdx( rP.xy ), rDy = rX ? dFdy( rP.zy ) : dFdy( rP.xy );
+        diffuseColor.rgb *= ( textureGrad( uRock, rS, rDx, rDy ).rgb * rH + texture2D( uRock, rP.xz + 0.31 ).rgb * rW.y ) * ${gain.toFixed(2)};`)
+      .replace('#include <normal_fragment_maps>', `vec2 ry = texture2D( uRockN, rP.xz + 0.31 ).xy * 2.0 - 1.0, rs = textureGrad( uRockN, rS, rDx, rDy ).xy * 2.0 - 1.0;
+        vec3 rB = rH * ( rX ? vec3( 0.0, rs.y, rs.x ) : vec3( rs.x, rs.y, 0.0 ) ) + rW.y * vec3( ry.x, 0.0, ry.y );
+        normal = normalize( ( viewMatrix * vec4( normalize( rN + rB * ${bump.toFixed(2)} ), 0.0 ) ).xyz );`);
   });
 }
 // Terrain: the vertex colour keeps the large pattern; photo turf, soil and rock add the detail; beyond about 60 m dark green areas become a
@@ -26,12 +27,14 @@ export function terrainHook(A, mat, { turf = 1.5, soil = 1.3, canopy = 74, fores
         { vec2 gp = vRW.xz; float gd = length( vViewPosition ); vec3 base = diffuseColor.rgb;
           vec2 gq = mat2( 0.8, -0.6, 0.6, 0.8 ) * gp; float far = smoothstep( 14.0, 60.0, gd );
           float grass = smoothstep( 1.0, 1.28, base.g / max( base.r, 1e-3 ) ); gSoil = 1.0 - grass;
-          vec3 tf = mix( texture2D( uTurf, gp / ${turf.toFixed(2)} ).rgb, texture2D( uTurf, gq / ${(turf * 4.3).toFixed(2)} ).rgb, 0.35 + 0.4 * far ) / vec3( 0.067, 0.075, 0.034 );
-          vec3 so = mix( texture2D( uSoil, gp / ${soil.toFixed(2)} ).rgb, texture2D( uSoil, gq / ${(soil * 5.1).toFixed(2)} ).rgb, 0.35 + 0.4 * far ) / vec3( 0.075, 0.047, 0.035 );
-          vec3 rk = texture2D( uRock, vec2( gp.x + gp.y * 0.3, vRW.y * 1.1 + gp.y * 0.7 ) / 3.4 ).rgb / vec3( 0.248, 0.234, 0.202 );
-          float macro = texture2D( uCanopy, gp / 23.0 ).g / 0.047; macro = mix( 1.0, macro, 0.10 );
+          float nearK = 1.0 - smoothstep( 34.0, 60.0, gd );
+          vec3 tf = vec3( 1.0 ), so = vec3( 1.0 );
+          if ( nearK > 0.0 ) { vec2 dx = dFdx( gp ), dy = dFdy( gp ); if ( grass > 0.02 ) tf = mix( tf, textureGrad( uTurf, gp / ${turf.toFixed(2)}, dx / ${turf.toFixed(2)}, dy / ${turf.toFixed(2)} ).rgb / vec3( 0.067, 0.075, 0.034 ), nearK );
+            if ( grass < 0.98 ) so = mix( so, textureGrad( uSoil, gp / ${soil.toFixed(2)}, dx / ${soil.toFixed(2)}, dy / ${soil.toFixed(2)} ).rgb / vec3( 0.075, 0.047, 0.035 ), nearK ); }
+          float macro = texture2D( uCanopy, gp / 23.0 ).g / 0.047; macro = mix( 1.0, macro, 0.16 );
           tf = mix( vec3( dot( tf, vec3( 0.333 ) ) ), tf, 0.6 ); so = mix( vec3( dot( so, vec3( 0.333 ) ) ), so, 0.5 );
-          float steep = 1.0 - smoothstep( 0.62, 0.84, normalize( vRN ).y );
+          float steep = 1.0 - smoothstep( 0.62, 0.84, normalize( vRN ).y ); vec2 rq = vec2( gp.x + gp.y * 0.3, vRW.y * 1.1 + gp.y * 0.7 ) / 3.4, rdx = dFdx( rq ), rdy = dFdy( rq );
+          vec3 rk = steep > 0.01 ? textureGrad( uRock, rq, rdx, rdy ).rgb / vec3( 0.248, 0.234, 0.202 ) : vec3( 1.0 );
           vec3 det = mix( mix( so, tf, grass ), rk, steep );
           #if ${fields ? 1 : 0}
           { // farmland beyond the near slope: fields of different greens and straw, hedgerows between them, copses
@@ -42,11 +45,11 @@ export function terrainHook(A, mat, { turf = 1.5, soil = 1.3, canopy = 74, fores
             float copse = max( hedge * step( 0.25, h2 ), step( 0.80, fract( h1 * 7.7 ) ) ); base = mix( base, fcol, ff ); base = mix( base, vec3( 0.026, 0.046, 0.02 ), ff * copse * smoothstep( 0.25, 0.6, nse + 0.2 ) ); }
           #endif
           float wood = smoothstep( 0.10, 0.052, base.g ) * grass * smoothstep( 40.0, 80.0, gd ) * ${forest.toFixed(2)};
-          vec3 cn = mix( texture2D( uCanopy, gp / ${canopy.toFixed(1)} ).rgb, texture2D( uCanopy, gq / ${(canopy * 2.7).toFixed(1)} ).rgb, 0.4 ) / vec3( 0.028, 0.047, 0.010 );
+          vec2 cq = gq / ${canopy.toFixed(1)}, cdx = dFdx( cq ), cdy = dFdy( cq ); vec3 cn = wood < 0.01 ? vec3( 0.028, 0.047, 0.010 ) : textureGrad( uCanopy, cq, cdx, cdy ).rgb / vec3( 0.028, 0.047, 0.010 );
           det = mix( vec3( 0.88 ), det, 0.62 + 0.15 * far );
           diffuseColor.rgb = base * mix( det * macro, mix( vec3( dot( cn, vec3( 0.333 ) ) ), cn, 0.35 ) * 1.25, wood ); }`)
-      .replace('#include <normal_fragment_maps>', `{ vec2 gn = texture2D( uSoilN, vRW.xz / ${soil.toFixed(2)} ).xy * 2.0 - 1.0; float k = ${bump.toFixed(2)} * ( 1.0 - smoothstep( 6.0, 26.0, length( vViewPosition ) ) );
-          normal = normalize( normal + ( viewMatrix * vec4( gn.x * k, 0.0, gn.y * k, 0.0 ) ).xyz ); }`)
+      .replace('#include <normal_fragment_maps>', `{ vec2 gu = vRW.xz / ${soil.toFixed(2)}, gdx = dFdx( gu ), gdy = dFdy( gu ); float k = ${bump.toFixed(2)} * ( 1.0 - smoothstep( 6.0, 26.0, length( vViewPosition ) ) );
+          if ( k > 0.01 ) { vec2 gn = textureGrad( uSoilN, gu, gdx, gdy ).xy * 2.0 - 1.0; normal = normalize( normal + ( viewMatrix * vec4( gn.x * k, 0.0, gn.y * k, 0.0 ) ).xyz ); } }`)
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.indirectSpecular *= 0.25; reflectedLight.directSpecular *= 0.3;');
   });
 }

@@ -15,7 +15,7 @@ try {
   cpSync('source', join(tmp, 'source'), { recursive: true }); cpSync('vendor', join(tmp, 'vendor'), { recursive: true });
   const sounds = {}, images = {};
   for (const n of ['ambience_forest', 'fountain_water', 'bird_left', 'bird_right', 'breeze', 'wind_chimes']) for (const ext of ['ogg', 'mp3']) sounds[n + '.' + ext] = readFileSync('sounds/' + n + '.' + ext, 'base64');
-  for (const f of readdirSync('source/assets').sort()) images[f.replace(/\.(webp|bin)$/, '')] = readFileSync('source/assets/' + f, 'base64');
+  for (const f of readdirSync('source/assets').sort()) images[f.replace(/\.webp$/, '')] = readFileSync('source/assets/' + f, 'base64');
   const entry = join(tmp, 'source', '__entry.js'), assets = join(tmp, 'source', 'realism', 'assets.js'), out = join(tmp, 'bundle.js');
   writeFileSync(entry, swap(src.slice(a + open.length, b), 'const embeddedAudio = null;', 'const embeddedAudio = ' + JSON.stringify(sounds) + ';', 'source/index.html'));
   writeFileSync(assets, swap(readFileSync(assets, 'utf8'), 'const EMBEDDED = null;', 'const EMBEDDED = ' + JSON.stringify(images) + ';', 'source/realism/assets.js'));

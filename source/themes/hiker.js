@@ -4,6 +4,7 @@
 // Build: stylised low-poly figure, about 1.8 m tall. Every bone is one mesh of merged parts coloured per vertex with a
 // single shared material, so the whole figure costs about 20 draw calls and a few thousand triangles.
 import * as THREE from '../../vendor/three.module.js';
+import { createPerson } from '../realism/person.js';
 const V3 = THREE.Vector3;
 const smooth = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 const TAU = Math.PI * 2;
@@ -186,7 +187,9 @@ const COL = {
 //   group), map (held map group; scale 0.4 folded .. 1 open), blob / packBlob (soft contact shadows), applyPose(pose).
 //   Extra handles: head, hands { L, R } (wrist groups), feet { L, R } (ankle groups), gripPoint(side, out) (world point
 //   in a hand's grip), HAUL (pack-space point of the pack's haul loop), stats() -> { meshes, triangles }.
-export function createHiker(ctx, group) {
+// opts.person: which body to wear ('traveller', 'wader', 'gardener', 'sitter'; tools/people). The simple figure below is still
+// built as the joints' reference shape but is only shown without a person.
+export function createHiker(ctx, group, opts = {}) {
   const { stdMat, T } = ctx;
   const bodyMat = stdMat({ vertexColors: true, roughness: 0.86, metalness: 0 });
   const grp = (parent, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
@@ -424,8 +427,10 @@ export function createHiker(ctx, group) {
   compassMesh.onBeforeRender = placeCompass;
 
   // ---------- bake the body meshes ----------
-  for (const bone of [pelvis, torso, head, aL.sh, aL.el, aL.wr, aR.sh, aR.el, aR.wr, lL.hip, lL.kn, lL.an, lR.hip, lR.kn, lR.an]) finish(bone);
-  finish(ribs, bodyMat, true, [0, -0.1, 0]);
+  for (const bone of [pelvis, torso, head, aL.sh, aL.el, aL.wr, aR.sh, aR.el, aR.wr, lL.hip, lL.kn, lL.an, lR.hip, lR.kn, lR.an]) { const m = finish(bone); if (opts.person) { bone.remove(m); meshes.pop(); } }
+  { const m = finish(ribs, bodyMat, true, [0, -0.1, 0]); if (opts.person) { ribs.remove(m); meshes.pop(); } }
+  const person = opts.person ? createPerson(ctx, opts.person, { pelvis, torso, ribs, head, shL: aL.sh, elL: aL.el, wrL: aL.wr, shR: aR.sh, elR: aR.el, wrR: aR.wr, hipL: lL.hip, knL: lL.kn, anL: lL.an, hipR: lR.hip, knR: lR.kn, anR: lR.an }, root, opts) : null;
+  if (person) meshes.push(person.mesh);
 
   // Soft contact shadows that follow the hiker and the set-down pack
   const blobMat = new THREE.MeshBasicMaterial({ map: T.aoDot, color: 0x0a1008, transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
@@ -434,6 +439,7 @@ export function createHiker(ctx, group) {
 
   const _rel = new THREE.Matrix4();
   function applyPose(o) {
+    if (person) { const hold = map.visible || packet.visible ? 0.85 : 0.5; for (const s of ['L', 'R']) { person.grip[s] = o['g' + s] ?? hold; person.grip['thumb' + s] = o['t' + s] ?? 0.35 + 0.4 * (person.grip[s] - 0.3); } }
     const g = k => o[k] || 0, br = g('br'), py = g('py'), pz = g('pz'), px = g('px'), tx = g('tx'), ty = g('ty'), tz = g('tz');
     pelvis.position.x = px; pelvis.rotation.set(0, py, pz);
     // the spine bends mostly low (load over the hips) and a little in the upper back
@@ -500,5 +506,5 @@ export function createHiker(ctx, group) {
     reach(side, _tg, 1, pole);
     return gripPoint(side, _gp).distanceTo(target);
   }
-  return { root, pelvis, chest, straps, harness: { L: harnessL, R: harnessR, sternum, belt: hipBelt }, packAnchor, pack, map, blob, packBlob, applyPose, reach: reach2, packet, mapEdges, head, hands: { L: aL.wr, R: aR.wr }, feet: { L: lL.an, R: lR.an }, gripPoint, HAUL, stats };
+  return { person, root, pelvis, chest, straps, harness: { L: harnessL, R: harnessR, sternum, belt: hipBelt }, packAnchor, pack, map, blob, packBlob, applyPose, reach: reach2, packet, mapEdges, head, hands: { L: aL.wr, R: aR.wr }, feet: { L: lL.an, R: lR.an }, gripPoint, HAUL, stats };
 }

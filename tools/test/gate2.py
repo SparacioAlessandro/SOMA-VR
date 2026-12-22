@@ -45,3 +45,9 @@ with sync_playwright() as p:
     out.append({'test': 'all errors', 'errors': errs[:10]})
     b.close()
 json.dump(out, open(outp, 'w'), indent=1); print(json.dumps(out, indent=1)[:3000])
+
+T = {o['test']: o for o in out}; up = T['uploaded audio (30 s WAV)']
+checks = {'no page errors': not T['all errors']['errors'] and not T['theme switching in preview']['errors'], 'stop early is marked incomplete': T['stop early']['completed'] is False, 'restart completes with six events': T['restart and complete']['completed'] and len(T['restart and complete']['events']) == 6,
+  'hidden condition stays hidden': T['random hidden']['hudDuringRun'] == 'Running' and T['random hidden']['blinded'] is True, 'uploaded audio with a hidden condition is refused': up.get('randomRefused'), 'uploaded audio completes': up.get('completed') and up.get('planned') == 30 and 'exception' not in up}
+for k, v in checks.items(): print('PASS' if v else 'FAIL', k)
+sys.exit(0 if all(checks.values()) else 1)
