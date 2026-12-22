@@ -14,10 +14,10 @@ const TAU = Math.PI * 2;
 // k* knee (bend +); br breath. The body faces +z in its own space and its right side is -x. New keys may be added
 // (default 0) but existing keys and signs must keep their meaning, because letting_go.js keyframes use them.
 // Added keys (all default 0): px pelvis side shift (m, left +), py pelvis yaw, pz pelvis roll (left hip up +),
-// aL/aR ankle (toes up +; 0 keeps the sole level with the ground), wL/wR wrist flexion towards the palm (+); the wrists
-// also flex a little on their own when the elbow is bent past ~90 degrees (fists on the shoulder straps).
+// aL/aR ankle (toes up +; 0 keeps the sole level with the ground), wL/wR wrist flexion towards the palm (+),
+// sh raises both shoulders (m; tension). The wrists also flex a little on their own when the elbow is bent past ~90 degrees (fists on the shoulder straps).
 export const KEYS = ['tx', 'ty', 'tz', 'hx', 'hy', 'sLx', 'sLz', 'sRx', 'sRz', 'eL', 'eR', 'thL', 'thR', 'kL', 'kR', 'br',
-  'px', 'py', 'pz', 'aL', 'aR', 'wL', 'wR'];
+  'px', 'py', 'pz', 'aL', 'aR', 'wL', 'wR', 'sh'];
 export const P = o => Object.assign(Object.fromEntries(KEYS.map(k => [k, 0])), o);
 export const mixP = (a, b, s) => { const o = {}; for (const k of KEYS) { const x = a[k] || 0; o[k] = x + ((b[k] || 0) - x) * s; } return o; };
 export const kf = (u, keys) => {
@@ -449,7 +449,7 @@ export function createHiker(ctx, group, opts = {}) {
     head.rotation.set(g('hx') + br * 0.45, g('hy'), 0);
     ribs.scale.set(1 + br * 0.9, 1 + br * 0.3, 1 + br * 1.2);
     for (const [A, s] of [[aL, 'L'], [aR, 'R']]) {
-      A.sh.position.y = 0.225 + br * 0.22;
+      A.sh.position.y = (wornBody ? 0.195 : 0.225) + br * 0.22 + g('sh');
       A.sh.rotation.set(g('s' + s + 'x'), 0, g('s' + s + 'z')); A.el.rotation.x = g('e' + s); A.wr.rotation.set(0, 0, -A.side * (g('w' + s) + 0.45 * smooth((-g('e' + s) - 1.5) / 0.5)));
     }
     const lean = Math.asin(Math.max(-0.5, Math.min(0.5, -px / 0.86)));
