@@ -12,6 +12,7 @@ Builds on 0.11.1. Scripts, events, scoring, sampling, randomisation, session len
 - **Patience.** The hand stops short of the seedling. Leafy vegetables.
 - **Controls as themes of their own.** Scenes are named after both themes (for example Patience / Synchronization), also in the saved results. Synchronization: three bamboo tippers brought into one rhythm
   replace the measuring. Orientation on the mountain: a light day pack replaces the heavy one.
+- **Faces.** The man in the river and the traveller show effort under strain and ease afterwards (small, from MakeHuman's public-domain expressions).
 - **First person.** Cloth relief on sleeves and trousers.
 - **New:** `SCIENTIFIC_FIDELITY_AUDIT.md`, `tools/test/river.py`, `tools/test/match.py`.
 - **Head-movement data from the river theme should not be pooled with earlier versions**, because the figure now moves across the view.

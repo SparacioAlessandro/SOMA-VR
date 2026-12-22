@@ -137,13 +137,13 @@ export default {
     const UW = `vec3 uwC = vec3( 0.075, 0.13, 0.14 ); float uwK = clamp( 0.4 + ( ${WL.toFixed(3)} - vUwY ) * 1.5, 0.0, 0.92 ) * step( vUwY, ${WL.toFixed(3)} ); gl_FragColor.rgb = mix( gl_FragColor.rgb, uwC * ( 0.8 + 0.2 * gl_FragColor.rgb / max( 0.001, max( gl_FragColor.r, max( gl_FragColor.g, gl_FragColor.b ) ) ) ), uwK );`;
     const wet = { value: 0 };   // 1 once he has lain in the water: cloth and hair stay dark
     const underwater = m => {
-      if (m.userData.uw) return; m.userData.uw = true; const prev = m.onBeforeCompile;
+      if (m.userData.uw) return; m.userData.uw = true; const prev = m.onBeforeCompile, pkey = m.customProgramCacheKey();
       m.onBeforeCompile = (sh, r) => {
         if (prev) prev(sh, r); sh.uniforms.uWetAll = wet;
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vUwY;').replace('#include <skinning_vertex>', '#include <skinning_vertex>\n vUwY = ( modelMatrix * vec4( transformed, 1.0 ) ).y;');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vUwY; uniform float uWetAll;').replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor.rgb *= 1.0 - 0.36 * max( uWetAll * 0.7, 1.0 - smoothstep( ' + (WL + 0.03).toFixed(3) + ', ' + (WL + 0.15).toFixed(3) + ', vUwY ) );\n' + UW);
       };
-      m.customProgramCacheKey = () => 'uw' + WL;
+      m.customProgramCacheKey = () => pkey + 'uw' + WL;
       m.needsUpdate = true;
     };
     root.traverse(n => { if (n.isMesh) underwater(n.material); });
@@ -290,6 +290,7 @@ export default {
       if (Mi) { const g1 = lerp(lerp(0.46 + 0.1 * gust, 0.26, soft), 0.2, hands1), g2 = lerp(lerp(0.46 + 0.1 * gust, 0.26, soft), 0.2, hands2); pose.gR = lerp(g1, 0.3, lie); pose.gL = lerp(g2, 0.27, lie); pose.tL = pose.tR = lerp(0.12, 0.2, lie); }
       else { pose.gL = pose.gR = 0.95; pose.tL = pose.tR = 0.8; }
       HK.person.blink(st, Mi ? 0.5 * ramp(t, 73.5, 76) : 0);   // floating: heavy, half-closed lids
+      HK.person.face(Mi ? (0.75 + 0.25 * gust) * hold * (1 - 0.6 * soft) : 0.4 * hold, Mi ? ramp(t, 71, 76) : 0);   // effort while he holds on, ease on the water; Orientation: effort while braced, then neutral
 
       if (!Mi && go > 0) {   // the hips ride at the height that puts the lower boot on the bed
         const fx = Math.sin(yaw), fz = Math.cos(yaw); let y = -1e9;

@@ -30,8 +30,8 @@ The judgements below are a design review by the developer (an AI assistant). Whe
 - **Control.** Same man, clothes, place, path, speed and times. He braces with a graduated staff and compass, reads it, sets a new line, wades it, is set 0.3 m off it and steers back
   ("they steer it back into place", 71.3 s), and reads again ("constantly check their instruments", 79.2 s). He never touches the boulder, so nothing in this arm is "let go".
 - **Remaining limits.** 0.5 m/s is moderate for "fast"; more speed would carry him out of sight before the end. In sessions much longer than 2 minutes he reaches slack water about 31 m away and stays there.
-  Water does not refract. His face shows no change of expression.
-- **Possible confounds.** (a) Effort in the first minute is visibly greater in the mindfulness arm (clinging) than in the control (braced on a staff). (b) Afterwards one man lies and the other stands, so the Orientation figure is taller in the
+  Water does not refract. His expression (effort, then ease) is small and hard to see from the seat.
+- **Possible confounds.** (a) His face shows strain and then ease in Letting Go, and only mild effort and then nothing in Orientation. Effort in the first minute is visibly greater in the mindfulness arm (clinging) than in the control (braced on a staff). (b) Afterwards one man lies and the other stands, so the Orientation figure is taller in the
   picture. (c) Relief and a hint of risk exist only in the mindfulness arm. These follow from the scripts; making them equal would remove the metaphor or add it to the control. Measure perceived effort, danger and arousal in the pilot.
 - **Timing.** The release falls in the cloud event (63.6 to 73.6 s), which has no location and is not scored for orienting. Nothing new starts in the butterfly window or at the onset of any located event.
 
@@ -50,7 +50,7 @@ The judgements below are a design review by the developer (an AI assistant). Whe
 - **Implementation.** The hands open on "too loosely", close on "too tightly" and settle; the robin responds and is never hurt. Control: a scale is loaded, reads wrong and is tared.
 - **Discrepancies.** None that contradicts the scripts. In the control the weight is placed about 2 s before its line and tare is pressed close to its line.
 - **Changes.** Sleeves and trousers have cloth relief. Hands, bird, scale and timing unchanged.
-- **Possible confounds.** A living, moving animal attracts attention and affection; a scale does not. In the own-hands version the arms differ in 6.4% of the view, by far the most of all themes. The bench version differs in 0.3%.
+- **Possible confounds.** A living, moving animal attracts attention and affection; a scale does not. In the own-hands version the arms differ in 6.4% of the view, by far the most of all scenes, because the bird or scale is so close; hand positions and times match. The bench version differs in 0.3%.
 - **For approval.** If matching has priority, prefer the bench version.
 
 ## Garden: Patience (SOMA-M-T03A) and Synchronization (SOMA-C-T03A)

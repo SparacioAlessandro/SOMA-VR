@@ -4,13 +4,15 @@
 export function createPerson(ctx, name, J, parent, opts = {}) {
   const { THREE, A } = ctx, buf = A.bin['person_' + name], hl = new DataView(buf).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl)));
   let o = 4 + hl; const pad = n => n + (-n & 3), take = (T, k) => { const a = new T(buf.slice(o, o + h.n * k * T.BYTES_PER_ELEMENT)); o += pad(h.n * k * T.BYTES_PER_ELEMENT); return a; };
-  const q = take(Uint16Array, 3), uv = take(Uint16Array, 2), nr = take(Int8Array, 3), bl = take(Int8Array, 3), si = take(Uint8Array, 4), sw = take(Uint8Array, 4), all = new Uint16Array(buf.slice(o, o + h.tri * 6));
+  const q = take(Uint16Array, 3), uv = take(Uint16Array, 2), nr = take(Int8Array, 3), bl = take(Int8Array, 3), si = take(Uint8Array, 4), sw = take(Uint8Array, 4), all = new Uint16Array(buf.slice(o, o + h.tri * 6)); o += pad(h.tri * 6);
+  const FACES = Object.entries(h.face || {}).map(([k, s]) => { const a = take(Int8Array, 3); return [k, s, a]; });   // small expressions: strain, ease
   // hands: false leaves out the hands (a theme that draws its own, more detailed ones)
   const isHand = i => { let w = 0; for (let k = 0; k < 4; k++) if (/^(wr|f\d)/.test(h.bones[si[i * 4 + k]])) w += sw[i * 4 + k]; return w > 128; }; let idx = all;
   if (opts.hands === false) { const k = []; for (let t = 0; t < all.length; t += 3) if (!(isHand(all[t]) || isHand(all[t + 1]) || isHand(all[t + 2]))) k.push(all[t], all[t + 1], all[t + 2]); idx = new Uint16Array(k); }
   const pos = new Float32Array(h.n * 3), bk = new Float32Array(h.n * 3); for (let i = 0; i < pos.length; i++) { pos[i] = h.lo[i % 3] + (h.hi[i % 3] - h.lo[i % 3]) * q[i] / 65535; bk[i] = bl[i] / 127 * h.blink; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2, true)); g.setAttribute('normal', new THREE.BufferAttribute(nr, 3, true));
   g.setAttribute('aBlink', new THREE.BufferAttribute(bk, 3)); g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4, true)); g.setIndex(new THREE.BufferAttribute(idx, 1));
+  const uFace = {}; for (const [k, s, a] of FACES) { g.setAttribute('aF_' + k, new THREE.BufferAttribute(a, 3, true)); uFace[k] = { value: 0, s }; }
   // ---- extra joints ----
   const inv = h.inv.map(a => new THREE.Matrix4().fromArray(a)), bind = inv.map(m => m.clone().invert()), at = Object.fromEntries(h.bones.map((b, i) => [b, i]));
   const grip = { L: 0.3, R: 0.3, thumbL: 0.25, thumbR: 0.25 }, joints = Object.assign({}, J), Z = new THREE.Vector3(0, 0, 1);
@@ -26,8 +28,9 @@ export function createPerson(ctx, name, J, parent, opts = {}) {
   }
   const uBlink = { value: 0 };
   const mat = ctx.natureMat({ map: A['person_' + name], normalMap: A['person_' + name + '_n'], alphaTest: 0.4, side: THREE.DoubleSide, alphaToCoverage: true });
+  mat.customProgramCacheKey = () => 'person-' + Object.keys(uFace).join('-');
   mat.onBeforeCompile = sh => {
-    sh.uniforms.uBlink = uBlink; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aBlink; uniform float uBlink;').replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += aBlink * uBlink;');
+    sh.uniforms.uBlink = uBlink; const fk = Object.keys(uFace); for (const k of fk) sh.uniforms['uF_' + k] = uFace[k]; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aBlink; uniform float uBlink;' + fk.map(k => `\nattribute vec3 aF_${k}; uniform float uF_${k};`).join('')).replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += aBlink * uBlink;' + fk.map(k => `\n transformed += aF_${k} * uF_${k};`).join(''));
     // the relief sheet covers the clothes tile only (right half, top 512 of 768)
     sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', 'vec2 nuv = vec2( vMapUv.x * 2.0 - 1.0, ( vMapUv.y * 768.0 - 256.0 ) / 512.0 );\n if ( nuv.x > 0.0 && nuv.y > 0.0 ) { vec3 mapN = texture2D( normalMap, nuv ).xyz * 2.0 - 1.0; mapN.xy *= 0.9; normal = normalize( tbn * mapN ); }')
       // skin: light passes a little way in, so the shadow edge is soft and warm
@@ -41,5 +44,6 @@ export function createPerson(ctx, name, J, parent, opts = {}) {
   m.bind(new THREE.Skeleton(h.bones.map(b => joints[b]), inv), new THREE.Matrix4()); parent.add(m);   // 'attached': the parent's own movement is cancelled by the bind
   // Blinks at irregular but fixed moments of the session, so every participant sees the same ones
   const blink = (st, lids = 0) => { let v = 0; if (st != null) { const n = Math.floor(st / 3.7), r = Math.sin(n * 91.7 + 3.1) * 43758.5; const t0 = n * 3.7 + 0.3 + (r - Math.floor(r)) * 2.9, u = st - t0; if (u > 0 && u < 0.24) v = u < 0.08 ? u / 0.08 : 1 - (u - 0.08) / 0.16; } uBlink.value = Math.max(v, lids); };
-  return { mesh: m, grip, joints, blink, tris: h.tri };
+  const face = (strain, ease) => { if (uFace.strain) { uFace.strain.value = strain * uFace.strain.s; uFace.ease.value = ease * uFace.ease.s; } };
+  return { face, mesh: m, grip, joints, blink, tris: h.tri };
 }

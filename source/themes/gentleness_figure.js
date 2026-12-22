@@ -126,7 +126,7 @@ export default {
       applyPose(pose); pelvis.position.y = PELVIS_Y;
       root.updateMatrixWorld(true);
       FRAME.O.copy(CR_LOCAL).applyQuaternion(benchQ).add(root.position); FRAME.Q.copy(frameQ);
-      CASE.p.set(-0.11, PELVIS_Y + 0.1, 0.24).applyQuaternion(benchQ).add(root.position); CASE.q.copy(benchQ).multiply(new Q4().setFromAxisAngle(new V3(0, 1, 0), 0.3));
+      CASE.p.set(-0.12, PELVIS_Y + 0.108, 0.21).applyQuaternion(benchQ).add(root.position); CASE.q.copy(benchQ).multiply(new Q4().setFromAxisAngle(new V3(0, 1, 0), 0.3));
       hk.person.blink(st); actors.update(st, dur, cond);
       hk.blob.position.set(root.position.x, 0.03, root.position.z); hk.blob.scale.setScalar(0.9);
     }
