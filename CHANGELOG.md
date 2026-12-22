@@ -1,5 +1,11 @@
 # Changes
 
+## 0.11.1 (December 2026)
+
+- Added graphics startup guidance and gated session entry while loading.
+- Added an event audit to JSON and a separate CSV. Truncated windows carry a quality warning even at high coverage. Orientation scoring is unchanged.
+- Separated speech scheduling from queue time, cancelled outstanding speech at session end and closed open interruption records.
+
 ## 0.11 (December 2026)
 
 **Speed.** Matt surfaces use a simpler lighting model, shadows take four samples instead of up to seventeen and update every

@@ -3,7 +3,7 @@
 Seated VR scenes for short mindfulness sessions and their matched controls, built on scripts from the SOMA library. The
 page runs in a browser: on a screen by dragging the view, or in a headset through WebXR. It logs head direction at 10 Hz.
 
-**Status: prototype 0.11.** For checking the design and the data pipeline, not yet for data collection.
+**Status: prototype 0.11.1.** For checking the design and the data pipeline, not yet for data collection.
 
 ## Run it
 
@@ -27,6 +27,8 @@ page runs in a browser: on a screen by dragging the view, or in a headset throug
 | Acceptance, stone in hand | SOMA-M-T04B | SOMA-C-T04B |
 
 Both arms of a theme share the place, the path, the timing and the six sensory events. The narration and one key action differ.
+
+The event CSV and JSON `eventAudit` include all six scheduled events, even after an early stop. Times are seconds relative to session start. Dispatch measures software timing only. Sample offsets are relative to dispatch. The maximum gap includes both edges of the nominal window. Inspect quality and truncation before interpreting orientation. Speech timestamps separate planned cues, queue entry and browser callbacks.
 
 ## What is where
 
@@ -53,6 +55,7 @@ python3 tools/test/gate.py . gate.json              # full sessions, every theme
 python3 tools/test/gate2.py . gate2.json            # stop, restart, hidden condition, uploaded audio
 python3 tools/test/mkdev.py . /tmp/dev              # a copy with a hook to jump to any moment
 python3 tools/test/scrub.py /tmp/dev                # poses depend only on session time
+node tools/test/session-audit.mjs                   # timing, coverage, CSV and speech callbacks
 python3 tools/test/quality.py /tmp/dev              # observation-quality rules on made-up recordings
 python3 tools/test/speed.py /tmp/dev /tmp/dev-old   # relative drawing cost of two builds on this computer
 python3 tools/test/headlock.py /tmp/dev             # nothing in view may move with the head
