@@ -32,7 +32,7 @@ export default {
     const bird = createBird(ctx, { h: low ? 0.003 : 0.0025 }); group.add(bird.mesh); bird.mesh.scale.setScalar(1.1);
     const prop = createScaleProp(ctx); group.add(prop.group, prop.weight, prop.caseG);
     // the weight's case rests on the right thigh, near the hands
-    const CASE = { p: new V3(0.128, 0.606, -0.28), q: new Q4().setFromEuler(new THREE.Euler(-0.05, -0.25, 0.02)) };
+    const CASE = { p: new V3(0.128, 0.588, -0.27), q: new Q4().setFromEuler(new THREE.Euler(-0.2, -0.25, 0.02)) };
     const refOffsets = measureRefs(hands.R, HB, FINGERS, THUMB);
     const shoulders = { R: body.shoulders[1], L: body.shoulders[0] };
     const poles = { R: new V3(0.6, -0.6, 0.35).normalize(), L: new V3(-0.6, -0.6, 0.35).normalize() };

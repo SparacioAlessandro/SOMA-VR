@@ -9,6 +9,8 @@ export function createPerson(ctx, name, J, parent, opts = {}) {
   // hands: false leaves out the hands (a theme that draws its own, more detailed ones)
   const isHand = i => { let w = 0; for (let k = 0; k < 4; k++) if (/^(wr|f\d)/.test(h.bones[si[i * 4 + k]])) w += sw[i * 4 + k]; return w > 128; }; let idx = all;
   if (opts.hands === false) { const k = []; for (let t = 0; t < all.length; t += 3) if (!(isHand(all[t]) || isHand(all[t + 1]) || isHand(all[t + 2]))) k.push(all[t], all[t + 1], all[t + 2]); idx = new Uint16Array(k); }
+  // legs: true keeps only the legs and shoes (the participant's own lap in the first-person scenes)
+  if (opts.legs) { const leg = i => { let w = 0; for (let k = 0; k < 4; k++) if (/^(hip|kn|an)/.test(h.bones[si[i * 4 + k]])) w += sw[i * 4 + k]; return w > 110; }; const k = []; for (let t = 0; t < all.length; t += 3) if (leg(all[t]) && leg(all[t + 1]) && leg(all[t + 2])) k.push(all[t], all[t + 1], all[t + 2]); idx = new Uint16Array(k); }
   const pos = new Float32Array(h.n * 3), bk = new Float32Array(h.n * 3); for (let i = 0; i < pos.length; i++) { pos[i] = h.lo[i % 3] + (h.hi[i % 3] - h.lo[i % 3]) * q[i] / 65535; bk[i] = bl[i] / 127 * h.blink; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2, true)); g.setAttribute('normal', new THREE.BufferAttribute(nr, 3, true));
   g.setAttribute('aBlink', new THREE.BufferAttribute(bk, 3)); g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4, true)); g.setIndex(new THREE.BufferAttribute(idx, 1));
@@ -45,5 +47,5 @@ export function createPerson(ctx, name, J, parent, opts = {}) {
   // Blinks at irregular but fixed moments of the session, so every participant sees the same ones
   const blink = (st, lids = 0) => { let v = 0; if (st != null) { const n = Math.floor(st / 3.7), r = Math.sin(n * 91.7 + 3.1) * 43758.5; const t0 = n * 3.7 + 0.3 + (r - Math.floor(r)) * 2.9, u = st - t0; if (u > 0 && u < 0.24) v = u < 0.08 ? u / 0.08 : 1 - (u - 0.08) / 0.16; } uBlink.value = Math.max(v, lids); };
   const face = (strain, ease) => { if (uFace.strain) { uFace.strain.value = strain * uFace.strain.s; uFace.ease.value = ease * uFace.ease.s; } };
-  return { face, mesh: m, grip, joints, blink, tris: h.tri };
+  return { face, mesh: m, grip, joints, blink, tris: idx.length / 3 };
 }

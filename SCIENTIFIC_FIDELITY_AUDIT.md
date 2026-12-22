@@ -49,7 +49,7 @@ The judgements below are a design review by the developer (an AI assistant). Whe
 - **Mechanism.** Just enough effort: steady enough to support, soft enough not to harm.
 - **Implementation.** The hands open on "too loosely", close on "too tightly" and settle; the robin responds and is never hurt. Control: a scale is loaded, reads wrong and is tared.
 - **Discrepancies.** None that contradicts the scripts. In the control the weight is placed about 2 s before its line and tare is pressed close to its line.
-- **Changes.** Sleeves and trousers have cloth relief. Hands, bird, scale and timing unchanged.
+- **Changes.** The participant's own lap has realistic jeans and shoes, the sleeves cloth relief. Hands, bird, scale and timing unchanged.
 - **Possible confounds.** A living, moving animal attracts attention and affection; a scale does not. In the own-hands version the arms differ in 6.4% of the view, by far the most of all scenes, because the bird or scale is so close; hand positions and times match. The bench version differs in 0.3%.
 - **For approval.** If matching has priority, prefer the bench version.
 
@@ -69,7 +69,8 @@ The judgements below are a design review by the developer (an AI assistant). Whe
 
 - **Mechanism.** The same object, held without the fist: the stone stays, the squeezing stops.
 - **Implementation.** Fist at 31.9 s on "squeeze your hand into a tight fist" (32.0); opening at 51.0 s on "imagine opening your hand" (50.8); the stone stays in the palm. This is the closest match between words and picture in the set.
-- **Changes.** Cloth relief on the sleeve and trousers only.
+- **Changes.** The courtyard is richer (raked gravel, sedge, leafy shrubs) and the lap realistic, the same in both conditions. Hand, stone, recorder and timing unchanged.
+- **Note.** A raked courtyard garden may suggest Zen practice to some participants, in both conditions. It was already the setting before this version.
 - **Remaining limits.** The hand is animated, not tracked, so participants see "their" hand move without moving it.
 - **Possible confounds.** The hand opens during the butterfly event (49.2 to 61.2 s) in both arms and competes with it for gaze. Moving it would break the match with the narration. The control's record button is held with the same grip, but nothing in its script mentions tension.
 

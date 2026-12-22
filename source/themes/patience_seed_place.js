@@ -196,7 +196,9 @@ export function buildPlace(ctx, group, H, layout) {
   { const [bx, bz] = layout.canes; for (let k = 0; k < 6; k++) {
     const a = k / 6 * Math.PI * 2, g = new THREE.CylinderGeometry(0.008, 0.012, 2.1, 5); g.translate(0, 1.05, 0); g.rotateX(0.2); g.rotateY(a); g.translate(bx + Math.sin(a) * 0.42, 0, bz + Math.cos(a) * 0.42);
     addPlant(g, 0x9a8458);
-    for (let j = 0; j < 7; j++) { const lv = ico(0.07 + r() * 0.04, 0); const t = 0.15 + j * 0.13; lv.translate(bx + Math.sin(a) * 0.42 * (1 - t * 0.85) + (r() - 0.5) * 0.08, 2.1 * t * 0.98, bz + Math.cos(a) * 0.42 * (1 - t * 0.85) + (r() - 0.5) * 0.08); addPlant(lv, j % 2 ? 0x5f7d3c : 0x6d8a44); }
+    // a bean plant winds up the cane: heart-shaped leaves on short stalks, larger below
+    for (let j = 0; j < 20; j++) { const t = 0.06 + j * 0.045, R = 0.42 * (1 - t * 0.9), px = bx + Math.sin(a) * R, pz = bz + Math.cos(a) * R, w = j * 1.9 + k, sz = 0.13 - 0.05 * t + 0.02 * r();
+      const lv = leafGeo(sz, sz * 0.52, 0.0, 0.004, j); lv.rotateX(0.55 + 0.4 * r()); lv.rotateY(w); lv.translate(px + Math.sin(w) * 0.03, 2.1 * t * 0.98, pz + Math.cos(w) * 0.03); addPlant(lv, j % 3 ? 0x5f8438 : 0x759a48, (qx, qy) => 0.85 + 0.3 * clamp01((qy - 2.1 * t + 0.05) / 0.1)); }
   } }
   // kneeling pad (a worn foam pad) under the gardener's knees
   { const kp = layout.pad, g = new THREE.BoxGeometry(kp.w, kp.t, kp.d, 4, 1, 3); const p = g.attributes.position;

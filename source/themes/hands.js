@@ -7,6 +7,7 @@
 // The left hand is the mirror image (thumb towards -X). Joint rotations: flexion is +X rotation of a finger bone
 // (towards the palm), spread is a rotation about the bone's Y.
 import * as THREE from '../../vendor/three.module.js';
+import { P, createHiker } from './hiker.js';
 import { clothHook } from '../realism/materials.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion;
 export const clamp01 = x => Math.min(1, Math.max(0, x));
@@ -399,6 +400,15 @@ export function skinMaterial(stdMat, o = {}) {
 }
 
 /* ------------------------------------------------------------------ the participant's seated body ------------------------------------------------------------------ */
+// Realistic jeans and shoes for the participant's seated body: the legs of the bench figure, bent once and left still.
+export function seatedLegs(ctx, seatY) {
+  const g = new THREE.Group(), hk = createHiker(ctx, g, { person: 'sitter', legs: true }), hipY = seatY + 0.082;
+  hk.straps.visible = hk.map.visible = hk.pack.visible = false; hk.blob.visible = false; hk.root.visible = true;
+  const shin = -0.17, drop = hipY - 0.08 - 0.385 * Math.cos(shin), th = -Math.acos(Math.max(-1, Math.min(1, drop / 0.45)));
+  const o = P({ thL: th, thR: th, kL: shin - th, kR: shin - th }); hk.applyPose(o);
+  for (const s of ['L', 'R']) { hk.feet[s].parent.parent.rotation.z = (s === 'L' ? 1 : -1) * 0.05; hk.feet[s].rotation.z = 0; }
+  hk.pelvis.position.y = hipY; hk.root.rotation.y = Math.PI; hk.root.position.set(0, 0, 0.085); g.updateMatrixWorld(true); return g;
+}
 // Torso, lap and legs of a person sitting on a bench whose seat is at seatY, with the eyes at (0, eyeY, 0) looking along -z.
 // One static mesh with vertex colours (knit top, trousers, shoes). Returns { mesh, shoulders: [L, R] }.
 export function createSeatedBody(ctx, o = {}) {
@@ -432,8 +442,8 @@ export function createSeatedBody(ctx, o = {}) {
   for (const sd of [-1, 1]) {
     const g = new THREE.SphereGeometry(0.062, 14, 10); g.scale(1, 0.85, 1.05); g.translate(sd * 0.175, seatY + 0.56, tz + 0.01); g.deleteAttribute('uv'); geos.push(colourGeo(g, () => top));
   }
-  // thighs, knees, shins and shoes
-  for (const sd of [-1, 1]) {
+  // (the simple thighs, knees, shins and shoes below are replaced by seatedLegs)
+  if (o.simpleLegs) for (const sd of [-1, 1]) {
     const x0 = sd * 0.095, x1 = sd * 0.115, x2 = sd * 0.125;
     const hip = new V3(x0, seatY + 0.085, tz - 0.02), knee = new V3(x1, seatY + 0.085, -0.4), ankle = new V3(x2, 0.1, -0.47);
     const th = [hip, hip.clone().lerp(knee, 0.3), hip.clone().lerp(knee, 0.65), knee.clone().add(new V3(0, 0, 0.02)), knee.clone().add(new V3(0, -0.01, -0.03))];
@@ -449,7 +459,7 @@ export function createSeatedBody(ctx, o = {}) {
   const all = geos.map(g => { const n = g.toNonIndexed ? g : g; return n; });
   const merged = mergeStatic(all);
   const mat = ctx.stdMat({ vertexColors: true, roughness: 0.92, metalness: 0 }); clothHook(mat, { fold: 1.5 });
-  const mesh = new THREE.Mesh(merged, mat); mesh.castShadow = true; mesh.receiveShadow = true;
+  const mesh = new THREE.Mesh(merged, mat); mesh.castShadow = true; mesh.receiveShadow = true; if (!o.simpleLegs) mesh.add(seatedLegs(ctx, seatY));
   return { mesh, shoulders: [new V3(-0.18, seatY + 0.55, tz + 0.01), new V3(0.18, seatY + 0.55, tz + 0.01)], triangles: merged.index.count / 3 };
 }
 export function mergeStatic(list, names = ['position', 'normal', 'color']) {
