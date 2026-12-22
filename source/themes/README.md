@@ -78,3 +78,16 @@ pixelTexture, canvasToTex, clamp255, smooth, envTrap, mergeGeos, KEEP_NORMAL, sw
 - Contact rules used for the set-down: the bag's underside is probed at 41 points against the terrain; it never goes
   below 4 mm; it lands on one edge and pivots about that edge; the hand holds the haul loop from before the load
   transfer until the bag is supported.
+
+## Added in 0.11 (people, materials, matching)
+
+- `createHiker(ctx, group, { person: 'traveller' | 'wader' | 'gardener' | 'sitter' })` puts a realistic body on the same joints.
+  The shoulder and head joints then sit slightly lower and higher (natural neck). Poses, reach and timing work as before.
+  `hands: false` drops the body's hands when a theme draws its own. Optional pose keys `gL`, `gR` (finger curl, 0 to 1) and `tL`, `tR` (thumbs).
+- `stdMat` returns the cheaper Lambert material for matt surfaces (roughness 0.69 or more, no transparency) and Standard otherwise.
+- Blinks happen at fixed session times, the same in both arms.
+- Known differences between the arms, kept because the scripts differ: in the river the man releases a stone and stands with
+  hanging hands, while in the control he plants a staff and keeps both hands on it, so his arms stay in front of him. On the bench a
+  bird breathes in one arm and a scale stands still in the other. The control also has a small wooden case on the thigh.
+- The river script speaks of fast water and a hard current. The picture shows a slow, knee-deep stream on purpose (nobody should
+  look at risk), so words and picture differ there. Changing the script is a decision for the SOMA team.
