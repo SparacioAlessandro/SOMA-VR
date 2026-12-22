@@ -208,9 +208,10 @@ export function createHiker(ctx, group, opts = {}) {
   const torso = grp(pelvis, 0, 0.05, 0); torso.rotation.order = 'YXZ';      // lower spine
   const chest = grp(torso, 0, 0.22, 0); chest.rotation.order = 'YXZ';       // upper spine (abs ~1.19 m)
   const ribs = grp(chest, 0, 0.1, 0);                                         // breathing
-  const head = grp(chest, 0, 0.325, 0.012); head.rotation.order = 'YXZ';
+  const wornBody = !!opts.person;   // the skinned people have a natural neck length and lower shoulders
+  const head = grp(chest, 0, wornBody ? 0.36 : 0.325, 0.012); head.rotation.order = 'YXZ';
   const arm = side => {
-    const sh = grp(chest, 0.182 * side, 0.225, -0.008);
+    const sh = grp(chest, 0.182 * side, wornBody ? 0.18 : 0.225, -0.008);
     const el = grp(sh, 0, -0.3, 0);
     const wr = grp(el, 0, -0.245, 0);
     return { sh, el, wr, side };
