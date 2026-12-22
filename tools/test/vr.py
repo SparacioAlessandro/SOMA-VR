@@ -16,18 +16,20 @@ with sync_playwright() as p:
     pg.add_init_script(path=sys.argv[2]); pg.add_init_script("window.__xr = new IWER.XRDevice(IWER.metaQuest3); __xr.installRuntime({ forceInstall: true }); __xr.stereoEnabled = true; const gc = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, o) { return gc.call(this, t, t.startsWith('webgl') ? Object.assign({}, o, { preserveDrawingBuffer: true }) : o); };")
     head = lambda yaw=0, pitch=0, roll=0, pos=(0, 1.2, 0): pg.evaluate('([q, p]) => { __xr.quaternion.set(...q); __xr.position.set(...p); }', [quat(yaw, pitch, roll), list(pos)])
     pg.goto(f'http://127.0.0.1:{h.server_address[1]}/index.html'); pg.wait_for_selector('#vrBtn:not([disabled])', timeout=120000); check('headset detected, button enabled', True)
+    def shot(n):
+        if out: open(f'{out}/{n}.png', 'wb').write(base64.b64decode(pg.evaluate("document.querySelector('#scene').toDataURL('image/png')").split(',')[1]))
     # drag the preview far to one side first: it must leave no trace in the session
     bx = pg.locator('#scene').bounding_box(); pg.mouse.move(bx['x'] + 400, bx['y'] + 200); pg.mouse.down(); pg.mouse.move(bx['x'] + 60, bx['y'] + 120, steps=4); pg.mouse.up(); time.sleep(1)
     pg.select_option('#theme', 'letting_go'); pg.select_option('#cond', 'mindfulness'); pg.select_option('#dur', '45'); pg.select_option('#voice', 'captions'); O = (.4, 1.62, -.3); Y0 = math.radians(35); head(Y0, 0, 0, O); pg.click('#vrBtn')   # the wearer sits off the headset's origin, turned 35 degrees
+    time.sleep(5); check('waits for the trigger', not pg.evaluate("document.querySelector('#hudState').textContent").startswith('In headset')); shot('vr_ready')
+    pg.evaluate("__xr.controllers.right.updateButtonValue('trigger', 1)"); time.sleep(1); pg.evaluate("__xr.controllers.right.updateButtonValue('trigger', 0)")
     pg.wait_for_function("document.querySelector('#hudState').textContent.startsWith('In headset')", timeout=60000); check('session runs in the headset', True)
-    def shot(n):
-        if out: open(f'{out}/{n}.png', 'wb').write(base64.b64decode(pg.evaluate("document.querySelector('#scene').toDataURL('image/png')").split(',')[1]))
     time.sleep(8); shot('vr_level'); head(Y0 - math.radians(50), 0, 0, O); time.sleep(8); head(Y0, .35, math.radians(25), O); time.sleep(6); shot('vr_tilt'); head(Y0, 0, 0, O)
     pg.wait_for_function("document.querySelector('#stState').textContent === 'Finished'", timeout=120000); d = json.loads(pg.eval_on_selector('#outJson', 'e => e.value')); csv = pg.eval_on_selector('#outCsv', 'e => e.value').strip().splitlines(); m = d['meta']
     import csv as C; lines = [l for l in csv if not l.startswith('#')]; rd = list(C.DictReader(lines)); ky, kp = [next(k for k in rd[0] if n in k.lower()) for n in ('yaw', 'pitch')]; rows = [(r[ky], r[kp]) for r in rd]; iy, ip = 0, 1
     check('completed in headset mode', m['completed'] and m['mode'] == 'headset', f"{m['actualDurationS']} s, version {m['version']}")
     check('session recentred on the wearer: first sample is straight ahead', abs(float(rows[0][iy])) < 1 and abs(float(rows[0][ip])) < 1, f'yaw {rows[0][iy]}, pitch {rows[0][ip]}')
     ys = [float(r[iy]) for r in rows]; check('turning right 50 deg is recorded as +50', abs(max(ys) - 50) < 1, f'max yaw {max(ys)}')
-    check('six events fired', len(d['events']) == 6); check('frame statistics saved', m.get('display') and m['display']['frames'] > 5, json.dumps(m.get('display')))
+    check('six events fired', len(d['events']) == 6); q = d['dataQuality']; slow = m['display']['frameMsMean'] > 100; check('observation quality agrees with the frame rate', (q['windowsComplete'] < q['windowsReached']) if slow else q['windowsComplete'] == q['windowsReached'], ('this machine is too slow to sample at 10 Hz, and the session says so: ' if slow else '') + json.dumps(q)); check('foveation rises when frames run late', not slow or m['display']['foveationEnd'] == 1, m['display']['foveationEnd']); check('frame statistics saved', m.get('display') and m['display']['frames'] > 5, json.dumps(m.get('display')))
     time.sleep(2); fov = pg.evaluate("document.querySelector('#hudState').textContent"); shot('after_vr'); check('page returns to the finished view', 'Finished' in fov, fov); check('no page errors', not er, str(er[:3])); b.close()
 print('ALL PASSED' if ok else 'SOME FAILED'); sys.exit(0 if ok else 1)

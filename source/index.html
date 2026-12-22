@@ -130,7 +130,7 @@ code{font-family:var(--font-mono);font-size:.85em}
 <header class="top">
   <div class="wrap">
     <span class="mark">SOMA-VR</span>
-    <span class="tag">Prototype 0.10 · themes</span>
+    <span class="tag">Prototype 0.11 · themes</span>
     <p class="sub">Seated scenes for short SOMA sessions. Both conditions share the same place; the narration and one key action differ. Head direction is logged at 10 Hz.</p>
   </div>
 </header>
@@ -178,6 +178,12 @@ code{font-family:var(--font-mono);font-size:.85em}
           <option value="180" selected>3 min demo</option>
           <option value="720">12 min full session</option>
           <option value="audio" id="optAudioDur" disabled>Length of uploaded audio</option>
+        </select>
+      </label>
+      <label class="field">In the headset, start
+        <select id="vrGo">
+          <option value="trigger" selected>When the trigger is pressed</option>
+          <option value="now">Immediately</option>
         </select>
       </label>
       <label class="field">Narration
@@ -239,11 +245,11 @@ code{font-family:var(--font-mono);font-size:.85em}
 
   <section class="notes" aria-label="About this prototype">
     <h2>About this prototype</h2>
-    <p>Version 0.10. The sky, clouds, mountains and distant countryside are now fixed to the world, so they no longer tilt or slide when the head moves. Trees, rock, turf, soil and bark use photographic textures; the sky and landscapes are rendered in advance from a physical model of light and air. The people and hands are still stylised. Three themes are new: Letting Go at a river, Patience and Acceptance. It is a prototype for checking the design and the data pipeline, not yet for data collection.</p>
+    <p>Version 0.11. The people now have real proportions, faces, clothes and hands, and blink. Drawing is much lighter, and the page lowers its resolution by itself when a computer struggles. In the headset the session waits until the participant presses the trigger. Results now say how completely each event was observed. The river in Letting Go is a slow, knee-deep stream. It is a prototype for checking the design and the data pipeline, not yet for data collection.</p>
     <p>For every theme except Opening the Senses, start with the two-minute introduction. Longer settings stretch the same choreography and captions. Check the sound status before starting.</p>
     <h3>New themes</h3>
     <ul>
-      <li><b>Letting Go, river</b> (SOMA-M-T05B, SOMA-C-T05B): from a boulder on the bank, the participant watches a man standing in the current. He lets go of a heavy rock (mindfulness) or takes a water reading (control) at the same moment.</li>
+      <li><b>Letting Go, river</b> (SOMA-M-T05B, SOMA-C-T05B): from a boulder on the bank, the participant watches a man standing knee-deep in a slow stream. He sets down and lets go of a heavy stone (mindfulness) or takes a water reading (control) at the same moment.</li>
       <li><b>Patience, seed</b> (SOMA-M-T03A, SOMA-C-T03A): a gardener kneels at a raised bed. The watering and the waiting are shared; only the key action differs.</li>
       <li><b>Acceptance, stone</b> (SOMA-M-T04B, SOMA-C-T04B): the participant's own arm holds a stone (mindfulness) or a small field recorder (control) over a quiet courtyard garden.</li>
     </ul>
@@ -271,9 +277,9 @@ code{font-family:var(--font-mono);font-size:.85em}
     <p>Open the hosted page with <code>?q=low</code> added to the address (for example <code>https://your-name.github.io/soma-vr/?q=low</code>). That roughly halves the grass, hedge fringe, leaf cards and fountain spray. The version saved with each session records whether the lighter set was used. The limits sit in the <code>QUALITY</code> block at the top of the script.</p>
     <h3>Running it on a headset</h3>
     <ol>
-      <li>Put <code>index.html</code> on any HTTPS address; everything it needs is inside that one file (about 10 MB). A GitHub Pages repository works. WebXR does not run from a local file or inside this preview.</li>
+      <li>Put <code>index.html</code> on any HTTPS address; everything it needs is inside that one file (about 12 MB). A GitHub Pages repository works. WebXR does not run from a local file or inside this preview.</li>
       <li>On the Quest, open that address in Meta Quest Browser, sit down and face the direction you want to be "ahead". Use the sound check to confirm left and right before putting the headset on.</li>
-      <li>Press <b>Start in VR</b> while the participant is wearing the headset, seated and facing ahead. Position, eye height and forward are taken from the headset at that moment.</li>
+      <li>Press <b>Start in VR</b>, then give the headset to the seated participant. They then look straight ahead and press the trigger (or pinch) to begin. Position, eye height and forward are taken from the headset at that moment.</li>
       <li>When the session ends you are returned to the page. Copy or download the summary and the head samples there.</li>
     </ol>
     <h3>How the measures are defined</h3>
@@ -287,7 +293,7 @@ code{font-family:var(--font-mono);font-size:.85em}
     </ul>
     <p class="muted">All thresholds are provisional and should be set in the preregistration. Head direction is not gaze: the Quest 3 has no eye tracking, and WebXR does not expose it on headsets that do. Mouse dragging on a desktop is not comparable with head movement, so use the on-screen mode only to check the pipeline.</p>
     <h3>Credits</h3>
-    <p class="muted">Sounds: "Oculus Audio Pack 01" by Oculus VR, LLC (developers.meta.com/vr/downloads/package/oculus-audio-pack-1), licensed under CC BY 4.0. Files renamed to the UCS naming convention; OGG previews transcoded from the original WAVs. Downmixed to mono, trimmed and faded for SOMA-VR. Leaves, bark, soil and turf: textures distributed with EZ-Tree by Daniel Greenheck (MIT), which credits oak bark to Poly Haven (CC0) and birch and pine bark to TextureCan. Sky, clouds, mountains, rock and grass: made for SOMA-VR. 3D library: three.js r160 (MIT). If the sound files cannot be loaded, the page falls back to synthesised sounds.</p>
+    <p class="muted">Sounds: "Oculus Audio Pack 01" by Oculus VR, LLC (developers.meta.com/vr/downloads/package/oculus-audio-pack-1), licensed under CC BY 4.0. Files renamed to the UCS naming convention; OGG previews transcoded from the original WAVs. Downmixed to mono, trimmed and faded for SOMA-VR. Leaves, bark, soil and turf: textures distributed with EZ-Tree by Daniel Greenheck (MIT), which credits oak bark to Poly Haven (CC0) and birch and pine bark to TextureCan. People: made from MakeHuman's system assets (CC0). Sky, clouds, mountains, rock and grass: made for SOMA-VR. 3D library: three.js r160 (MIT). If the sound files cannot be loaded, the page falls back to synthesised sounds.</p>
   </section>
 </main>
 
@@ -311,11 +317,11 @@ const THEME_MODS = Object.fromEntries([lettingGo, gentlenessHands, gentlenessFig
 // string saved with each session records which one was used.
 const QUALITY = {
   high: { grass: 60000, hedgeCards: 2600, leaves: 1, spray: 1, contactShadows: true, shadowDesktop: 2048, shadowVR: 1024 },
-  low:  { grass: 30000, hedgeCards: 1000, leaves: 0.65, spray: 0.5, contactShadows: true, shadowDesktop: 1024, shadowVR: 1024 },
+  low:  { grass: 18000, hedgeCards: 1000, leaves: 0.55, spray: 0.4, contactShadows: true, shadowDesktop: 1024, shadowVR: 1024 },
 };
 const qLow = new URLSearchParams(location.search).get('q') === 'low';
 const Q = qLow ? QUALITY.low : QUALITY.high;
-const VERSION = '0.10' + (qLow ? ' (low graphics)' : '');
+const VERSION = '0.11' + (qLow ? ' (low graphics)' : '');
 const $ = s => document.querySelector(s);
 const R2D = 180 / Math.PI, D2R = Math.PI / 180;
 const V3 = THREE.Vector3;
@@ -536,7 +542,14 @@ const canvas = $('#scene'), viewport = $('#viewport');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+// Four shadow samples blended by position instead of three.js's seventeen: soft enough at this map size
+{ const k = 'shadowmap_pars_fragment', c = THREE.ShaderChunk[k], a = c.indexOf('#if defined( SHADOWMAP_TYPE_PCF )'), b = c.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )', a);
+  if (a < 0 || b < 0) throw new Error('shadow shader changed'); THREE.ShaderChunk[k] = c.slice(0, a) + `#if defined( SHADOWMAP_TYPE_PCF )
+			vec2 sp = shadowCoord.xy * shadowMapSize - 0.5, sf = fract( sp ), sb = ( floor( sp ) + 0.5 ) / shadowMapSize, st = 1.0 / shadowMapSize;
+			shadow = mix( mix( texture2DCompare( shadowMap, sb, shadowCoord.z ), texture2DCompare( shadowMap, sb + vec2( st.x, 0.0 ), shadowCoord.z ), sf.x ),
+				mix( texture2DCompare( shadowMap, sb + vec2( 0.0, st.y ), shadowCoord.z ), texture2DCompare( shadowMap, sb + st, shadowCoord.z ), sf.x ), sf.y );
+		` + c.slice(b); }
 // The ACES curve with the greens and blues held back a little first: foliage under a full-strength curve turns neon
 THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }',
   'vec3 CustomToneMapping( vec3 color ) { float l = dot( color, vec3( 0.2126, 0.7152, 0.0722 ) ); color = mix( vec3( l ), color, 0.84 ); color *= vec3( 1.035, 1.0, 0.965 ); return ACESFilmicToneMapping( color ); }');
@@ -545,7 +558,8 @@ renderer.toneMappingExposure = 0.94;
 renderer.xr.enabled = true;
 renderer.xr.setReferenceSpaceType('local');
 // Fixed foveation blurs the edges of the view to save work: start light, raise it only if frames run late (see frame())
-const FOV_START = 0.3; if (renderer.xr.setFoveation) renderer.xr.setFoveation(FOV_START);
+const FOV_START = 0.5; if (renderer.xr.setFoveation) renderer.xr.setFoveation(FOV_START);
+renderer.xr.setFramebufferScaleFactor(qLow ? 0.75 : new URLSearchParams(location.search).get('q') === 'high' ? 1 : 0.9);   // share of the headset's own resolution
 
 const scene = new THREE.Scene();
 const FOG = new THREE.Color(0xbcd0dc);
@@ -577,7 +591,14 @@ scene.add(sun, sun.target);
 const U = { time: { value: 0 }, wind: { value: 0 } };
 const Y_AXIS = new V3(0, 1, 0);
 const envMats = [];
-function stdMat(o) { const m = new THREE.MeshStandardMaterial(o); envMats.push([m, m.envMapIntensity]); return m; }
+// Matt surfaces (leaves, grass, ground, rock, cloth, wood) use the Lambert model: for them it looks the same as the full physical
+// model, whose blurred-reflection lookups cost most of a frame on a headset. Glossy or metallic things keep the full model.
+function stdMat(o) {
+  if ((o.roughness ?? 1) >= 0.69 && !(o.metalness > 0.1) && !o.transparent) { const { roughness, metalness, envMapIntensity, ...k } = o; return new THREE.MeshLambertMaterial(k); }
+  const m = new THREE.MeshStandardMaterial(o); envMats.push([m, m.envMapIntensity]); return m;
+}
+// Lambert has no environment light, so the sky's share is added to the hemisphere light here
+THREE.ShaderLib.lambert.fragmentShader = THREE.ShaderLib.lambert.fragmentShader.replace('#include <lights_fragment_begin>', '#include <lights_fragment_begin>\n irradiance = irradiance * vec3( 2.05, 2.15, 2.3 );');
 const KEEP_NORMAL = '#include <normal_fragment_begin>\n normal = normalize( vNormal );';
 const A2C_TEST = '#ifdef USE_ALPHATEST\n float aw = max( fwidth( diffuseColor.a ), 1e-4 ); diffuseColor.a = clamp( ( diffuseColor.a - alphaTest ) / aw + 0.5, 0.0, 1.0 ); if ( diffuseColor.a <= 0.0 ) discard;\n#endif';
 function swayHook(sh) {
@@ -1123,7 +1144,7 @@ function drawCapTexture(text) {
 // What a theme module gets. Event sources (EVENTS, CHIME_POS, the butterfly path) are fixed: a theme with its own place
 // must put something plausible at each of them, so the orienting measures stay comparable across themes.
 const themeCtx = {
-  THREE, scene, garden, renderer, camera, rig, HEAD, U, T, M, Q, sun, hemi, sky, SUN_DIR, FOG, A, skyDome,
+  natureMat: stdMat, THREE, scene, garden, renderer, camera, rig, HEAD, U, T, M, Q, sun, hemi, sky, SUN_DIR, FOG, A, skyDome,
   stdMat, put, vegetation, groundY, addCard, aoBlob,
   EVENTS, CHIME_POS, bflyCurve, chimes, FZ,
   helpers: { mulberry32, valueNoise, fbm, nA, nB, nC, pixelTexture, canvasToTex, clamp255, smooth, envTrap, mergeGeos, KEEP_NORMAL, swayHook, boxUV, latheUV, lawnTint, A2C_TEST },
@@ -1258,13 +1279,19 @@ function stopNarration() { if (narrationSrc) { try { narrationSrc.stop(); } catc
 function speak(text) {
   if (!('speechSynthesis' in window)) return;
   try {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text), vs = speechSynthesis.getVoices();
+    // Lines queue instead of cutting each other off; when, and how late, each one was spoken is saved with the session.
+    const u = new SpeechSynthesisUtterance(text), run = S, log = { line: S.cueIdx + 1, plannedS: +(performance.now() / 1000 - S.t0).toFixed(1), startedS: null, endedS: null }, at = () => +(performance.now() / 1000 - run.t0).toFixed(1); run.speech.push(log);
+    u.onstart = () => { log.startedS = at(); }; u.onend = () => { log.endedS = at(); }; u.onerror = () => { log.error = true; };
+    const vs = speechSynthesis.getVoices();
     const v = vs.find(v => /en[-_]GB/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)); if (v) u.voice = v;
-    u.rate = 0.88; u.volume = 0.9; speechSynthesis.speak(u);
+    u.rate = S.rate; u.volume = 0.9; speechSynthesis.speak(u);
   } catch (e) {}
 }
 
+function speechMeta(run) {
+  const l = run.speech, ok = l.filter(x => x.startedS != null), late = ok.map(x => x.startedS - x.plannedS);
+  return { rate: +run.rate.toFixed(2), linesPlanned: run.cues.length, linesStarted: ok.length, linesFinished: l.filter(x => x.endedS != null && !x.error).length, maxStartDelayS: late.length ? +Math.max(...late).toFixed(1) : null, lines: l };
+}
 /* ---------- Session state ---------- */
 const look = { yaw: 0, pitch: -0.05 };
 let S = { state: 'preview' };
@@ -1310,8 +1337,11 @@ function startSession(mode) {
     state: 'running', mode, cond, blinded: choice === 'random', voice,
     pid: ($('#pid').value || 'P000').replace(/[^\w.-]/g, '_').slice(0, 24),
     dur: plannedDuration(), t0: performance.now() / 1000, samples: [], events: [], cueIdx: 0, evIdx: 0, nextSample: 0,
-    theme: $('#theme').value, fx: {}, cues: cuesForTheme($('#theme').value, cond), startedAt: new Date().toISOString(), capUntil: 0,
+    theme: $('#theme').value, fx: {}, cues: cuesForTheme($('#theme').value, cond), startedAt: new Date().toISOString(), capUntil: 0, speech: [],
   };
+  // The voice speeds up just enough for the script to fit the session (a normal voice says about 2.5 words a second)
+  S.rate = Math.min(1.25, Math.max(0.88, S.cues.reduce((n, c) => n + c[1].split(' ').length, 0) / (0.9 * S.dur) / 2.5 * 1.12));
+  try { speechSynthesis.cancel(); } catch (e) {}
   look.yaw = 0; look.pitch = 0; if (mode === 'desktop') camera.rotation.set(0, 0, 0); perf = null;   // no trace of how the preview was dragged
   hideCaption(); startAmbience();
   if (voice === 'audio') playNarration();
@@ -1345,7 +1375,7 @@ function endSession(reason) {
       plannedDurationS: +S.dur.toFixed(1), actualDurationS: +st.toFixed(1), completed: reason === 'completed', endReason: reason,
       theme: THEME_MODS[S.theme] ? THEME_MODS[S.theme].metaLabel : 'Opening the Senses',
       startedAt: S.startedAt, narration: S.voice === 'audio' ? 'uploaded audio: ' + narrationName : (THEME_MODS[S.theme] ? THEME_MODS[S.theme].scriptIds[S.cond] + ' intro and bridge' : 'placeholder') + (S.voice === 'tts' ? ', synthesised voice' : ', captions only'),
-      sounds: $('#stSounds').textContent, sampleRateHz: 10, version: VERSION,
+      sounds: $('#stSounds').textContent, sampleRateHz: 10, version: VERSION, ...(S.voice === 'tts' ? { speech: speechMeta(S) } : {}),
       ...(S.mode === 'vr' ? { display: perfMeta(), headsetInterruptions: S.breaks || [] } : {}),
     },
     samples: S.samples, events: S.events,
@@ -1358,6 +1388,14 @@ function endSession(reason) {
 }
 
 /* ---------- Analysis ---------- */
+// How well an event's window was observed. A window can be cut short (session stopped), interrupted (headset off) or have
+// gaps; "did not orient" only means something if the head was actually recorded for the whole window. The scoring rule
+// itself is unchanged: this is saved next to it.
+const GAP_S = 0.5;   // samples come every 0.1 s; a longer silence than this counts as unobserved
+function observed(s, from, to) {
+  let sum = 0, last = from; for (const r of s) { if (r.t < from) continue; if (r.t > to) break; if (r.t - last <= GAP_S) sum += r.t - last; last = r.t; }
+  if (to - last <= 0.15 && s.length && last > from) sum += to - last; return Math.min(to - from, sum);
+}
 function analyse(run) {
   const s = run.samples, n = s.length;
   const out = { samples: n, durationS: n > 1 ? s[n - 1].t - s[0].t : 0 };
@@ -1400,8 +1438,14 @@ function analyse(run) {
         row.latencyS = row.eligible && lat !== null ? lat : null;
       } else { row.eligible = false; row.oriented = null; row.latencyS = null; row.incomplete = true; }
     }
+    { const to = e.t + def.win, planned = run.meta.plannedDurationS, seen = observed(s, e.t, Math.min(to, planned || to)), cov = seen / Math.min(def.win, (planned || to) - e.t);
+      const off = (run.meta.headsetInterruptions || []).some(b => b.from < to && (b.to == null || b.to > e.t));
+      row.observedS = seen; row.coveragePct = cov * 100; row.quality = off ? 'interrupted' : cov >= 0.95 ? 'complete' : cov > 0 ? 'partial' : 'none'; }
     rows.push(row);
   }
+  let gap = 0, gaps = 0; for (let i = 1; i < n; i++) { const g = s[i].t - s[i - 1].t; gap = Math.max(gap, g); if (g > GAP_S) gaps++; }
+  const dur = run.meta.plannedDurationS || out.durationS, sp = rows.filter(r => r.spatial);
+  out.quality = { plannedSamplesPct: Math.min(100, n / (dur * 10) * 100), recordedTimePct: Math.min(100, observed(s, 0, dur) / dur * 100), largestGapS: gap, gaps, windowsComplete: sp.filter(r => r.quality === 'complete').length, windowsReached: sp.length };
   out.events = rows;
   const el = rows.filter(r => r.eligible);
   out.orientedCount = el.filter(r => r.oriented).length; out.orientingEligible = el.length;
@@ -1427,7 +1471,7 @@ function renderResults(run, example) {
   $('#metrics').innerHTML = tiles.map(([k, v, s]) => `<div class="metric"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s}</span></div>`).join('');
   $('#evRows').innerHTML = A.events.length ? A.events.map((r, i) => {
     let pill = '<span class="pill na">Not scored</span>';
-    if (r.spatial) pill = r.incomplete ? '<span class="pill na">No data</span>' : !r.eligible ? '<span class="pill na">Already in view</span>' : r.oriented ? '<span class="pill yes">Yes</span>' : '<span class="pill no">No</span>';
+    if (r.spatial) pill = r.incomplete ? '<span class="pill na">No data</span>' : !r.eligible ? '<span class="pill na">Already in view</span>' : r.oriented ? '<span class="pill yes">Yes</span>' : r.quality !== 'complete' ? '<span class="pill na">No, but only ' + Math.round(r.coveragePct) + '% observed</span>' : '<span class="pill no">No</span>';
     return `<tr><td class="n">${i + 1}</td><td>${r.label}</td><td class="mono">${r.onsetS.toFixed(1)} s</td><td class="mono">${r.spatial ? fmtAz(r.sourceAzimuthDeg) : '—'}</td><td class="mono">${r.spatial && r.angleAtOnsetDeg != null ? r.angleAtOnsetDeg.toFixed(0) + '°' : '—'}</td><td>${pill}</td><td class="mono">${r.latencyS != null ? r.latencyS.toFixed(1) + ' s' : '—'}</td></tr>`;
   }).join('') : '<tr><td colspan="7" class="note">No events were reached before the session stopped.</td></tr>';
   const summary = {
@@ -1438,8 +1482,9 @@ function renderResults(run, example) {
       headTurns: A.headTurns, headTurnsPerMin: r1(A.headTurnsPerMin), sectorsExplored: A.sectorsExplored, offAxisPct: r1(A.offAxisPct),
       orientedCount: A.orientedCount, orientingEligible: A.orientingEligible,
     },
-    events: A.events.map(r => ({ id: r.id, onsetS: r.onsetS, spatial: r.spatial, windowS: r.windowS, sourceAzimuthDeg: r1(r.sourceAzimuthDeg), angleAtOnsetDeg: r1(r.angleAtOnsetDeg), minAngleDeg: r1(r.minAngleDeg), eligible: r.spatial ? r.eligible : null, oriented: r.spatial ? r.oriented : null, latencyS: r1(r.latencyS) })),
-    definitions: { headTurn: 'speed > 40 deg/s, ends < 20 deg/s, >= 15 deg', sector: '12 x 30 deg yaw, dwell >= 1 s', offAxis: '|yaw| > 60 deg', orienting: 'head within 30 deg of source in window; scored if > 30 deg at onset', yawSign: 'positive = right of ahead' },
+    events: A.events.map(r => ({ id: r.id, onsetS: r.onsetS, spatial: r.spatial, windowS: r.windowS, sourceAzimuthDeg: r1(r.sourceAzimuthDeg), angleAtOnsetDeg: r1(r.angleAtOnsetDeg), minAngleDeg: r1(r.minAngleDeg), eligible: r.spatial ? r.eligible : null, oriented: r.spatial ? r.oriented : null, latencyS: r1(r.latencyS), observedS: r1(r.observedS), coveragePct: r1(r.coveragePct), quality: r.quality })),
+    dataQuality: { ...Object.fromEntries(Object.entries(A.quality).map(([k, v]) => [k, r1(v)])), orientedInCompleteWindows: A.events.filter(r => r.eligible && r.quality === 'complete' && r.oriented).length, eligibleCompleteWindows: A.events.filter(r => r.eligible && r.quality === 'complete').length },
+    definitions: { headTurn: 'speed > 40 deg/s, ends < 20 deg/s, >= 15 deg', sector: '12 x 30 deg yaw, dwell >= 1 s', offAxis: '|yaw| > 60 deg', orienting: 'head within 30 deg of source in window; scored if > 30 deg at onset', yawSign: 'positive = right of ahead', quality: 'complete = head recorded for >= 95% of the event window; partial = less; interrupted = headset off or menu open during the window; none = no samples. oriented is scored as in earlier versions, whatever the quality' },
   };
   $('#outJson').value = JSON.stringify(summary, null, 2);
   $('#outCsv').value = 'participant,condition,mode,t_s,yaw_deg,pitch_deg\n' + run.samples.map(r => `${m.participant},${m.condition},${m.mode},${r.t},${r.yaw},${r.pitch}`).join('\n');
@@ -1512,15 +1557,15 @@ function simulateRun() {
 /* ---------- Frame loop ---------- */
 const T0 = performance.now() / 1000;
 let lastVisualTime = T0;
-let uiTick = 0, lastShade = -1, shadowTick = false;
+let uiTick = 0, lastShade = -1, shadowTick = 99;
 const _cp = new V3(), _cf = new V3(), _tgt = new V3();
 // Frame times in the headset, for the export; foveation goes up a step when more than a tenth of the last 2 s of frames ran late.
 let perf = null;
 function trackFrameTime(now) {
-  if (!perf) { const xs = renderer.xr.getSession(), hz = (xs && xs.frameRate) || 72; perf = { hz, last: now, n: 0, sum: 0, sq: 0, late: 0, wn: 0, wl: 0, fov: FOV_START }; return; }
+  if (!perf) { const xs = renderer.xr.getSession(), hz = (xs && xs.frameRate) || 72; perf = { hz, last: now, n: 0, sum: 0, sq: 0, late: 0, wn: 0, wl: 0, wt: 0, fov: FOV_START }; return; }
   const dt = (now - perf.last) * 1000; perf.last = now; if (dt > 1000 || S.state !== 'running') return;
-  const late = dt > 1500 / perf.hz; perf.n++; perf.sum += dt; perf.sq += dt * dt; perf.late += late; perf.wn++; perf.wl += late;
-  if (perf.wn >= perf.hz * 2) { if (perf.wl > perf.wn * 0.1 && perf.fov < 1) { perf.fov = Math.min(1, +(perf.fov + 0.35).toFixed(2)); renderer.xr.setFoveation(perf.fov); } perf.wn = perf.wl = 0; }
+  const late = dt > 1500 / perf.hz; perf.n++; perf.sum += dt; perf.sq += dt * dt; perf.late += late; perf.wn++; perf.wl += late; perf.wt += dt;
+  if (perf.wt >= 1500) { if (perf.wl > perf.wn * 0.1 && perf.fov < 1) { perf.fov = Math.min(1, +(perf.fov + 0.35).toFixed(2)); renderer.xr.setFoveation(perf.fov); } perf.wn = perf.wl = perf.wt = 0; }
 }
 function perfMeta() {
   if (!perf || perf.n < 2) return null; const m = perf.sum / perf.n;
@@ -1529,13 +1574,29 @@ function perfMeta() {
 // The headset's own origin can date from the last time someone recentred it, so each session is recentred on the wearer:
 // seat position, eye height (1.2 m in the scene) and forward direction are taken from the head pose, and the session
 // clock, events and head samples start on the next frame.
-let vrStart = null;
+let vrStart = null, vrReady = false;   // vrReady: the wearer pressed the trigger (or immediate start is chosen)
+const READY_TEXT = 'Sit comfortably and look straight ahead. Press the trigger to begin.';
 function recentreThenStart(xf) {
+  if (!vrReady) {   // instruction a comfortable distance ahead, until the trigger is pressed
+    if (S.capText !== READY_TEXT) { drawCapTexture(READY_TEXT); S.capText = READY_TEXT; } return;
+  }
   if (vrStart === 'ready') { vrStart = null; renderer.xr.updateCamera(camera); startSession('vr'); return; }
   const base = renderer.xr.getReferenceSpace(), pose = xf && base && xf.getViewerPose(base); if (!pose) return;
   const p = pose.transform.position, q = pose.transform.orientation, fx = -2 * (q.x * q.z + q.w * q.y), fz = -(1 - 2 * (q.x * q.x + q.y * q.y)), half = Math.atan2(-fx, -fz) / 2;
   renderer.xr.setReferenceSpace(base.getOffsetReferenceSpace(new XRRigidTransform({ x: p.x, y: p.y, z: p.z }, { x: 0, y: Math.sin(half), z: 0, w: Math.cos(half) })));
   vrStart = 'ready';
+}
+// On a screen: draw fewer pixels when frames run late, more again when there is room, so weak graphics stay smooth.
+const scaleSteps = [0.5, 0.6, 0.72, 0.85, 1, 1.25, 1.5, 2], maxRatio = Math.min(window.devicePixelRatio || 1, qLow ? 1 : 2);
+let scaleAt = 0, scaleN = 0, scaleT = 0, scaleHold = 0, scaleLast = 0, scaleCap = 99;
+while (scaleAt < scaleSteps.length - 1 && scaleSteps[scaleAt + 1] <= Math.min(maxRatio, 1.25) + 1e-6) scaleAt++;
+renderer.setPixelRatio(scaleSteps[scaleAt]);
+function adaptScreen(now) {
+  const dt = now - scaleLast; scaleLast = now; if (dt > 0.5 || document.hidden) { scaleN = scaleT = 0; return; }
+  scaleN++; scaleT += dt; if (scaleT < 1) return;
+  const ms = scaleT / scaleN * 1000; scaleN = scaleT = 0; if (scaleHold-- > 0) return;
+  if (ms > 24 && scaleAt > 0) { scaleCap = scaleAt - 1; scaleAt--; } else if (ms < 17.5 && scaleAt < scaleSteps.length - 1 && scaleAt < scaleCap && scaleSteps[scaleAt + 1] <= maxRatio) scaleAt++; else return;
+  scaleHold = 2; renderer.setPixelRatio(scaleSteps[scaleAt]); resize();
 }
 function frame(_time, xf) {
   const now = performance.now() / 1000, t = now - T0;
@@ -1544,7 +1605,7 @@ function frame(_time, xf) {
   if (presenting && vrStart) recentreThenStart(xf);
   // In the headset, take this frame's head pose before anything reads it (three.js would only do so inside render(), so
   // samples, spatial sound and captions would use the previous frame, and the first sample the desktop preview).
-  if (presenting) { renderer.xr.updateCamera(camera); trackFrameTime(now); } else camera.rotation.set(look.pitch, look.yaw, 0, 'YXZ');
+  if (presenting) { renderer.xr.updateCamera(camera); trackFrameTime(now); } else { adaptScreen(now); camera.rotation.set(look.pitch, look.yaw, 0, 'YXZ'); }
   let wind = 0, cloudOff = 260, chimeAmp = 0; bfly.visible = false;
   if (S.state === 'running') {
     const st = now - S.t0;
@@ -1590,7 +1651,7 @@ function frame(_time, xf) {
     if (!capMesh.visible) capMesh.position.copy(_tgt); else capMesh.position.lerp(_tgt, 1 - Math.pow(0.95, frames));
     capMesh.lookAt(_cp); capMesh.visible = true;
   } else capMesh.visible = false;
-  if (presenting) { renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = (shadowTick = !shadowTick); } else renderer.shadowMap.autoUpdate = true;   // slow scene: every second frame is enough
+  renderer.shadowMap.autoUpdate = false; if (++shadowTick >= (qLow ? 4 : 3)) { shadowTick = 0; renderer.shadowMap.needsUpdate = true; }   // slow scene: every third frame is enough
   renderer.render(scene, camera);
   if (now - uiTick > 0.25) {
     uiTick = now;
@@ -1689,8 +1750,8 @@ $('#vrBtn').addEventListener('click', async () => {
     renderer.xr.setReferenceSpaceType('local');
     await renderer.xr.setSession(session);
     session.addEventListener('end', () => {
-      vrStart = null; if (S.state === 'running') endSession('left the headset view');
-      look.yaw = 0; look.pitch = -0.05; renderer.shadowMap.autoUpdate = true;
+      vrStart = null; if (S.state !== 'running') hideCaption(); if (S.state === 'running') endSession('left the headset view');
+      look.yaw = 0; look.pitch = -0.05; shadowTick = 99;
       // three.js leaves the headset's pose, scale and field of view on the camera
       camera.position.set(0, 0, 0); camera.rotation.set(0, 0, 0); camera.scale.set(1, 1, 1); camera.fov = 70; camera.zoom = 1; resize(); camera.updateProjectionMatrix();
     });
@@ -1699,7 +1760,8 @@ $('#vrBtn').addEventListener('click', async () => {
       if (S.state !== 'running') return; const at = +(performance.now() / 1000 - S.t0).toFixed(1), b = S.breaks || (S.breaks = []);
       if (session.visibilityState !== 'visible') { if (!b.length || b[b.length - 1].to != null) b.push({ from: at, to: null, state: session.visibilityState }); } else if (b.length && b[b.length - 1].to == null) b[b.length - 1].to = at;
     });
-    vrStart = 'recentre';   // frame() starts the session
+    vrReady = $('#vrGo').value === 'now'; vrStart = 'recentre';   // frame() starts the session
+    S.capText = null; session.addEventListener('select', () => { if (vrStart && !vrReady) { vrReady = true; hideCaption(); } });
   } catch (err) {
     $('#xrNote').textContent = 'The headset session could not start (' + (err && err.message ? err.message : 'unknown error') + ').';
   }

@@ -132,7 +132,7 @@ export default {
 
     /* ---------- The gardener ---------- */
     const ACT = (() => {
-      const hk = createHiker(ctx, group);
+      const hk = createHiker(ctx, group, { person: 'gardener' });
       const { root, pelvis, chest, straps, blob, applyPose, reach, gripPoint, hands, feet, head } = hk;
       straps.visible = false;
       // recolour the hiker into a gardener: a faded work jacket, canvas trousers, a straw hat
@@ -273,13 +273,13 @@ export default {
       const tmpA = new V3(), tmpB = new V3(), tipW = new V3();
       const TIP = new V3(0, -0.128, 0.006), TIP_EXT = new V3(0, -0.183, 0.01);
       // two extended fingers (index and middle) for the fingertip work: shown only while a hand works with its fingertips
-      const fingers = {};
+      const fingers = {}, ext = { L: false, R: false };
       for (const [s, sd] of [['L', 1], ['R', -1]]) {
         const parts = [];
         for (const z of [0.022, -0.002]) { const c = new THREE.CapsuleGeometry(0.0085, 0.05, 2, 6); c.deleteAttribute('uv'); c.translate(-0.004 * sd, -0.15, z); parts.push(paint(c.toNonIndexed(), 0xd09e7a)); }
         const m = new THREE.Mesh(mergeAll(parts), propMat); m.castShadow = false; m.visible = false; hands[s].add(m); fingers[s] = m;
       }
-      const tipPoint = (side, out) => (side === 'L' ? hands.L : hands.R).localToWorld(out.copy(fingers[side].visible ? TIP_EXT : TIP));
+      const tipPoint = (side, out) => (side === 'L' ? hands.L : hands.R).localToWorld(out.copy(ext[side] ? TIP_EXT : TIP));
       // reach with the fingertip (two corrections), returns the gap (m)
       function reachTip(side, target, w, pole) {
         tmpA.copy(target);
@@ -460,7 +460,7 @@ export default {
           hy = Math.max(-1, Math.min(1, hy)); hx = Math.max(-0.4, Math.min(0.75, hx));   // the torso does the rest of a steep look down (no sideways roll)
           head.rotation.set(hx + pose.br * 0.45, hy, 0);
         }
-        fingers.L.visible = vis && tipL; fingers.R.visible = vis && tipR;
+        fingers.L.visible = fingers.R.visible = false; ext.L = vis && tipL; ext.R = vis && tipR; hk.person.grip.L = tipL ? 0.18 : 0.62; hk.person.grip.R = tipR ? 0.18 : 0.62; hk.person.blink(st);
         lastGap.L = tipL ? reachTip('L', tL, 1, POLE_TIP) : reach('L', tL, 1, canHeld > 0 ? CAN_POLE : POLE_REST);
         lastGap.R = tipR ? reachTip('R', tR, 1, POLE_TIP) : reach('R', tR, 1, POLE_REST);
         root.updateMatrixWorld(true);

@@ -44,3 +44,7 @@ with sync_playwright() as p:
         ctx.close()
     b.close()
 json.dump(res, open(outp, 'w'), indent=1)
+
+SIX = ['bird_left', 'breeze', 'butterfly', 'light', 'chimes', 'bird_right']
+bad = [r for r in res if not (r.get('completed') and r.get('events') == SIX and not r.get('errors'))]
+print(f'{len(res)} sessions, {len(bad)} failed'); [print('FAILED', r['mode'], r['theme'], r['cond'], r['q'], r.get('errors')) for r in bad]; sys.exit(1 if bad or not res else 0)

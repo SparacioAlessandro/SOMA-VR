@@ -21,3 +21,4 @@ with sync_playwright() as p:
                 best = min((np.abs(cv2.GaussianBlur(cv2.warpAffine(B, cv2.getRotationMatrix2D((c, c), s * np.degrees(roll), 1), (N, N)), (0, 0), 2) - cv2.GaussianBlur(A, (0, 0), 2)).max(2) for s in (1, -1)), key=lambda d: d[disc].mean())
                 bad = float((best[disc] > 24).mean() * 100); worst = max(worst, bad); print(f'{th:18s} yaw {yaw:5.2f} tilt {np.degrees(roll):4.0f} deg   mean difference {best[disc].mean():5.2f}/255   clearly different {bad:5.2f}% of the picture')
     print('worst', round(worst, 2), '%'); b.close()
+sys.exit(0 if worst < 1 else 1)

@@ -8,7 +8,7 @@ p = os.path.join(out, 'source', 'index.html'); s = open(p).read()
 hook = '''
 // ---- DEV HOOK (dev build only) ----
 window.__dev = {
-  THREE, scene, camera, renderer, themeInst, themeCtx, A, skyDome, THEME_MODS, EVENTS, activateTheme, placeSunCloud,
+  analyse, THREE, scene, camera, renderer, themeInst, themeCtx, A, skyDome, THEME_MODS, EVENTS, activateTheme, placeSunCloud,
   stop() { renderer.setAnimationLoop(null); },
   seek(id, st, dur, cond, opt = {}) {
     document.querySelector('#theme').value = id; activateTheme(id);
@@ -21,7 +21,7 @@ window.__dev = {
     if (opt.cam) { camera.position.fromArray(opt.cam.pos).sub(new THREE.Vector3(0, 1.2, 0)); camera.updateMatrixWorld(); camera.lookAt(new THREE.Vector3(...opt.cam.at)); }
     else { camera.position.set(0, 0, 0); camera.rotation.set(opt.pitch ?? -0.05, opt.yaw ?? 0, opt.roll ?? 0, 'YXZ'); }
     if (opt.fov) { camera.fov = opt.fov; camera.updateProjectionMatrix(); }
-    renderer.render(scene, camera);
+    renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera);
   },
 };
 '''

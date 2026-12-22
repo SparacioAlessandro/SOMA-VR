@@ -3,17 +3,17 @@
 Seated VR scenes for short mindfulness sessions and their matched controls, built on scripts from the SOMA library. The
 page runs in a browser: on a screen by dragging the view, or in a headset through WebXR. It logs head direction at 10 Hz.
 
-**Status: prototype 0.10.** For checking the design and the data pipeline, not yet for data collection.
+**Status: prototype 0.11.** For checking the design and the data pipeline, not yet for data collection.
 
 ## Run it
 
-- **Headset (Meta Quest 3, 3S or 2):** open the published page in Meta Quest Browser. The participant sits, wears the
-  headset and faces ahead; then press **Start in VR**. Position, eye height and "forward" are taken from the headset at
-  that moment.
+- **Headset (Meta Quest 3, 3S or 2):** open the published page in Meta Quest Browser. The participant sits, press **Start in VR**, give the
+  headset to the participant, and they press the trigger (or pinch) when ready. Position, eye height and "forward" are
+  taken from the headset at that moment.
 - **Publish it:** any HTTPS address works. On GitHub: Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`.
-- **Screen:** open `index.html`, also by double-clicking. It is one self-contained file (about 10 MB) and makes no
+- **Screen:** open `index.html`, also by double-clicking. It is one self-contained file (about 12 MB) and makes no
   network requests.
-- **If it stutters:** add `?q=low` to the address. The setting is saved with each session.
+- **If it stutters:** add `?q=low` to the address (`?q=high` draws at the headset's full resolution). The setting is saved with each session.
 
 ## Themes
 
@@ -40,6 +40,7 @@ Both arms of a theme share the place, the path, the timing and the six sensory e
 | `sounds/`, `vendor/` | recorded sounds; three.js r160 |
 | `tools/bundle.mjs` | builds `index.html` from the source: `node tools/bundle.mjs` |
 | `tools/bake/` | programs that made the images in `source/assets/` |
+| `tools/people/` | turns MakeHuman's public-domain assets into the figures |
 | `tools/test/` | automated checks (Python with Playwright) |
 
 To work on the source without building, serve the folder (`python3 -m http.server`) and open `/source/`.
@@ -52,6 +53,8 @@ python3 tools/test/gate.py . gate.json              # full sessions, every theme
 python3 tools/test/gate2.py . gate2.json            # stop, restart, hidden condition, uploaded audio
 python3 tools/test/mkdev.py . /tmp/dev              # a copy with a hook to jump to any moment
 python3 tools/test/scrub.py /tmp/dev                # poses depend only on session time
+python3 tools/test/quality.py /tmp/dev              # observation-quality rules on made-up recordings
+python3 tools/test/speed.py /tmp/dev /tmp/dev-old   # relative drawing cost of two builds on this computer
 python3 tools/test/headlock.py /tmp/dev             # nothing in view may move with the head
 python3 tools/test/cost.py /tmp/dev                 # draw calls and triangles
 npm i iwer && python3 tools/test/vr.py . node_modules/iwer/build/iwer.min.js   # the VR path in a simulated Quest 3

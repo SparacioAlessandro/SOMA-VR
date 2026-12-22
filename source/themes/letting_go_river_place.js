@@ -36,7 +36,7 @@ export const halfW = x => 3.25 + 0.35 * Math.sin(x * 0.11 + 1.3) * smooth((Math.
 export const across = (x, z) => (z - zc(x)) / Math.sqrt(1 + zcd(x) ** 2);
 export const flowDir = (x, out) => { const d = zcd(x), l = Math.sqrt(1 + d * d); return out.set(-1 / l, 0, -d / l); };
 // The actor's stance: midstream, about 7.6 m from the seat; the bed there is a flat gravel pad.
-export const ACTOR = { x: 1.45, z: zc(1.45) + 0.7, depth: 0.83 };
+export const ACTOR = { x: 1.45, z: zc(1.45) + 0.7, depth: 0.45 };
 export const BED_AT_ACTOR = WL - ACTOR.depth;
 
 export function buildPlace(ctx, group) {
@@ -46,7 +46,7 @@ export function buildPlace(ctx, group) {
 
   /* ---------- Terrain ---------- */
   function bedDepth(x, z, e) {        // e = |across| - halfW (< 0 inside the channel)
-    let dpt = 0.86 * smooth(-e / 2.4) + 0.06 * (fbm(nB, x * 0.35 + 3, z * 0.35 + 1, 4096, 2) - 0.5) * smooth(-e / 0.8);
+    let dpt = 0.5 * smooth(-e / 2.0) + 0.06 * (fbm(nB, x * 0.35 + 3, z * 0.35 + 1, 4096, 2) - 0.5) * smooth(-e / 0.8);
     const da = Math.hypot(x - ACTOR.x, z - ACTOR.z);   // a flat gravel pad where the actor stands
     if (da < 1.6) dpt = lerp(ACTOR.depth, dpt, smooth((da - 0.7) / 0.9));
     return dpt;
@@ -415,25 +415,25 @@ export function buildPlace(ctx, group) {
           vec2 F = normalize( vDir );
           gFoam = 0.0; gSlope = vec2( 0.0 );
           for ( int i = 0; i < ${SRC_N}; i++ ) srcAdd( uSrc[ i ], F );
-          float dk = smoothstep( 0.0, 0.9, vDepth );
+          float dk = 0.62 * smoothstep( 0.0, 0.7, vDepth );
           // contact foam along the shore and broken foam lines in the faster middle
           float shore = 1.0 - smoothstep( 0.0, 0.07, vDepth );
-          vec2 fuv = vec2( vFlow.x * 0.3 - uTime * 0.36, vFlow.y * 0.9 );
+          vec2 fuv = vec2( vFlow.x * 0.3 - uTime * 0.17, vFlow.y * 0.9 );
           float fm = texture2D( uFoam, fuv ).r;
-          float fm2 = texture2D( uFoam, vec2( vFlow.x * 0.21 - uTime * 0.36, vFlow.y * 0.47 + 0.3 ) ).r;
+          float fm2 = texture2D( uFoam, vec2( vFlow.x * 0.21 - uTime * 0.17, vFlow.y * 0.47 + 0.3 ) ).r;
           float foam = clamp( gFoam * ( 0.55 + 0.7 * fm ) + shore * fm2 * 0.7, 0.0, 1.0 );
           foam += smoothstep( 0.7, 1.0, fm * fm2 * 1.6 ) * 0.28 * dk * smoothstep( 0.2, 0.8, texture2D( uFoam, vec2( vFlow.x * 0.05 - uTime * 0.06, vFlow.y * 0.12 + 0.6 ) ).r );
           vec3 shallow = vec3( 0.06, 0.09, 0.07 ), deep = vec3( 0.012, 0.06, 0.068 );
           diffuseColor.rgb = mix( shallow, deep, dk );
           vec3 Vv = normalize( vViewPosition ), Nv = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz );
           float fres = 0.02 + 0.98 * pow( 1.0 - clamp( dot( Nv, Vv ), 0.0, 1.0 ), 5.0 );
-          diffuseColor.a = max( max( mix( 0.06, 0.74, dk ), fres * 0.9 ), 0.7 * smoothstep( 0.12, 0.45, vDepth ) );   // floor: the channel never reads as clear glass
+          diffuseColor.a = max( max( mix( 0.06, 0.74, dk ), fres * 0.9 ), 0.42 * smoothstep( 0.1, 0.4, vDepth ) );   // clear and shallow: the gravel bed shows
           diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.86, 0.88, 0.86 ), foam * 0.85 );
           diffuseColor.a = max( diffuseColor.a, foam * 0.85 );
           diffuseColor.a *= smoothstep( 0.0, 0.03, vDepth + 0.01 );`)
         .replace('#include <normal_fragment_maps>', `
-          vec2 ua = vec2( vFlow.x * 0.09 - uTime * 0.11, vFlow.y * 0.42 );
-          vec2 ub = vec2( vFlow.x * 0.11 - uTime * 0.135 + 0.37, vFlow.y * 0.48 + 0.21 );
+          vec2 ua = vec2( vFlow.x * 0.12 - uTime * 0.055, vFlow.y * 0.42 );
+          vec2 ub = vec2( vFlow.x * 0.15 - uTime * 0.068 + 0.37, vFlow.y * 0.48 + 0.21 );
           vec3 n1 = texture2D( uNrm, ua ).xyz * 2.0 - 1.0, n2 = texture2D( uNrm, ub ).xyz * 2.0 - 1.0;
           vec2 sl = ( n1.xy * vec2( 0.16, 0.3 ) + n2.xy * vec2( 0.1, 0.2 ) ) * ( 0.35 + 0.65 * smoothstep( 0.05, 0.5, vDepth ) ) * mix( 1.0, 0.4, smoothstep( 4.0, 12.0, length( vViewPosition ) ) ) + gSlope;   // calmer far away: less crawl at grazing angles
           vec2 Fw = normalize( vDir ), Pw = vec2( -Fw.y, Fw.x );
