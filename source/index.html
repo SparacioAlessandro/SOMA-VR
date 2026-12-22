@@ -130,7 +130,7 @@ code{font-family:var(--font-mono);font-size:.85em}
 <header class="top">
   <div class="wrap">
     <span class="mark">SOMA-VR</span>
-    <span class="tag">Prototype 0.11 · themes</span>
+    <span class="tag">Prototype 0.11.1 · themes</span>
     <p class="sub">Seated scenes for short SOMA sessions. Both conditions share the same place; the narration and one key action differ. Head direction is logged at 10 Hz.</p>
   </div>
 </header>
@@ -197,10 +197,11 @@ code{font-family:var(--font-mono);font-size:.85em}
         <input id="audioFile" type="file" accept="audio/*">
       </label>
       <div class="btns">
-        <button class="btn primary" id="startBtn" type="submit">Start on screen</button>
+        <button class="btn primary" disabled id="startBtn" type="submit">Start on screen</button>
         <button class="btn secondary" id="vrBtn" type="button" disabled>Start in VR</button>
       </div>
       <button class="btn quiet" id="soundCheck" type="button">Sound check: bird left, then right</button>
+      <div id="startupHelp" role="alert" hidden><p id="startupMessage"></p><a href="?q=low">Retry with low graphics</a> · <a href="?">Reload</a></div>
       <p class="note" id="xrNote">Checking for a VR headset…</p>
     </form>
     <button class="btn stop" id="stopBtn" type="button" hidden>Stop session</button>
@@ -225,6 +226,8 @@ code{font-family:var(--font-mono);font-size:.85em}
       <canvas id="trace" aria-label="Head yaw over time"></canvas>
       <figcaption>Head yaw over the session (right is up). Shaded bands are event windows, numbered as in the table; dashed lines show where each sound or the butterfly was.</figcaption>
     </figure>
+    <p id="reviewFlags" role="status" class="note"></p>
+    <button class="small-btn dl" type="button" data-dl="events" hidden>Download event audit (CSV)</button>
     <div class="table-wrap">
       <table>
         <thead><tr><th>#</th><th>Event</th><th>Onset</th><th>Source direction</th><th>Angle at onset</th><th>Oriented</th><th>Latency</th></tr></thead>
@@ -245,7 +248,7 @@ code{font-family:var(--font-mono);font-size:.85em}
 
   <section class="notes" aria-label="About this prototype">
     <h2>About this prototype</h2>
-    <p>Version 0.11. The people now have real proportions, faces, clothes and hands, and blink. Drawing is much lighter, and the page lowers its resolution by itself when a computer struggles. In the headset the session waits until the participant presses the trigger. Results now say how completely each event was observed. The river in Letting Go is a slow, knee-deep stream. It is a prototype for checking the design and the data pipeline, not yet for data collection.</p>
+    <p>Version 0.11.1. Event downloads now include timing and coverage. The people now have real proportions, faces, clothes and hands, and blink. Drawing is much lighter, and the page lowers its resolution by itself when a computer struggles. In the headset the session waits until the participant presses the trigger. Results now say how completely each event was observed. The river in Letting Go is a slow, knee-deep stream. It is a prototype for checking the design and the data pipeline, not yet for data collection.</p>
     <p>For every theme except Opening the Senses, start with the two-minute introduction. Longer settings stretch the same choreography and captions. Check the sound status before starting.</p>
     <h3>New themes</h3>
     <ul>
@@ -297,6 +300,18 @@ code{font-family:var(--font-mono);font-size:.85em}
   </section>
 </main>
 
+<script>
+window.sceneFailure = function(message) {
+  document.getElementById('startupMessage').textContent = message;
+  document.getElementById('startupHelp').hidden = false;
+  document.getElementById('hudState').textContent = 'Scene unavailable';
+  document.getElementById('xrNote').textContent = 'Reload before starting a session.';
+  for (const id of ['startBtn','vrBtn']) document.getElementById(id).disabled = true;
+};
+window.sceneTimeout = setTimeout(() => {
+  if(document.getElementById('startupHelp').hidden) window.sceneFailure('Startup is taking longer than expected. Check WebGL and the application files.');
+}, 45000);
+</script>
 <script type="module">
 import * as THREE from '../vendor/three.module.js';
 import { loadAssets } from './realism/assets.js';
@@ -321,7 +336,7 @@ const QUALITY = {
 };
 const qLow = new URLSearchParams(location.search).get('q') === 'low';
 const Q = qLow ? QUALITY.low : QUALITY.high;
-const VERSION = '0.11' + (qLow ? ' (low graphics)' : '');
+const VERSION = '0.11.1' + (qLow ? ' (low graphics)' : '');
 const $ = s => document.querySelector(s);
 const R2D = 180 / Math.PI, D2R = Math.PI / 180;
 const V3 = THREE.Vector3;
@@ -537,9 +552,14 @@ function wingTexture() {
 }
 
 /* ---------- Renderer, sky and light ---------- */
-const A = await loadAssets(THREE).catch(e => { $('#xrNote').textContent = 'The scenery could not be loaded. Check the connection and reload the page. (' + e.message + ')'; throw e; });
+const A = await loadAssets(THREE).catch(e => { window.sceneFailure('Scenery unavailable. Check the application files or reload the page.'); throw e; });
 const canvas = $('#scene'), viewport = $('#viewport');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); }
+catch (error) {
+  window.sceneFailure('Cannot start WebGL. Enable graphics acceleration or open this page in Meta Quest Browser.');
+  throw error;
+}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -1277,15 +1297,22 @@ function playNarration() {
 }
 function stopNarration() { if (narrationSrc) { try { narrationSrc.stop(); } catch (e) {} narrationSrc = null; } }
 function speak(text) {
-  if (!('speechSynthesis' in window)) return;
+  const run = S, at = () => +(performance.now()/1000 - run.t0).toFixed(3);
+  const log = { line: run.cueIdx + 1, plannedS: +(run.cues[run.cueIdx][0]*run.dur).toFixed(3),
+    queuedS: at(), startedS: null, endedS: null };
+  run.speech.push(log);
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { log.error = 'unavailable'; return; }
   try {
-    // Lines queue instead of cutting each other off; when, and how late, each one was spoken is saved with the session.
-    const u = new SpeechSynthesisUtterance(text), run = S, log = { line: S.cueIdx + 1, plannedS: +(performance.now() / 1000 - S.t0).toFixed(1), startedS: null, endedS: null }, at = () => +(performance.now() / 1000 - run.t0).toFixed(1); run.speech.push(log);
-    u.onstart = () => { log.startedS = at(); }; u.onend = () => { log.endedS = at(); }; u.onerror = () => { log.error = true; };
+    const u = new SpeechSynthesisUtterance(text);
+    const active = () => S === run && run.state === 'running';
+    u.onstart = () => { if (active()) log.startedS = at(); };
+    u.onend = () => { if (active()) log.endedS = at(); };
+    u.onerror = e => { if (active()) log.error = e.error || 'failed'; };
     const vs = speechSynthesis.getVoices();
-    const v = vs.find(v => /en[-_]GB/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)); if (v) u.voice = v;
-    u.rate = S.rate; u.volume = 0.9; speechSynthesis.speak(u);
-  } catch (e) {}
+    const v = vs.find(v => /en[-_]GB/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang));
+    if (v) u.voice = v;
+    u.rate = run.rate; u.volume = 0.9; speechSynthesis.speak(u);
+  } catch (e) { log.error = 'failed'; }
 }
 
 function speechMeta(run) {
@@ -1367,7 +1394,11 @@ function endSession(reason) {
   if (S.state !== 'running') return;
   const st = Math.min(performance.now() / 1000 - S.t0, S.dur);
   S.state = 'done'; S.endSt = st;
-  if (reason !== 'completed') { try { speechSynthesis.cancel(); } catch (e) {} }
+  if (S.voice === 'tts') {
+    for (const line of S.speech) if (line.endedS == null && !line.error) line.unfinishedAtEnd = true;
+    try { speechSynthesis.cancel(); } catch (e) {}
+  }
+  for (const interval of S.breaks || []) if (interval.to == null) interval.to = st;
   stopNarration(); stopAmbience(); hideCaption(); setRunningUI(false);
   const run = {
     meta: {
@@ -1395,6 +1426,25 @@ const GAP_S = 0.5;   // samples come every 0.1 s; a longer silence than this cou
 function observed(s, from, to) {
   let sum = 0, last = from; for (const r of s) { if (r.t < from) continue; if (r.t > to) break; if (r.t - last <= GAP_S) sum += r.t - last; last = r.t; }
   if (to - last <= 0.15 && s.length && last > from) sum += to - last; return Math.min(to - from, sum);
+}
+// Use a full nominal window for coverage. Do not equate dispatch with acoustic onset.
+function windowInfo(run, e, def) {
+  const start = e.t, end = start + def.win;
+  const planned = run.meta.plannedDurationS;
+  const limit = Math.min(end, planned ?? end, run.meta.actualDurationS ?? end);
+  const samples = run.samples.filter(r => r.t >= start && r.t <= limit);
+  const first = samples[0], last = samples[samples.length - 1];
+  let prev = start, gap = 0;
+  for (const r of samples) { gap = Math.max(gap, r.t - prev); prev = r.t; }
+  const seen = limit > start ? observed(samples, start, limit) : 0;
+  const off = (run.meta.headsetInterruptions || []).some(b => b.from < end && (b.to == null || b.to > start));
+  const scheduled = planned == null ? null : +(def.f * planned).toFixed(3);
+  const coverage = seen / def.win;
+  return { scheduledS: scheduled, dispatchDelayS: scheduled == null ? null : +(start-scheduled).toFixed(3),
+    sampleCount: samples.length, firstOffsetS: first ? +(first.t-start).toFixed(3) : null,
+    lastOffsetS: last ? +(last.t-start).toFixed(3) : null, maxGapS: +Math.max(gap,end-prev).toFixed(3),
+    truncated: limit < end, interrupted: off, observedS: seen, coveragePct: 100*coverage,
+    quality: off ? 'interrupted' : !seen ? 'none' : limit < end || coverage < 0.95 ? 'partial' : 'complete' };
 }
 function analyse(run) {
   const s = run.samples, n = s.length;
@@ -1438,13 +1488,11 @@ function analyse(run) {
         row.latencyS = row.eligible && lat !== null ? lat : null;
       } else { row.eligible = false; row.oriented = null; row.latencyS = null; row.incomplete = true; }
     }
-    { const to = e.t + def.win, planned = run.meta.plannedDurationS, seen = observed(s, e.t, Math.min(to, planned || to)), cov = seen / Math.min(def.win, (planned || to) - e.t);
-      const off = (run.meta.headsetInterruptions || []).some(b => b.from < to && (b.to == null || b.to > e.t));
-      row.observedS = seen; row.coveragePct = cov * 100; row.quality = off ? 'interrupted' : cov >= 0.95 ? 'complete' : cov > 0 ? 'partial' : 'none'; }
+    Object.assign(row, windowInfo(run, e, def));
     rows.push(row);
   }
   let gap = 0, gaps = 0; for (let i = 1; i < n; i++) { const g = s[i].t - s[i - 1].t; gap = Math.max(gap, g); if (g > GAP_S) gaps++; }
-  const dur = run.meta.plannedDurationS || out.durationS, sp = rows.filter(r => r.spatial);
+  const dur = run.meta.plannedDurationS || out.durationS || 1, sp = rows.filter(r => r.spatial);
   out.quality = { plannedSamplesPct: Math.min(100, n / (dur * 10) * 100), recordedTimePct: Math.min(100, observed(s, 0, dur) / dur * 100), largestGapS: gap, gaps, windowsComplete: sp.filter(r => r.quality === 'complete').length, windowsReached: sp.length };
   out.events = rows;
   const el = rows.filter(r => r.eligible);
@@ -1454,6 +1502,23 @@ function analyse(run) {
 const r1 = x => x == null ? null : Math.round(x * 10) / 10;
 function fmtAz(a) { const s = Math.abs(a) > 150 ? ' (behind)' : ''; return Math.abs(a).toFixed(0) + '° ' + (a >= 0 ? 'right' : 'left') + s; }
 
+function eventAudit(events, m) {
+  return EVENTS.map(def => {
+    const row = events.find(r => r.id === def.id);
+    return { id: def.id, scheduledS: +(def.f*m.plannedDurationS).toFixed(3), dispatchS: row?.onsetS ?? null,
+      dispatchDelayS: row?.dispatchDelayS ?? null, sampleCount: row?.sampleCount ?? 0,
+      firstOffsetS: row?.firstOffsetS ?? null, lastOffsetS: row?.lastOffsetS ?? null,
+      maxGapS: row?.maxGapS ?? null, truncated: row?.truncated ?? null,
+      interrupted: row?.interrupted ?? null, quality: row?.quality ?? 'not_dispatched',
+      coveragePct: row ? r1(row.coveragePct) : null, eligible: row?.eligible ?? null,
+      oriented: row?.oriented ?? null, latencyS: row ? r1(row.latencyS) : null };
+  });
+}
+function eventCsv(audit, m) {
+  const quote = value => '"' + String(value ?? '').replaceAll('"','""') + '"';
+  return ['participant,startedAt,theme,condition,mode,version,' + Object.keys(audit[0]).join(','),
+    ...audit.map(row => [m.participant,m.startedAt,m.theme,m.condition,m.mode,m.version,...Object.values(row)].map(quote).join(','))].join('\n');
+}
 function renderResults(run, example) {
   const A = analyse(run), m = run.meta;
   $('#resFlag').hidden = !example;
@@ -1471,7 +1536,8 @@ function renderResults(run, example) {
   $('#metrics').innerHTML = tiles.map(([k, v, s]) => `<div class="metric"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s}</span></div>`).join('');
   $('#evRows').innerHTML = A.events.length ? A.events.map((r, i) => {
     let pill = '<span class="pill na">Not scored</span>';
-    if (r.spatial) pill = r.incomplete ? '<span class="pill na">No data</span>' : !r.eligible ? '<span class="pill na">Already in view</span>' : r.oriented ? '<span class="pill yes">Yes</span>' : r.quality !== 'complete' ? '<span class="pill na">No, but only ' + Math.round(r.coveragePct) + '% observed</span>' : '<span class="pill no">No</span>';
+    if (r.spatial) pill = r.incomplete ? '<span class="pill na">No data</span>' : !r.eligible ? '<span class="pill na">Already in view</span>' : r.oriented ? '<span class="pill yes">Yes</span>' : '<span class="pill no">No</span>';
+    if (r.quality !== 'complete') pill += ' <span class="pill na">' + r.quality + ' · ' + Math.round(r.coveragePct) + '% sampled</span>';
     return `<tr><td class="n">${i + 1}</td><td>${r.label}</td><td class="mono">${r.onsetS.toFixed(1)} s</td><td class="mono">${r.spatial ? fmtAz(r.sourceAzimuthDeg) : '—'}</td><td class="mono">${r.spatial && r.angleAtOnsetDeg != null ? r.angleAtOnsetDeg.toFixed(0) + '°' : '—'}</td><td>${pill}</td><td class="mono">${r.latencyS != null ? r.latencyS.toFixed(1) + ' s' : '—'}</td></tr>`;
   }).join('') : '<tr><td colspan="7" class="note">No events were reached before the session stopped.</td></tr>';
   const summary = {
@@ -1484,8 +1550,14 @@ function renderResults(run, example) {
     },
     events: A.events.map(r => ({ id: r.id, onsetS: r.onsetS, spatial: r.spatial, windowS: r.windowS, sourceAzimuthDeg: r1(r.sourceAzimuthDeg), angleAtOnsetDeg: r1(r.angleAtOnsetDeg), minAngleDeg: r1(r.minAngleDeg), eligible: r.spatial ? r.eligible : null, oriented: r.spatial ? r.oriented : null, latencyS: r1(r.latencyS), observedS: r1(r.observedS), coveragePct: r1(r.coveragePct), quality: r.quality })),
     dataQuality: { ...Object.fromEntries(Object.entries(A.quality).map(([k, v]) => [k, r1(v)])), orientedInCompleteWindows: A.events.filter(r => r.eligible && r.quality === 'complete' && r.oriented).length, eligibleCompleteWindows: A.events.filter(r => r.eligible && r.quality === 'complete').length },
-    definitions: { headTurn: 'speed > 40 deg/s, ends < 20 deg/s, >= 15 deg', sector: '12 x 30 deg yaw, dwell >= 1 s', offAxis: '|yaw| > 60 deg', orienting: 'head within 30 deg of source in window; scored if > 30 deg at onset', yawSign: 'positive = right of ahead', quality: 'complete = head recorded for >= 95% of the event window; partial = less; interrupted = headset off or menu open during the window; none = no samples. oriented is scored as in earlier versions, whatever the quality' },
+    definitions: { headTurn: 'speed > 40 deg/s, ends < 20 deg/s, >= 15 deg', sector: '12 x 30 deg yaw, dwell >= 1 s', offAxis: '|yaw| > 60 deg', orienting: 'head within 30 deg of source in window; scored if > 30 deg at onset', yawSign: 'positive = right of ahead', quality: 'complete = head recorded for >= 95% of the event window; partial = less or cut short; interrupted = headset off or menu open during the window; none = no observed duration. oriented is scored as in earlier versions, whatever the quality' },
   };
+  summary.eventAudit = eventAudit(A.events, m);
+  const flagged = summary.eventAudit.filter(r => r.quality !== 'complete').length;
+  const warnings = [];
+  if (flagged) warnings.push(flagged + ' of 6 event windows need review. Raw scores are retained.');
+  if (m.speech && m.speech.linesFinished < m.speech.linesPlanned) warnings.push('Narration incomplete. ' + m.speech.linesFinished + ' of ' + m.speech.linesPlanned + ' lines finished.');
+  $('#reviewFlags').textContent = warnings.join(' ');
   $('#outJson').value = JSON.stringify(summary, null, 2);
   $('#outCsv').value = 'participant,condition,mode,t_s,yaw_deg,pitch_deg\n' + run.samples.map(r => `${m.participant},${m.condition},${m.mode},${r.t},${r.yaw},${r.pitch}`).join('\n');
   lastRun = run;
@@ -1732,6 +1804,9 @@ $('#audioFile').addEventListener('change', async e => {
   }
 });
 
+clearTimeout(window.sceneTimeout);
+$('#startupHelp').hidden = true;
+$('#startBtn').disabled = false;
 /* ---------- WebXR ---------- */
 (async () => {
   const note = $('#xrNote');
@@ -1739,7 +1814,7 @@ $('#audioFile').addEventListener('change', async e => {
   $('#vrBtn').disabled = !xrOK || S.state === 'running';
   if (!narrationBuf) note.textContent = xrOK
     ? 'Headset ready. Sit, face forward, then press Start in VR.'
-    : 'No VR headset available in this view. On a Quest, open a hosted copy of this page in Meta Quest Browser (see the notes below).';
+    : !window.isSecureContext ? 'Open the HTTPS site to start immersive VR.' : 'No VR headset available in this view. On a Quest, open a hosted copy of this page in Meta Quest Browser (see the notes below).';
 })();
 $('#vrBtn').addEventListener('click', async () => {
   if ($('#cond').value === 'random' && $('#voice').value === 'audio' && narrationBuf) { startSession('vr'); return; }   // shows why it cannot start
@@ -1777,9 +1852,10 @@ document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click'
 }));
 document.querySelectorAll('.dl').forEach(b => b.addEventListener('click', () => {
   if (framed) return;
-  const isJson = b.dataset.dl === 'json', text = isJson ? $('#outJson').value : $('#outCsv').value;
+  const isJson = b.dataset.dl === 'json', audit = b.dataset.dl === 'events';
+  const text = audit ? eventCsv(JSON.parse($('#outJson').value).eventAudit, lastRun.meta) : isJson ? $('#outJson').value : $('#outCsv').value;
   const m = lastRun ? lastRun.meta : { participant: 'run' };
-  const name = `somavr_${m.participant}_${(m.startedAt || 'example').replace(/[:.]/g, '-')}.${isJson ? 'json' : 'csv'}`;
+  const name = `somavr_${m.participant}_${(m.startedAt || 'example').replace(/[:.]/g, '-')}.${isJson ? 'json' : audit ? 'events.csv' : 'csv'}`;
   const url = URL.createObjectURL(new Blob([text], { type: isJson ? 'application/json' : 'text/csv' }));
   const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
