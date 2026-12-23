@@ -1,0 +1,47 @@
+// Run with node tools/test/session-audit.mjs. Use production functions, synthetic clocks and no network.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+const page = readFileSync(new URL('../../source/index.html',import.meta.url), 'utf8');
+function section(a,b) {
+  const start = page.indexOf(a), end = page.indexOf(b,start);
+  assert(start >= 0 && end > start);
+  return page.slice(start,end);
+}
+const def = {id:'bird_left',f:0.17,win:6}, run={meta:{plannedDurationS:120,actualDurationS:120},samples:[]};
+let utterance;
+const S={state:'running',t0:0,rate:1,cues:[[0.17,'hello']],dur:120,cueIdx:0,speech:[]};
+const context=vm.createContext({S,performance:{now:()=>21700},EVENTS:[def,{id:'light',f:0.53}],
+  SpeechSynthesisUtterance:class {},speechSynthesis:{getVoices:()=>[],speak:u=>{utterance=u}}});
+context.window=context;
+vm.runInContext(section('const GAP_S','function analyse(')+section('const r1 = ','function renderResults')+
+  section('function speak(text)','/* ---------- Session state'),context);
+const info=(t=20.4)=>context.windowInfo(run,{t},def);
+for(let i=204;i<=264;i++)run.samples.push({t:i/10});
+assert.equal(info().quality,'complete');
+assert.equal(info().sampleCount,61);
+run.meta.headsetInterruptions=[{from:21,to:null}];
+assert.equal(info().quality,'interrupted');
+run.meta.headsetInterruptions=[];
+run.meta.actualDurationS=26.3;
+assert.equal(info().quality,'partial');
+assert.equal(info().truncated,true);
+run.meta.actualDurationS=120;
+run.samples=run.samples.slice(0,3);
+assert.equal(info().maxGapS,5.8);
+assert.equal(info().quality,'partial');
+assert.equal(info(121).coveragePct,0);
+assert.equal(info(120).quality,'none');
+const rows=context.eventAudit([{...info(),id:def.id,onsetS:20.4}],run.meta);
+assert.equal(rows[1].quality,'not_dispatched');
+assert.equal(rows[1].dispatchS,null);
+assert.equal(context.eventCsv(rows,run.meta).split('\n').length,3);
+context.speak('hello');
+assert.equal(S.speech[0].plannedS,20.4);
+assert.equal(S.speech[0].queuedS,21.7);
+utterance.onstart();
+assert.equal(context.speechMeta(S).maxStartDelayS,1.3);
+S.state='done';
+utterance.onend();
+assert.equal(S.speech[0].endedS,null);
+console.log('PASS full, interrupted, truncated, partial, overdue, absent, CSV, speech timing and late callback');

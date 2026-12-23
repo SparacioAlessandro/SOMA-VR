@@ -14,10 +14,10 @@ const TAU = Math.PI * 2;
 // k* knee (bend +); br breath. The body faces +z in its own space and its right side is -x. New keys may be added
 // (default 0) but existing keys and signs must keep their meaning, because letting_go.js keyframes use them.
 // Added keys (all default 0): px pelvis side shift (m, left +), py pelvis yaw, pz pelvis roll (left hip up +),
-// aL/aR ankle (toes up +; 0 keeps the sole level with the ground), wL/wR wrist flexion towards the palm (+); the wrists
-// also flex a little on their own when the elbow is bent past ~90 degrees (fists on the shoulder straps).
+// aL/aR ankle (toes up +; 0 keeps the sole level with the ground), wL/wR wrist flexion towards the palm (+),
+// sh raises both shoulders (m; tension). The wrists also flex a little on their own when the elbow is bent past ~90 degrees (fists on the shoulder straps).
 export const KEYS = ['tx', 'ty', 'tz', 'hx', 'hy', 'sLx', 'sLz', 'sRx', 'sRz', 'eL', 'eR', 'thL', 'thR', 'kL', 'kR', 'br',
-  'px', 'py', 'pz', 'aL', 'aR', 'wL', 'wR'];
+  'px', 'py', 'pz', 'aL', 'aR', 'wL', 'wR', 'sh'];
 export const P = o => Object.assign(Object.fromEntries(KEYS.map(k => [k, 0])), o);
 export const mixP = (a, b, s) => { const o = {}; for (const k of KEYS) { const x = a[k] || 0; o[k] = x + ((b[k] || 0) - x) * s; } return o; };
 export const kf = (u, keys) => {
@@ -355,13 +355,33 @@ export function createHiker(ctx, group, opts = {}) {
     { const hl = curvePts([[-0.035, 0.27, 0.15], [-0.03, 0.31, 0.162], [0, 0.325, 0.165], [0.03, 0.31, 0.162], [0.035, 0.27, 0.15]], 8);   // haul loop
       part(pk, band(hl, hl.map(p => new V3(0, 0, 1)), 0.022, 0.008), COL.strap); }
     for (const sd of [-1, 1]) {
-      const s1 = curvePts([[0.07, 0.26, 0.14], [0.08, 0.2, 0.155], [0.1, 0.06, 0.158], [0.12, -0.08, 0.15], [0.14, -0.16, 0.14]].map(([x, y, z]) => [x * sd, y, z]), 10);
-      part(pk, band(s1, s1.map(() => new V3(0, 0, 1)), 0.055, 0.016), COL.strap);
       const w1 = curvePts([[0.12, -0.235, 0.125], [0.17, -0.24, 0.2], [0.185, -0.245, 0.27], [0.183, -0.25, 0.31]].map(([x, y, z]) => [x * sd, y, z]), 6);
       part(pk, band(w1, w1.map(() => new V3(sd, 0, 0)), 0.075, 0.022), COL.strap);
     }
   }
-  finish(pack);
+  const bigPack = finish(pack);
+  // The two shoulder straps hang from the top of the back panel and are free to swing once they are off the shoulders.
+  const loose = {};
+  for (const sd of [-1, 1]) {
+    const g = grp(pack, 0.07 * sd, 0.26, 0.14); loose[sd > 0 ? 'L' : 'R'] = g;
+    const s1 = curvePts([[0, 0, 0], [0.01, -0.06, 0.02], [0.03, -0.2, 0.026], [0.05, -0.34, 0.016], [0.07, -0.42, 0.002]].map(([x, y, z]) => [x * sd, y, z]), 10);
+    part(g, band(s1, s1.map(() => new V3(0, 0, 1)), 0.055, 0.016), COL.strap);
+    const w = curvePts([[0.07, -0.42, 0.002], [0.085, -0.5, 0.012], [0.08, -0.56, 0.004]].map(([x, y, z]) => [x * sd, y, z]), 5);   // its webbing end
+    part(g, band(w, w.map(() => new V3(0, 0, 1)), 0.022, 0.005), COL.strap); finish(g, bodyMat, false);
+  }
+  // swing (radians away from the bag) and slack (0 = pulled flat, 1 = bowed out) of each strap
+  const strapSwing = (side, swing, slack) => { const g = loose[side]; g.rotation.set(-swing, 0, 0); g.scale.set(1, 1 - 0.05 * slack, 1 + 2.4 * slack); };
+  // a light day pack for scenes in which the load has no meaning: same colours and place, about a third of the volume
+  const dayPack = new THREE.Group(); dayPack.visible = false; pack.add(dayPack);
+  {
+    part(dayPack, loft([[-0.15, 0.1, 0.05, 0.075, 3], [-0.135, 0.125, 0.07, 0.07, 3], [0.0, 0.135, 0.085, 0.06, 3], [0.13, 0.125, 0.075, 0.065, 2.8], [0.2, 0.095, 0.05, 0.08, 2.4], [0.225, 0.05, 0.03, 0.09, 2.2]], 16), COL.pack);
+    part(dayPack, roundedBox(0.19, 0.15, 0.04, 0.018), COL.packDk, 0, -0.045, -0.03);
+    part(dayPack, roundedBox(0.15, 0.008, 0.004, 0.002, 1), COL.black, 0, 0.02, -0.051);
+    part(dayPack, roundedBox(0.23, 0.32, 0.02, 0.009), COL.panel, 0, 0.03, 0.13);
+    { const hl = curvePts([[-0.03, 0.2, 0.135], [-0.025, 0.235, 0.145], [0.025, 0.235, 0.145], [0.03, 0.2, 0.135]], 6); part(dayPack, band(hl, hl.map(() => new V3(0, 0, 1)), 0.016, 0.006), COL.strap); }
+    finish(dayPack);
+  }
+  const setPack = light => { bigPack.visible = loose.L.visible = loose.R.visible = !light; dayPack.visible = light; };
 
   // ---------- map and compass (control arm), held in front of the chest ----------
   const mc = document.createElement('canvas'); mc.width = 256; mc.height = 188; const mg = mc.getContext('2d');
@@ -440,7 +460,7 @@ export function createHiker(ctx, group, opts = {}) {
 
   const _rel = new THREE.Matrix4();
   function applyPose(o) {
-    if (person) { const hold = map.visible || packet.visible ? 0.85 : 0.5; for (const s of ['L', 'R']) { person.grip[s] = o['g' + s] ?? hold; person.grip['thumb' + s] = o['t' + s] ?? 0.35 + 0.4 * (person.grip[s] - 0.3); } }
+    if (person) { const hold = map.visible || packet.visible ? 0.85 : 0.5; for (const s of ['L', 'R']) { person.grip[s] = o['g' + s] ?? hold; person.grip['peel' + s] = o['p' + s] ?? 0; person.grip['thumb' + s] = o['t' + s] ?? 0.35 + 0.4 * (person.grip[s] - 0.3); } }
     const g = k => o[k] || 0, br = g('br'), py = g('py'), pz = g('pz'), px = g('px'), tx = g('tx'), ty = g('ty'), tz = g('tz');
     pelvis.position.x = px; pelvis.rotation.set(0, py, pz);
     // the spine bends mostly low (load over the hips) and a little in the upper back
@@ -449,7 +469,7 @@ export function createHiker(ctx, group, opts = {}) {
     head.rotation.set(g('hx') + br * 0.45, g('hy'), 0);
     ribs.scale.set(1 + br * 0.9, 1 + br * 0.3, 1 + br * 1.2);
     for (const [A, s] of [[aL, 'L'], [aR, 'R']]) {
-      A.sh.position.y = 0.225 + br * 0.22;
+      A.sh.position.y = (wornBody ? 0.195 : 0.225) + br * 0.22 + g('sh');
       A.sh.rotation.set(g('s' + s + 'x'), 0, g('s' + s + 'z')); A.el.rotation.x = g('e' + s); A.wr.rotation.set(0, 0, -A.side * (g('w' + s) + 0.45 * smooth((-g('e' + s) - 1.5) / 0.5)));
     }
     const lean = Math.asin(Math.max(-0.5, Math.min(0.5, -px / 0.86)));
@@ -507,5 +527,5 @@ export function createHiker(ctx, group, opts = {}) {
     reach(side, _tg, 1, pole);
     return gripPoint(side, _gp).distanceTo(target);
   }
-  return { person, root, pelvis, chest, straps, harness: { L: harnessL, R: harnessR, sternum, belt: hipBelt }, packAnchor, pack, map, blob, packBlob, applyPose, reach: reach2, packet, mapEdges, head, hands: { L: aL.wr, R: aR.wr }, feet: { L: lL.an, R: lR.an }, gripPoint, HAUL, stats };
+  return { person, root, pelvis, chest, straps, setPack, dayPack, strapSwing, harness: { L: harnessL, R: harnessR, sternum, belt: hipBelt }, packAnchor, pack, map, blob, packBlob, applyPose, reach: reach2, packet, mapEdges, head, hands: { L: aL.wr, R: aR.wr }, feet: { L: lL.an, R: lR.an }, gripPoint, HAUL, stats };
 }

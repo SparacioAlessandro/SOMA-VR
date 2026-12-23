@@ -1,5 +1,47 @@
 # Changes
 
+## 0.13 (December 2026)
+
+Builds on 0.12. Scripts, conditions, randomisation, the six events and their times, 10 Hz sampling, outcome definitions and scoring are unchanged.
+
+- **Narration and movement on one clock** (`source/themes/timeline.js`). Every action is tied to its spoken line and plays at natural speed; only the still moments between actions get longer.
+  Fixed: in a 12-minute river session the man let go about 12 s before the words, and the mountain and garden figures moved in slow motion.
+- **Cue sheets** (JSON) for uploaded recordings, checked against theme and condition. Without one the page says that the movements follow a word count.
+- **River.** New course: he stays 7 to 15 m away (before: 7 to 31 m). Fast at the boulder, slow in a wide pool, the same before and after he lets go. Fingers open one after the other. Whatever stands in the water looks bent and shallower at the surface. The rush at the boulder has its own sound source.
+- **Backpack.** The bag lands on open ground (the marker stone moved along the trail), sags a little, and its shoulder straps hang loose and swing.
+- **Garden.** He waters at 11 to 16.5 s, on its line (9.9 s), in both conditions (before: 28.6 s).
+- **Hands.** Fixed: thumb tips and the edge of the little finger were cut off. Palm lines, faint tendons, uneven skin colour.
+- **Page.** Study set-up, participant and headset are separate steps; optional 20 s to look around first; honest names for the session lengths; a list of what may compromise a recording.
+- **Gaze diagnostics** (separate CSV): head direction relative to the main figure and to the active event. Not an outcome.
+- **`?diag=1`** measures frame times, draw calls, triangles and memory. `QUEST3_TEST_CHECKLIST.md` says how to use it.
+- **Cost.** On a computer without a graphics card, drawing takes about 8% longer than 0.12 (mean 976 ms, SD 182 between scenes, against 907 ms, SD 165). This says nothing about frame rate in a headset.
+- **New checks:** `timing.py`, `ui.py`, `compare.py`.
+- **Do not pool head-movement data from the river, mountain or garden scenes with earlier versions.**
+
+## 0.12 (December 2026)
+
+Builds on 0.11.1. Scripts, events, scoring, sampling, randomisation, session lengths and data-quality safeguards are unchanged.
+
+- **River, new choreography.** A man clings to a boulder rooted in the riverbed, opens one hand and then the other as the script says so, lifts his feet, lies back and floats
+  away at the speed of the water, loose and awake. The boulder and the river never change. Control: the same man, path, speed and times, wading with a compass staff and correcting his course.
+- **River, new place.** The river bends in front of the seat and runs away up the valley, so he stays in view while the participant stays put. Chest-deep bed, broken water, wakes, wet clothes, stones that fade with depth, water that thins out over the gravel at its edges.
+  Fixed: the water's pattern used to run upstream.
+- **Backpack.** Heavier posture and gait, a pack that follows late, counterbalance, a soft landing, a taller walk afterwards.
+- **Patience.** The hand stops short of the seedling. Leafy vegetables.
+- **Controls as themes of their own.** Scenes are named after both themes (for example Patience / Synchronization), also in the saved results. Synchronization: three bamboo tippers brought into one rhythm
+  replace the measuring. Orientation on the mountain: a light day pack replaces the heavy one.
+- **Faces.** The man in the river and the traveller show effort under strain and ease afterwards (small, from MakeHuman's public-domain expressions).
+- **First person.** Realistic jeans and shoes for the participant's own lap, cloth relief on the sleeves. The same in both conditions.
+- **Veranda.** Raked gravel with rings round the stones, sedge at the pond, leafy clipped shrubs, tiled wall coping, a cleaner pond edge. **Garden:** the bean plants have leaves.
+- **New:** `SCIENTIFIC_FIDELITY_AUDIT.md`, `tools/test/river.py`, `tools/test/match.py`.
+- **Head-movement data from the river theme should not be pooled with earlier versions**, because the figure now moves across the view.
+
+## 0.11.1 (December 2026)
+
+- Added graphics startup guidance and gated session entry while loading.
+- Added an event audit to JSON and a separate CSV. Truncated windows carry a quality warning even at high coverage. Orientation scoring is unchanged.
+- Separated speech scheduling from queue time, cancelled outstanding speech at session end and closed open interruption records.
+
 ## 0.11 (December 2026)
 
 **Speed.** Matt surfaces use a simpler lighting model, shadows take four samples instead of up to seventeen and update every

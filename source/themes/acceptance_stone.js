@@ -56,12 +56,17 @@ const LINES = {
 
 export default {
   id: 'acceptance_stone',
-  label: 'Acceptance, T04B intro (stone in hand)',
-  metaLabel: 'Acceptance (T04B intro, first-person hands with a stone / a field recorder, garden veranda)',
+  label: 'Acceptance / Analysis, T04B (object in hand)',
+  metaLabel: 'Acceptance / Analysis (T04B intro, first-person hands with a stone / a field recorder, garden veranda)',
   scriptIds: { mindfulness: 'SOMA-M-T04B', control: 'SOMA-C-T04B' },
   condLabels: { mindfulness: 'Mindfulness (Acceptance, M-T04B)', control: 'Control (Analysis, C-T04B)' },
   durationS: 120,
   lines: LINES,
+  // what happens when: base seconds (120 s session), each act tied to a line of its own script (see timeline.js)
+  acts: {
+    mindfulness: [{ id: 'lift', line: 4, from: 26.8, to: 29.4 }, { id: 'squeeze', line: 5, from: 31.9, to: 36.6 }, { id: 'tension', line: 6, from: 37.5, to: 41.2 }, { id: 'open', line: 8, from: 51, to: 55.4 }, { id: 'support', line: 12, from: 74, to: 77.2 }, { id: 'thumb', line: 14, from: 85, to: 86.8 }],
+    control: [{ id: 'lift', line: 3, from: 26.8, to: 29.4 }, { id: 'grip', line: 4, from: 31.9, to: 36.6 }, { id: 'press', line: 5, from: 37.5, to: 41.2 }, { id: 'open', line: 7, from: 51, to: 55.4 }, { id: 'support', line: 10, from: 74, to: 77.2 }, { id: 'thumb', line: 11, from: 85, to: 86.8 }],
+  },
   build(ctx) {
     const { scene, Q } = ctx, low = !!(Q && Q.grass && Q.grass < 50000);
     const group = new THREE.Group(); scene.add(group);
@@ -70,15 +75,15 @@ export default {
     // a soft, slightly milky haze for this sheltered courtyard while it is shown (restored when hidden)
     const HAZE = { color: new THREE.Color(0xc9cfcf), near: 18, far: 150 };
     let fogOn = false, saved = null;
-    function update(st, dur, cond) {
+    function update(st, dur, cond, t, tl) {
       const on = group.visible;
       if (on !== fogOn && scene.fog) {
         if (on) { saved = { c: scene.fog.color.clone(), n: scene.fog.near, f: scene.fog.far }; scene.fog.color.copy(HAZE.color); scene.fog.near = HAZE.near; scene.fog.far = HAZE.far; }
         else if (saved) { scene.fog.color.copy(saved.c); scene.fog.near = saved.n; scene.fog.far = saved.f; }
         fogOn = on;
       }
-      actors.update(st, dur, cond);
+      actors.update(st, tl, cond);
     }
-    return { group, ownPlace: true, update, ambience: { water: null }, dev: () => ({ root: actors.R.mesh, actors, place, bfly: ctx.bflyCurve, SUN_DIR: ctx.SUN_DIR }) };
+    return { group, ownPlace: true, update, ambience: { water: null }, focus: o => o.set(0, 0.72, -0.42), dev: () => ({ root: actors.R.mesh, actors, place, bfly: ctx.bflyCurve, SUN_DIR: ctx.SUN_DIR }) };
   },
 };

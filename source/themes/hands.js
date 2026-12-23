@@ -7,6 +7,8 @@
 // The left hand is the mirror image (thumb towards -X). Joint rotations: flexion is +X rotation of a finger bone
 // (towards the palm), spread is a rotation about the bone's Y.
 import * as THREE from '../../vendor/three.module.js';
+import { P, createHiker } from './hiker.js';
+import { clothHook } from '../realism/materials.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion;
 export const clamp01 = x => Math.min(1, Math.max(0, x));
 export const smooth = x => { x = clamp01(x); return x * x * (3 - 2 * x); };
@@ -320,7 +322,7 @@ export function createHand(ctx, o = {}) {
     if (tag === 'knuckle' && n.y < -0.4) c = mixc(c, C.knuckle, 0.25);
     return c;
   };
-  const lo = [-0.06, -0.03, -0.215], hi = [0.075, 0.04, withArm ? 0.07 : 0.05];
+  const lo = [-0.078, -0.03, -0.215], hi = [0.1, 0.045, withArm ? 0.07 : 0.05];
   const handPart = skinnedField(P, lo, hi, h, 0.0032, colour);
   const parts = [handPart];
   // ---- sleeve (knit) from the cuff to the shoulder ----
@@ -338,8 +340,10 @@ export function createHand(ctx, o = {}) {
     if (side < 0) mirrorX(sl);
     parts.push(sl);
   }
+  // where each vertex is in the unposed right hand (w = 2 marks skin): the shader draws the lines of the palm from it
+  for (const q of parts) { const n = q.pos.length / 3; q.aHand = new Float32Array(n * 4); if (q === handPart) for (let v = 0; v < n; v++) q.aHand.set([q.pos[v * 3], q.pos[v * 3 + 1], q.pos[v * 3 + 2], 2], v * 4); }
   if (side < 0) mirrorX(handPart);
-  const geo = mergeParts(parts);
+  const geo = mergeParts(parts, [['aHand', 4]]);
   const mat = o.mat;
   const mesh = new THREE.SkinnedMesh(geo, mat);
   mesh.add(root); mesh.updateMatrixWorld(true);
@@ -384,20 +388,55 @@ export function createHand(ctx, o = {}) {
 
 /* ------------------------------------------------------------------ skin and cloth material ------------------------------------------------------------------ */
 // A soft skin look: a warm wrap term and a faint rim (light scattering through the skin edge). Works with skinning.
+export function skinDetail(sh) {
+    // lines of the palm, faint tendons on the back, and the uneven red of real skin; drawn per pixel in the unposed hand
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aHand; varying vec4 vHand; varying float vUp;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vHand = aHand; vUp = normal.y;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec4 vHand; varying float vUp;
+      float hN( vec3 p ) { vec3 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); vec2 e = vec2( 0.0, 1.0 );
+        #define hH( q ) fract( sin( dot( i + q, vec3( 127.1, 311.7, 74.7 ) ) ) * 43758.5453 )
+        return mix( mix( mix( hH( e.xxx ), hH( e.yxx ), f.x ), mix( hH( e.xyx ), hH( e.yyx ), f.x ), f.y ), mix( mix( hH( e.xxy ), hH( e.yxy ), f.x ), mix( hH( e.xyy ), hH( e.yyy ), f.x ), f.y ), f.z ); }
+      float hLine( float d, float w ) { return 1.0 - smoothstep( 0.0, w, abs( d ) ); }`)
+    .replace('#include <color_fragment>', `#include <color_fragment>
+      if ( vHand.w > 1.5 ) {
+        vec3 h = vHand.xyz; float up = smoothstep( 0.25, 0.7, vUp ), dn = smoothstep( 0.2, 0.7, - vUp );
+        float wob = 0.0016 * ( hN( h * 160.0 ) - 0.5 ), u = clamp( ( h.x + 0.038 ) / 0.055, 0.0, 1.0 );
+        float heart = hLine( h.z + 0.067 + 0.017 * u * sqrt( u ) + wob, 0.0017 ) * step( h.x, 0.017 );
+        float head = hLine( h.z + 0.061 - 0.017 * smoothstep( 0.034, -0.026, h.x ) + wob, 0.0017 ) * smoothstep( -0.03, -0.014, h.x );
+        float life = hLine( length( h.xz - vec2( 0.036, -0.026 ) ) - 0.036 + wob, 0.0018 ) * step( h.x, 0.034 ) * smoothstep( 0.0, -0.014, h.z );
+        float wristL = max( hLine( h.z - 0.002 + wob, 0.0015 ), 0.6 * hLine( h.z - 0.008 - wob, 0.0014 ) );
+        float cre = up * max( max( heart, head ), max( life, wristL ) );
+        diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.70, 0.55, 0.50 ), 0.62 * cre );
+        float te = 0.0; if ( h.z > -0.084 && h.z < -0.022 ) { float q = ( -h.z - 0.022 ) / 0.062; for ( int i = 0; i < 4; i++ ) { float fx = 0.0255 - 0.0197 * float( i ); te = max( te, hLine( h.x - mix( fx * 0.35, fx, q ), 0.0032 ) * smoothstep( 0.0, 0.4, q ) ); } }
+        diffuseColor.rgb *= 1.0 + dn * ( 0.10 * te - 0.03 );
+        float mo = hN( h * 95.0 ) * 0.6 + hN( h * 260.0 ) * 0.4; diffuseColor.rgb *= mix( vec3( 1.05, 1.03, 1.02 ), vec3( 0.96, 0.88, 0.86 ), mo );
+        diffuseColor.rgb *= 0.97 + 0.06 * hN( h * 1500.0 );   // pores
+      }`);
+}
 export function skinMaterial(stdMat, o = {}) {
   const m = stdMat({ vertexColors: true, roughness: o.roughness ?? 0.62, metalness: 0, envMapIntensity: 0.6 });
   m.onBeforeCompile = sh => {
+    skinDetail(sh);
     sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `
       { float rim = 1.0 - clamp(dot(normalize(geometryNormal), geometryViewDir), 0.0, 1.0);
         outgoingLight += diffuseColor.rgb * vec3(0.55, 0.22, 0.14) * pow(rim, 2.5) * 0.22;
         outgoingLight += diffuseColor.rgb * vec3(0.08, 0.025, 0.012); }
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'gentle-skin';
-  return m;
+  m.customProgramCacheKey = () => 'gentle-skin2';
+  clothHook(m); return m;
 }
 
 /* ------------------------------------------------------------------ the participant's seated body ------------------------------------------------------------------ */
+// Realistic jeans and shoes for the participant's seated body: the legs of the bench figure, bent once and left still.
+export function seatedLegs(ctx, seatY) {
+  const g = new THREE.Group(), hk = createHiker(ctx, g, { person: 'sitter', legs: true }), hipY = seatY + 0.082;
+  hk.straps.visible = hk.map.visible = hk.pack.visible = false; hk.blob.visible = false; hk.root.visible = true;
+  const shin = -0.17, drop = hipY - 0.08 - 0.385 * Math.cos(shin), th = -Math.acos(Math.max(-1, Math.min(1, drop / 0.45)));
+  const o = P({ thL: th, thR: th, kL: shin - th, kR: shin - th }); hk.applyPose(o);
+  for (const s of ['L', 'R']) { hk.feet[s].parent.parent.rotation.z = (s === 'L' ? 1 : -1) * 0.05; hk.feet[s].rotation.z = 0; }
+  hk.pelvis.position.y = hipY; hk.root.rotation.y = Math.PI; hk.root.position.set(0, 0, 0.085); g.updateMatrixWorld(true); return g;
+}
 // Torso, lap and legs of a person sitting on a bench whose seat is at seatY, with the eyes at (0, eyeY, 0) looking along -z.
 // One static mesh with vertex colours (knit top, trousers, shoes). Returns { mesh, shoulders: [L, R] }.
 export function createSeatedBody(ctx, o = {}) {
@@ -431,8 +470,8 @@ export function createSeatedBody(ctx, o = {}) {
   for (const sd of [-1, 1]) {
     const g = new THREE.SphereGeometry(0.062, 14, 10); g.scale(1, 0.85, 1.05); g.translate(sd * 0.175, seatY + 0.56, tz + 0.01); g.deleteAttribute('uv'); geos.push(colourGeo(g, () => top));
   }
-  // thighs, knees, shins and shoes
-  for (const sd of [-1, 1]) {
+  // (the simple thighs, knees, shins and shoes below are replaced by seatedLegs)
+  if (o.simpleLegs) for (const sd of [-1, 1]) {
     const x0 = sd * 0.095, x1 = sd * 0.115, x2 = sd * 0.125;
     const hip = new V3(x0, seatY + 0.085, tz - 0.02), knee = new V3(x1, seatY + 0.085, -0.4), ankle = new V3(x2, 0.1, -0.47);
     const th = [hip, hip.clone().lerp(knee, 0.3), hip.clone().lerp(knee, 0.65), knee.clone().add(new V3(0, 0, 0.02)), knee.clone().add(new V3(0, -0.01, -0.03))];
@@ -447,8 +486,8 @@ export function createSeatedBody(ctx, o = {}) {
   }
   const all = geos.map(g => { const n = g.toNonIndexed ? g : g; return n; });
   const merged = mergeStatic(all);
-  const mat = ctx.stdMat({ vertexColors: true, roughness: 0.92, metalness: 0 });
-  const mesh = new THREE.Mesh(merged, mat); mesh.castShadow = true; mesh.receiveShadow = true;
+  const mat = ctx.stdMat({ vertexColors: true, roughness: 0.92, metalness: 0 }); clothHook(mat, { fold: 1.5 });
+  const mesh = new THREE.Mesh(merged, mat); mesh.castShadow = true; mesh.receiveShadow = true; if (!o.simpleLegs) mesh.add(seatedLegs(ctx, seatY));
   return { mesh, shoulders: [new V3(-0.18, seatY + 0.55, tz + 0.01), new V3(0.18, seatY + 0.55, tz + 0.01)], triangles: merged.index.count / 3 };
 }
 export function mergeStatic(list, names = ['position', 'normal', 'color']) {

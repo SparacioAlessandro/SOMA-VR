@@ -95,18 +95,22 @@ def grow(i, thr=128):   # colour under transparent pixels
     f = i.astype('f4'); m = (i[..., 3] > thr).astype('f4'); acc = f[..., :3] * m[..., None]; w = m.copy()
     for s in (3, 7, 15, 31, 63): b = cv2.blur(acc, (s, s)); bw = cv2.blur(w, (s, s)); h = (w <= 0) & (bw > 1e-3); acc[h] = (b / np.maximum(bw, 1e-4)[..., None])[h]; w[h] = 1
     f[..., :3] = acc; return f
+# two small expressions, from the same public-domain targets: effort, and the face letting go of it
+U = 'expression/units/caucasian/'; FACE = {'strain': {'eyebrows-left-down': 1, 'eyebrows-right-down': 1, 'mouth-compression': .8, 'eye-left-slit': .45, 'eye-right-slit': .45, 'nose-left-elevation': .35, 'nose-right-elevation': .35, 'mouth-retraction': .5},
+  'ease': {'mouth-corner-puller': .6, 'eyebrows-left-inner-up': .25, 'eyebrows-right-inner-up': .25}}
 PEOPLE = json.load(open(os.path.dirname(os.path.abspath(__file__)) + '/people.json'))
 for name, c in PEOPLE.items():
     D = np.zeros_like(V0)
     for t, k in c['targets'].items(): D += target(t, k)
     P = V0 + D; J0 = lambda b, P: P[sk['joints'][sk['bones'][b]['head']]].mean(0); leg = np.linalg.norm(J0('upperleg01.L', P) - J0('lowerleg01.L', P)) + np.linalg.norm(J0('lowerleg01.L', P) - J0('foot.L', P)); S = .835 / leg; P = P * S; blinkD = (target('expression/units/caucasian/eye-left-closure') + target('expression/units/caucasian/eye-right-closure')) * S
-    B, info = binds(P); parts = []; hide = np.zeros(len(V0), bool)
+    face = [sum(target(U + t, k) for t, k in m.items()) * S for m in FACE.values()] if c.get('face') else []
+    B, info = binds(P); parts = []; fd = {'skin': face}; hide = np.zeros(len(V0), bool)
     for kind, n, tile in [('clothes', c['suit'], 'suit'), ('clothes', c['shoes'], 'shoes'), ('hair', c['hair'], 'hair'), ('eyebrows', c['brows'], 'brows'), ('eyes', 'Low-Poly', 'eyes')] + ([('clothes', c['hat'], 'hat')] if c.get('hat') else []):
         v, w, T, uv, TU, dl, d = load(kind, n, P); hide |= dl if kind == 'clothes' and tile != 'hat' else False
         if tile == 'hat': m = v.mean(0); v = m + (v - m) * [1.13, 1.08, 1.13] + [0, -.012, -.004]; hatlow = v[:, 1].min()
         if tile == 'hair' and c.get('hat'):   # hair under the hat is left out
             hv = load('clothes', c['hat'], P)[0]; hy = hv[:, 1].min() + .022; k = (v[T][:, :, 1] < hy).all(1); T, TU = T[k], TU[k]
-        parts.append((tile, v, w, T, uv, TU, d, None))
+        parts.append((tile, v, w, T, uv, TU, d, None)); fd[tile] = [load(kind, n, P + q)[0] - load(kind, n, P)[0] for q in face] if kind in ('eyebrows',) else None
     fq = [(a, b) for a, b in zip(F, FU) if not hide[a].all()]
     T, TU = [], []
     for a, b in fq:
@@ -130,14 +134,14 @@ for name, c in PEOPLE.items():
         for t, (r, g, b_, sat) in c.get('tint', {}).items():
             if t == tile: gm = i[..., :3].mean(2, keepdims=True); i[..., :3] = np.clip((gm + (i[..., :3] - gm) * sat) * [b_, g, r], 0, 255)
         A[y:y + s, x:x + s] = i
-    vp, vu, vw, vb, idx = [], [], [], [], []; seen = {}
+    vp, vu, vw, vb, idx = [], [], [], [], []; vf = [[] for _ in face]; seen = {}
     for tile, v, w, T, uv, TU, d, bl in parts:
         x, y, s = tiles[tile]
         for t, tu in zip(T, TU):
             for a, u in zip(t, tu):
                 k = (tile, a, u)
                 if k not in seen:
-                    seen[k] = len(vp); vp.append(v[a]); q = uv[u]; e = .5 / s; vu.append([(x + s * min(1 - e, max(e, q[0]))) / 1024, 1 - (y + s * (1 - min(1 - e, max(e, q[1])))) / 768]); ww = w[a].copy(); o = np.argsort(-ww)[:4]; ww = ww[o] / max(ww[o].sum(), 1e-9); vw.append((o, ww)); vb.append(bl[a] if bl is not None else [0, 0, 0])
+                    seen[k] = len(vp); vp.append(v[a]); [L.append(fd[tile][k][a] if fd.get(tile) else [0, 0, 0]) for k, L in enumerate(vf)]; q = uv[u]; e = .5 / s; vu.append([(x + s * min(1 - e, max(e, q[0]))) / 1024, 1 - (y + s * (1 - min(1 - e, max(e, q[1])))) / 768]); ww = w[a].copy(); o = np.argsort(-ww)[:4]; ww = ww[o] / max(ww[o].sum(), 1e-9); vw.append((o, ww)); vb.append(bl[a] if bl is not None else [0, 0, 0])
                 idx.append(seen[k])
     vp, vu, vb, idx = np.array(vp), np.array(vu), np.array(vb), np.array(idx).reshape(-1, 3)
     # shoe soles on the ground: scale the foot bone's height so that the lowest point is 0.08 m under the ankle
@@ -148,8 +152,8 @@ for name, c in PEOPLE.items():
     for k in range(3): np.add.at(ac, ids[idx[:, k]], fn)
     nr = ac[ids]; nr /= np.maximum(np.linalg.norm(nr, axis=1, keepdims=True), 1e-12)
     lo, hi = vp.min(0), vp.max(0); q16 = np.round((vp - lo) / (hi - lo) * 65535).astype('<u2'); bs = float(np.abs(vb).max())
-    blob = b''.join(x.tobytes() + b'\0' * (-len(x.tobytes()) % 4) for x in (q16, np.round(vu * 65535).astype('<u2'), np.round(nr * 127).astype('i1'), np.round(vb / bs * 127).astype('i1'), np.array([o for o, _ in vw]).astype('u1'), np.round(np.array([w for _, w in vw]) * 255).astype('u1'), idx.astype('<u2')))
-    head = json.dumps({'n': len(vp), 'tri': len(idx), 'lo': lo.tolist(), 'hi': hi.tolist(), 'blink': bs, 'bones': BN, 'inv': [np.round(np.linalg.inv(B[b]).T.ravel(), 6).tolist() for b in BN]}).encode(); head += b' ' * (-len(head) % 4)
+    blob = b''.join(x.tobytes() + b'\0' * (-len(x.tobytes()) % 4) for x in (q16, np.round(vu * 65535).astype('<u2'), np.round(nr * 127).astype('i1'), np.round(vb / bs * 127).astype('i1'), np.array([o for o, _ in vw]).astype('u1'), np.round(np.array([w for _, w in vw]) * 255).astype('u1'), idx.astype('<u2'), *[np.round(np.array(L) / np.abs(L).max() * 127).astype('i1') for L in vf]))
+    head = json.dumps({'n': len(vp), 'tri': len(idx), 'lo': lo.tolist(), 'hi': hi.tolist(), 'blink': bs, **({'face': {k: float(np.abs(L).max()) for k, L in zip(FACE, vf)}} if vf else {}), 'bones': BN, 'inv': [np.round(np.linalg.inv(B[b]).T.ravel(), 6).tolist() for b in BN]}).encode(); head += b' ' * (-len(head) % 4)
     open(f'{O}/person_{name}.bin', 'wb').write(np.array([len(head)], '<u4').tobytes() + head + blob)
     im = (np.clip(A, 0, 255)[..., [2, 1, 0, 3]]).astype('uint8'); Image.fromarray(im, 'RGBA').save(f'{O}/person_{name}.webp', quality=88, method=6, exact=True); cv2.imwrite(f'{O}/person_{name}_n.webp', NM.astype('uint8')[:512, 512:], [cv2.IMWRITE_WEBP_QUALITY, 84])
     print(name, 'verts', len(vp), 'tris', len(idx), 'height', round(hi[1] - lo[1], 3), 'scale', round(S, 4), {k: round(float(v), 1) for k, v in info.items()}, 'KB', [os.path.getsize(f'{O}/person_{name}{x}') // 1024 for x in ('.bin', '.webp', '_n.webp')])

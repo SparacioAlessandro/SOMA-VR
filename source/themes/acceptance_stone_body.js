@@ -2,7 +2,8 @@
 // thigh tube tapers into the knee and the knee caps are flattened (y scale 0.6), so they do not read as two domes when
 // the participant looks down at the hands.
 import * as THREE from '../../vendor/three.module.js';
-import { CLOTH, mergeStatic } from './hands.js';
+import { clothHook } from '../realism/materials.js';
+import { CLOTH, mergeStatic, seatedLegs } from './hands.js';
 const V3 = THREE.Vector3;
 const lin = hex => { const c = new THREE.Color().setHex(hex); return [c.r, c.g, c.b]; };
 export function createSeatedBody(ctx, o = {}) {
@@ -36,8 +37,7 @@ export function createSeatedBody(ctx, o = {}) {
   for (const sd of [-1, 1]) {
     const g = new THREE.SphereGeometry(0.062, 14, 10); g.scale(1, 0.85, 1.05); g.translate(sd * 0.175, seatY + 0.56, tz + 0.01); g.deleteAttribute('uv'); geos.push(colourGeo(g, () => top));
   }
-  // thighs, knees, shins and shoes
-  for (const sd of [-1, 1]) {
+  if (o.simpleLegs) for (const sd of [-1, 1]) {
     const x0 = sd * 0.095, x1 = sd * 0.115, x2 = sd * 0.125;
     const hip = new V3(x0, seatY + 0.085, tz - 0.02), knee = new V3(x1, seatY + 0.085, -0.4), ankle = new V3(x2, 0.1, -0.47);
     const th = [hip, hip.clone().lerp(knee, 0.3), hip.clone().lerp(knee, 0.65), knee.clone().add(new V3(0, 0, 0.02)), knee.clone().add(new V3(0, -0.01, -0.03))];
@@ -52,7 +52,7 @@ export function createSeatedBody(ctx, o = {}) {
   }
   const all = geos.map(g => { const n = g.toNonIndexed ? g : g; return n; });
   const merged = mergeStatic(all);
-  const mat = ctx.stdMat({ vertexColors: true, roughness: 0.92, metalness: 0 });
-  const mesh = new THREE.Mesh(merged, mat); mesh.castShadow = true; mesh.receiveShadow = true;
+  const mat = ctx.stdMat({ vertexColors: true, roughness: 0.92, metalness: 0 }); clothHook(mat, { fold: 1.5 });
+  const mesh = new THREE.Mesh(merged, mat); mesh.castShadow = true; mesh.receiveShadow = true; if (!o.simpleLegs) mesh.add(seatedLegs(ctx, seatY));
   return { mesh, shoulders: [new V3(-0.18, seatY + 0.55, tz + 0.01), new V3(0.18, seatY + 0.55, tz + 0.01)], triangles: merged.index.count / 3 };
 }

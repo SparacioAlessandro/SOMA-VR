@@ -58,6 +58,10 @@ export const LINES = {
    RESPECT 0.665  M "a quiet respect" (0.669)                             C "hitting that specific reset button" (0.666)
    CARE    0.790  M "the same intentional care ... small bird" (0.80-0.867) C "We verify ... zeroed, stable" (0.79-0.85; "zeroed" 0.843)
    ---------- */
+export const ACTS = {
+  mindfulness: [{ id: 'lift', line: 2, from: 9.8, to: 13.2 }, { id: 'loose', line: 4, from: 21.6, to: 28.6 }, { id: 'tight', line: 5, from: 34.8, to: 41.6 }, { id: 'right', line: 7, from: 46.2, to: 51.2 }, { id: 'shelter', line: 8, from: 55.8, to: 64.8 }, { id: 'rouse', line: 10, from: 65.4, to: 69.2 }, { id: 'thumb', line: 11, from: 71.4, to: 75.6 }, { id: 'rest', line: 12, from: 79.8, to: 83.6 }, { id: 'stroke', line: 14, from: 94.8, to: 103.6 }],
+  control: [{ id: 'lift', line: 1, from: 9.8, to: 13.2 }, { id: 'loose', line: 3, from: 21.6, to: 28.6 }, { id: 'tight', line: 4, from: 34.8, to: 41.6 }, { id: 'right', line: 5, from: 46.2, to: 51.2 }, { id: 'weight', line: 8, from: 55.8, to: 64.8 }, { id: 'skewed', line: 9, from: 65.4, to: 69.2 }, { id: 'tare', line: 10, from: 71.4, to: 75.6 }, { id: 'rest', line: 11, from: 79.8, to: 83.6 }, { id: 'remove', line: 14, from: 94.8, to: 103.6 }],
+};
 export const KEY = { LIFT: 0.082, LOOSE: 0.18, TIGHT: 0.29, RIGHT: 0.385, PLACE: 0.465, SKEW: 0.545, TARE: 0.595, RESPECT: 0.665, CARE: 0.79 };
 
 /* ---------- small timing helpers ---------- */
@@ -166,8 +170,8 @@ export function createScaleProp(ctx) {
   return { group, weight, caseG, setReading, tare, onBtn, panTop: new V3(0, SCALE.h + 0.0018, SCALE.panZ) };
 }
 // What the scale shows at time st (control arm)
-export function scaleReading(st, dur) {
-  const F = f => f * dur, k = Math.min(1.5, Math.max(0.5, dur / 120)), on = st > F(KEY.LIFT) + 1.2 * k;
+export function scaleReading(st, tl) {
+  const F = f => tl.at(f), k = tl.k, on = st > F(KEY.LIFT) + 1.2 * k;
   if (!on) return { on: false };
   if (st < F(KEY.LIFT) + 1.9 * k) return { on: true, text: '888.88' };
   const fmt = v => (Math.round(v * 100) / 100).toFixed(2);
@@ -224,8 +228,8 @@ export function handQuat(e, side, out = new Q4()) { return out.setFromEuler(_e.s
 
 // State of both hands, the bird and the prop in the cradle frame at session time st.
 // Returns { R: { p: V3, e: [3], hp }, L: {...}, bird: pose, wt: weight placement mode, k }
-export function gentleState(st, dur, cond) {
-  const M = cond !== 'control', F = f => f * dur, k = Math.min(1.5, Math.max(0.5, dur / 120)), S = s => s * k;
+export function gentleState(st, tl, cond) {
+  const M = cond !== 'control', F = f => tl.at(f), k = tl.k, S = s => s * k;
   const base = M ? BASE.M : BASE.C, cup = M ? POSE.cupM : POSE.cupC;
   const out = {};
   for (const side of [1, -1]) {
@@ -286,8 +290,8 @@ export function gentleState(st, dur, cond) {
 // pose for createBird().setPose: a calm, alert little bird with small head saccades, blinks and visible breathing,
 // reacting to the hold: alert and ready to fly when the hands loosen, sleek and still when they close in (a startled
 // posture only), then soft, fluffed and slow-breathing in the right hold.
-export function birdPose(st, dur, trip) {
-  const F = f => f * dur, k = Math.min(1.5, Math.max(0.5, dur / 120)), S = s => s * k;
+export function birdPose(st, tl, trip) {
+  const F = f => tl.at(f), k = tl.k, S = s => s * k;
   const calm = ramp(st, F(KEY.RIGHT) + S(1.0), S(3.0));
   // idle head saccades: a new gaze every ~2 s (longer once calm), a quick 0.15 s turn between them
   const slot = 2.1 + 1.2 * calm, n = Math.floor(st / slot), on = n * slot + hash(n) * 0.9;
@@ -409,7 +413,7 @@ export function createGentleActors(o) {
     for (let j = 0; j < 4; j++) thv[j] = lerp(base[j], cur[j], w); H.setPose(hp); H.mesh.updateMatrixWorld(true);
     return best;
   }
-  function update(st, dur, cond) {
+  function update(st, tl, cond) {
     const vis = st != null, M = cond !== 'control';
     for (const x of [hands.R.mesh, hands.L.mesh]) x.visible = vis;
     bird.mesh.visible = vis && M; prop.group.visible = prop.weight.visible = prop.caseG.visible = vis && !M;
@@ -417,7 +421,7 @@ export function createGentleActors(o) {
     const F = o.frame(), cw = o.caseWorld(), Fi = F.Q.clone().invert();
     G.caseSeat.copy(prop.caseG.userData.seat).applyQuaternion(cw.q).add(cw.p).sub(F.O).applyQuaternion(Fi);
     prop.caseG.position.copy(cw.p); prop.caseG.quaternion.copy(cw.q);
-    const S = gentleState(st, dur, cond), R = S.R;
+    const S = gentleState(st, tl, cond), R = S.R;
     if (R.trip) {
       const T = tripTarget(R.trip, G), off = o.refOffsets[T.ref];
       handQuat(T.e, 1, _qe);
@@ -431,7 +435,7 @@ export function createGentleActors(o) {
       hands[nm].setPose(hs.hp); o.place(nm, _p.clone(), _q.clone(), hs);
     }
     if (M) {
-      bird.setPose(birdPose(st, dur, R.trip));
+      bird.setPose(birdPose(st, tl, R.trip));
       const bp = o.birdPos.clone(); bp.y += S.homeY * 0.8 - 0.004 * S.lo; bp.x += 0.009 * S.lo;
       toW(F, bp, bird.mesh.position); bird.mesh.quaternion.copy(F.Q).multiply(_qe.setFromAxisAngle(_Y, o.birdYaw));
     } else {
@@ -439,13 +443,13 @@ export function createGentleActors(o) {
       toW(F, sp, prop.group.position);
       const tilt = R.trip ? R.trip.w : 0;
       prop.group.quaternion.copy(F.Q).multiply(_qe.setFromEuler(_e.set(0.02, 0, 0.035 * tilt)));
-      prop.setReading(scaleReading(st, dur));
+      prop.setReading(scaleReading(st, tl));
       // TARE: the left thumb tip is solved onto the button (small search over its joint angles, blended in with the
       // choreography's thumb envelope), and the button goes down only once the thumb is on it
-      const taT = env(st, KEY.TARE * dur + 0.4 * S.k, 0.7 * S.k, 0.5 * S.k, 0.8 * S.k);
+      const taT = env(st, tl.at(KEY.TARE) + 0.4 * S.k, 0.7 * S.k, 0.5 * S.k, 0.8 * S.k);
       prop.tare.scale.y = 1 - 0.6 * smooth((taT - 0.82) / 0.18);
       if (taT > 0) { prop.group.updateMatrixWorld(true); prop.tare.updateMatrixWorld(true); solveThumb(hands.L, S.L.hp, prop.tare.localToWorld(_p.set(0, 0.0021, 0)), taT); }
-      const onPan = st > KEY.PLACE * dur + WEIGHT_T.land * S.k && st < KEY.CARE * dur + 2.0 * S.k;
+      const onPan = st > tl.at(KEY.PLACE) + WEIGHT_T.land * S.k && st < tl.at(KEY.CARE) + 2.0 * S.k;
       if (R.trip && R.attach) {
         hands.R.mesh.updateMatrixWorld(true);
         prop.weight.position.copy(o.refOffsets.pinch).applyMatrix4(hands.R.wrist.matrixWorld).sub(prop.weight.userData.knob); prop.weight.quaternion.copy(F.Q);

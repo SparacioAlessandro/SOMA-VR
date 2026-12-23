@@ -9,17 +9,18 @@
 import * as THREE from '../../vendor/three.module.js';
 import { createHand, skinMaterial, createSeatedBody, HB, FINGERS, THUMB } from './hands.js';
 import { createBird } from './gentleness_bird.js';
-import { LINES, createScaleProp, createGentleActors, measureRefs } from './gentleness_common.js';
+import { ACTS, LINES, createScaleProp, createGentleActors, measureRefs } from './gentleness_common.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion;
 
 export default {
   id: 'gentleness_hands',
-  label: 'Gentleness, T06B intro (A: your own hands)',
-  metaLabel: 'Gentleness (T06B intro, variant A: first-person hands with a bird / a scale, garden)',
+  label: 'Gentleness / Calibration, T06B (A: your own hands)',
+  metaLabel: 'Gentleness / Calibration (T06B intro, variant A: first-person hands with a bird / a scale, garden)',
   scriptIds: { mindfulness: 'SOMA-M-T06B', control: 'SOMA-C-T06B' },
   condLabels: { mindfulness: 'Mindfulness (Gentleness, M-T06B)', control: 'Control (Calibration, C-T06B)' },
   durationS: 120,
   lines: LINES,
+  acts: ACTS,
   build(ctx) {
     const { scene, Q } = ctx, low = !!(Q && Q.grass && Q.grass < 50000);
     const group = new THREE.Group(); scene.add(group);
@@ -32,7 +33,7 @@ export default {
     const bird = createBird(ctx, { h: low ? 0.003 : 0.0025 }); group.add(bird.mesh); bird.mesh.scale.setScalar(1.1);
     const prop = createScaleProp(ctx); group.add(prop.group, prop.weight, prop.caseG);
     // the weight's case rests on the right thigh, near the hands
-    const CASE = { p: new V3(0.128, 0.606, -0.28), q: new Q4().setFromEuler(new THREE.Euler(-0.05, -0.25, 0.02)) };
+    const CASE = { p: new V3(0.128, 0.588, -0.27), q: new Q4().setFromEuler(new THREE.Euler(-0.2, -0.25, 0.02)) };
     const refOffsets = measureRefs(hands.R, HB, FINGERS, THUMB);
     const shoulders = { R: body.shoulders[1], L: body.shoulders[0] };
     const poles = { R: new V3(0.6, -0.6, 0.35).normalize(), L: new V3(-0.6, -0.6, 0.35).normalize() };
@@ -41,11 +42,11 @@ export default {
       caseWorld: () => CASE, frame: () => FRAME, refOffsets,
       place: (nm, W, q) => hands[nm].placeArm(shoulders[nm], W, q, poles[nm]),
     });
-    function update(st, dur, cond) {
+    function update(st, dur, cond, t, tl) {
       body.mesh.visible = st != null;
-      actors.update(st, dur, cond);
+      actors.update(st, tl, cond);
     }
     if (typeof window !== 'undefined') window.__GH = { hands, bird, prop, FRAME, body, refOffsets, actors };
-    return { group, ownPlace: false, update };
+    return { group, ownPlace: false, update, focus: o => (bird.mesh.visible ? bird.mesh : prop.group).getWorldPosition(o) };
   },
 };

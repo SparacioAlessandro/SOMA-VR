@@ -107,8 +107,11 @@ export function buildPlace(ctx, group, o = {}) {
       .replace('#include <map_fragment>', `
         vec3 mo = vec3( 0.118, 0.135, 0.063 ) + vec3( 1.75, 1.8, 1.85 ) * mix( texture2D( map, vGW.xz / 1.7 ).rgb, texture2D( map, mat2( 0.8, -0.6, 0.6, 0.8 ) * vGW.xz / 6.1 + 0.3 ).rgb, 0.4 );
         // raked gravel: the pebble texture with soft, low raking furrows (wide and low in contrast, so they never shimmer)
-        float rk = 0.5 + 0.5 * sin( vGW.z * 18.0 + 0.6 * sin( vGW.x * 0.7 ) );
-        vec3 gr = texture2D( tGravel, vGW.xz / 1.3 ).rgb * vec3( 0.93, 0.92, 0.88 ) * ( 0.9 + 0.1 * rk );
+        // straight lines, and rings round the two groups of stones, as a rake leaves them; lit from the sun's side
+        float r1 = length( ( vGW.xz - vec2( 2.95, -7.15 ) ) * vec2( 0.82, 1.0 ) ), r2 = length( vGW.xz - vec2( 4.9, -3.2 ) ); vec2 rg = vec2( 0.0, 1.0 ); float ph = vGW.z + 0.03 * sin( vGW.x * 0.7 );
+        if ( r2 < 1.05 ) { ph = r2; rg = ( vGW.xz - vec2( 4.9, -3.2 ) ) / max( r2, 0.01 ); } else if ( r1 < 1.75 ) { ph = r1; rg = ( vGW.xz - vec2( 2.95, -7.15 ) ) / max( r1, 0.01 ); }
+        float rkA = 1.0 - smoothstep( 5.0, 16.0, length( vViewPosition ) ), rs = cos( ph * 34.0 ), rk = 0.5 + 0.5 * sin( ph * 34.0 );
+        vec3 gr = texture2D( tGravel, vGW.xz / 1.3 ).rgb * vec3( 0.98, 0.96, 0.91 ) * ( 1.0 + rkA * ( 0.17 * rs * dot( rg, vec2( -0.62, -0.78 ) ) + 0.12 * ( rk - 0.6 ) ) );
         diffuseColor.rgb *= mix( mo * vec3( 0.66, 0.72, 0.52 ), gr * 1.05, smoothstep( 0.35, 0.65, vGravel ) );`)
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.directSpecular *= 0.3;');
   };
@@ -131,7 +134,7 @@ export function buildPlace(ctx, group, o = {}) {
     [-7.35, 1.15, 0.9], [8.35, -6.25, 0.9], [-8.4, -10.6, 0.8], [6.0, -11.4, 0.6], [-9.0, 6.4, 0.8], [9.2, 7.0, 0.8], [5.7, 6.2, 0.25], [7.3, 6.2, 0.25]];
   /* ---------- ground: polar grid, dense near the seat ---------- */
   {
-    const RINGS = LOW ? 46 : 64, SEGS = LOW ? 96 : 140, RMAX = 140, pos = [], col = [], grv = [], idx = [];
+    const RINGS = LOW ? 64 : 100, SEGS = LOW ? 128 : 216, RMAX = 140, pos = [], col = [], grv = [], idx = [];
     const ringR = i => i === 0 ? 0 : RMAX * Math.pow(i / RINGS, 2.1);
     const moss = lin(0xffffff);
     for (let i = 0; i <= RINGS; i++) for (let j = 0; j < SEGS; j++) {
@@ -142,7 +145,8 @@ export function buildPlace(ctx, group, o = {}) {
       y += 0.05 * (fbm(nA, x * 0.25 + 9, z * 0.25 + 4, 4096, 2) - 0.5) * sm((Math.hypot(x, z) - 2) / 3) * (pd < 1.4 ? 0 : 1);
       if (rr > 16) y += (rr - 16) * 0.03 + 3 * sm((rr - 30) / 60);
       pos.push(x, y, z);
-      const patch = fbm(nC, x * 0.35 + 3, z * 0.35 + 8, 4096, 3); let c = mixc(mixc(moss, [0.78, 0.8, 0.62], sm((patch - 0.45) / 0.25)), [1.08, 1.04, 0.9], sm((0.4 - patch) / 0.15)), g = gravelAt(x, z);
+      const patch = fbm(nC, x * 0.35 + 3, z * 0.35 + 8, 4096, 3), fine = fbm(nB, x * 1.3 + 5, z * 1.3 + 2, 4096, 3); let c = mixc(mixc(moss, [0.62, 0.72, 0.5], sm((patch - 0.45) / 0.22)), [1.14, 1.06, 0.82], sm((0.42 - patch) / 0.15)), g = gravelAt(x, z);
+      c = scl(c, 0.78 + 0.44 * fine);
       if (pd < 1.35) { g = 0; c = mixc(c, lin(0x6f6a5a), sm((1.35 - pd) / 0.3) * 0.7); }   // bare damp earth at the water's edge
       // contact shade: under and in front of the veranda, at the wall feet, round the stones
       const under = (x > HOUSE.x0 - 0.2 && x < HOUSE.x1 + 0.2 && z > HOUSE.edge - 0.35) ? sm((z - HOUSE.edge + 0.35) / 0.6) : 0;
@@ -286,6 +290,9 @@ export function buildPlace(ctx, group, o = {}) {
       const L = Math.hypot(bx - ax, bz - az), ang = Math.atan2(bz - az, bx - ax), cx = (ax + bx) / 2, cz = (az + bz) / 2;
       const g = new THREE.BoxGeometry(L, WH - GROUND_Y + 0.1, 0.3); g.rotateY(-ang); g.translate(cx, (WH + GROUND_Y - 0.1) / 2, cz);
       plaster.add(g, v => scl(lin(0xd9d0bf), 0.9 + 0.1 * sm((v.y - 0.2) / 0.6) - 0.08 * (1 - sm((v.y - GROUND_Y) / 0.5))), 2.2);
+      // a row of round end tiles under the coping, on the garden side
+      { const nx = -(bz - az) / L, nz = (bx - ax) / L, sg = (nx * -cx + nz * -cz) > 0 ? 1 : -1, n = Math.floor(L / 0.3);
+        for (let k = 0; k < n; k++) { const f = (k + 0.5) / n, tx = ax + (bx - ax) * f + nx * sg * 0.27, tz = az + (bz - az) * f + nz * sg * 0.27; if (Math.hypot(tx, tz) > 15) continue; const t = new THREE.CylinderGeometry(0.055, 0.055, 0.07, 8); t.rotateX(Math.PI / 2); t.rotateY(Math.atan2(nx * sg, nz * sg)); t.translate(tx, WH + 0.03, tz); roof.add(t, lin(0x504d48), 1); } }
       const c = new THREE.BoxGeometry(L + 0.3, 0.1, 0.55); c.rotateY(-ang); c.translate(cx, WH + 0.04, cz); roof.add(c, lin(0x45433f), 1);
       const r2 = new THREE.BoxGeometry(L + 0.3, 0.12, 0.16); r2.rotateY(-ang); r2.translate(cx, WH + 0.14, cz); roof.add(r2, lin(0x3a3835), 1);
       // a dark plinth line
@@ -316,6 +323,25 @@ export function buildPlace(ctx, group, o = {}) {
     for (const [x, z, r, h, s] of SHRUBS)
       mound(x, z, r, h, r * 0.9, s);
     const m = new THREE.Mesh(sh.merge(), mat.shrub); m.castShadow = m.receiveShadow = true; add(m, 'shrubs');
+    // a skin of small leaf sprigs over each mound, so the outline is leafy and not a smooth dome
+    const per = LOW ? 60 : 150, card = new THREE.PlaneGeometry(1, 1), lm = stdMat({ map: ctx.A.leaf_small, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 1, alphaToCoverage: true });
+    const im = new THREE.InstancedMesh(card, lm, per * SHRUBS.length), ob = new THREE.Object3D(), cc = new THREE.Color(), rl = mulberry32(5150); let k = 0;
+    for (const [x, z, r, h, s] of SHRUBS) for (let i = 0; i < per; i++) {
+      const a = rl() * Math.PI * 2, e = Math.asin(0.02 + 0.96 * rl()), nx = Math.cos(a) * Math.cos(e), ny = Math.sin(e), nz = Math.sin(a) * Math.cos(e), wob = 1.0 + 0.05 * rl();
+      ob.position.set(x + nx * r * wob, GROUND_Y + Math.max(0.03, (ny * 0.63 + 0.0) * h * 1.6 * wob), z + nz * r * 0.9 * wob); ob.lookAt(ob.position.x + nx + (rl() - 0.5) * 0.9, ob.position.y + ny + 0.5 + (rl() - 0.5) * 0.7, ob.position.z + nz + (rl() - 0.5) * 0.9);
+      ob.rotateZ(rl() * 6.28); ob.scale.setScalar(0.15 + 0.09 * rl()); ob.updateMatrix(); im.setMatrixAt(k, ob.matrix); const q = (0.75 + 0.5 * rl()) * (0.6 + 0.5 * ny); im.setColorAt(k, cc.setRGB(0.85 * q, 0.95 * q, 0.62 * q)); k++; void s;
+    }
+    im.castShadow = false; im.receiveShadow = true; add(im, 'shrub leaves');
+  }
+  /* ---------- sedge and fern-like tufts: at the pond's edge, at the feet of stones and walls ---------- */
+  {
+    const off = [], shp = [], tnt = [], rt = mulberry32(6161);
+    const put = (x, z, hgt, dark) => { if (z > -1.2 && Math.abs(x) < 4.6 && z < 6) return; if (gravelAt(x, z) > 0.3) return; if (STEPS.some(s => Math.hypot(x - s[0], z - s[1]) < s[2] + 0.1)) return;
+      const k = 0.8 + 0.4 * rt(); off.push(x, GROUND_Y + 0.01, z); shp.push(0.02, hgt * (0.7 + 0.6 * rt()), rt() * 3.14, rt() * 6.28); tnt.push(0.075 * k * dark, 0.13 * k * dark, 0.035 * k * dark); };
+    for (let i = 0; i < 150; i++) { const a = rt() * 6.28, q = 1.1 + 0.22 * rt(); if (Math.sin(a * 3 + 1) < -0.2) continue; put(POND.cx + Math.cos(a) * POND.rx * q, POND.cz + Math.sin(a) * POND.rz * q, 0.24, 1); }
+    for (let i = 0; i < 420; i++) { const side = rt() < 0.6 ? 0 : rt() < 0.5 ? 1 : 2, u = rt(); if (fbm(nA, u * 9 + side * 7, 2.2, 4096, 2) < 0.47) continue; const w = 0.25 + 0.35 * rt(); side === 0 ? put(-10.5 + 21 * u, -13 + w, 0.3, 0.8) : put(side === 1 ? -11 + w : 11 - w, -12.5 + 20 * u, 0.3, 0.8); }
+    for (const [x, z, r] of [[2.6, -7.4, 0.62], [3.4, -6.9, 0.4], [-6.2, -9.6, 0.6], [-5.3, -4.5, 0.3]]) for (let i = 0; i < 9; i++) { const a = rt() * 6.28; put(x + Math.cos(a) * r, z + Math.sin(a) * r, 0.18, 1); }
+    ctx.tufts(group, { off, shp, tnt }, { every: 1, width: 0.3, height: 1.2 }); stats.meshes.push('sedge');
   }
 
   /* ---------- trees (the core's tree maker, one call: trunks + two leaf meshes) ---------- */

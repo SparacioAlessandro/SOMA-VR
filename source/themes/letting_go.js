@@ -1,6 +1,7 @@
 // Letting Go theme (SOMA-M-T05A / SOMA-C-T05A intro): an alpine viewpoint of its own, and a hiker who acts out the script.
 // Contract with the core page: see themes/README.md.
 import * as THREE from '../../vendor/three.module.js';
+import { phaseTable } from './timeline.js';
 const V3 = THREE.Vector3;
 import { P, mixP, kf, walk, legH, footFwd, hipFor, createHiker } from './hiker.js';
 const smooth = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
@@ -82,12 +83,17 @@ const STEP_IN = 0.35;   // the hiker stops this far before the hairpin apex, so 
 
 export default {
   id: 'letting_go',
-  label: 'Letting Go, T05A intro (with traveller)',
-  metaLabel: 'Letting Go (T05A intro, with traveller, mountain viewpoint)',
+  label: 'Letting Go / Orientation, T05A (mountain)',
+  metaLabel: 'Letting Go / Orientation (T05A intro, traveller, mountain viewpoint)',
   scriptIds: { mindfulness: 'SOMA-M-T05A', control: 'SOMA-C-T05A' },
   condLabels: { mindfulness: 'Mindfulness (Letting Go, M-T05A)', control: 'Control (Orientation, C-T05A)' },
   durationS: 120,
   lines: LINES,
+  // what happens when: base seconds (120 s session), each act tied to a line of its own script (see timeline.js)
+  acts: {
+    mindfulness: [{ id: 'climb', line: 0, from: 2.4, to: 32 }, { id: 'climb2', line: 5, from: 36, to: 51.2 }, { id: 'setdown', line: 8, from: 54, to: 89.4 }, { id: 'onward', line: 13, from: 90, to: 100.6 }],
+    control: [{ id: 'climb', line: 0, from: 2.4, to: 32 }, { id: 'climb2', line: 4, from: 36, to: 51.2 }, { id: 'map', line: 7, from: 54, to: 89.4 }, { id: 'onward', line: 12, from: 90, to: 105 }],
+  },
   build(ctx) {
     const { stdMat, T, Q, M, scene } = ctx, { mulberry32, fbm, nA, nB, nC, swayHook, KEEP_NORMAL, mergeGeos, canvasToTex } = ctx.helpers;
     const group = new THREE.Group(); scene.add(group);
@@ -295,7 +301,8 @@ export default {
       }
     }
     // Rocks: the crag that hides the start of the trail, the marker, the rest rock and boulders around the meadow
-    const MARK = DP.clone().addScaledVector(lD, 0.98).addScaledVector(fD, 0.55);
+    const LAND = DP.clone().addScaledVector(lD, 0.98).addScaledVector(fD, 0.55);        // the bag is set down on the open trail edge, short of this point
+    const MARK = DP.clone().addScaledVector(lD, 0.95).addScaledVector(fD, 1.5);         // the painted marker stone stands further along, clear of the landing
     const paintDir = new V3(-MARK.x, 0, -MARK.z).normalize().lerp(fD.clone().negate(), 0.2).normalize();   // towards the viewer and the arriving hiker
     rockList.push({ x: MARK.x, z: MARK.z, sx: 0.42, sy: 0.62, sz: 0.4, rot: 0.4, sink: 0.12, seed: 71, detail: 3, paint: paintDir });
     const ROCK_SEAT = SEAT.clone().addScaledVector(fRest, -0.12);
@@ -467,26 +474,28 @@ export default {
 
     /* ---------- The traveller ---------- */
     // One hiker follows the same path and timing in both arms. Mindfulness (SOMA-M-T05A): at the trail marker he takes
-    // the backpack off, sets it down against the marker stone, stretches, walks on light and sits on the rock to rest,
+    // the backpack off, sets it down beside the trail, stretches, walks on light and sits on the rock to rest,
     // looking out over the valley. Control (SOMA-C-T05A, Orientation): he stops at the same moment to check map and
     // compass against the marker, corrects course and sits on the same rock with the pack still on, studying the map.
     // The pose is a pure function of session time, so it never drifts and can be scrubbed.
     const TRAV = (() => {
-      const { person, root, pelvis, chest, straps, harness, packAnchor, pack, map, blob, packBlob, applyPose, reach, gripPoint, HAUL, feet, hands, packet, mapEdges } = createHiker(ctx, group, { person: 'traveller' });
+      const { person, setPack, strapSwing, dayPack, root, pelvis, chest, straps, harness, packAnchor, pack, map, blob, packBlob, applyPose, reach, gripPoint, HAUL, feet, hands, packet, mapEdges } = createHiker(ctx, group, { person: 'traveller' });
       const g0 = (p, k) => p[k] || 0;
       const mir = p => ({ ...p, ty: -g0(p, 'ty'), tz: -g0(p, 'tz'), hy: -g0(p, 'hy'), px: -g0(p, 'px'), py: -g0(p, 'py'), pz: -g0(p, 'pz'), sLx: p.sRx, sRx: p.sLx, sLz: -p.sRz, sRz: -p.sLz, eL: p.eR, eR: p.eL, thL: p.thR, thR: p.thL, kL: p.kR, kR: p.kL, aL: g0(p, 'aR'), aR: g0(p, 'aL'), wL: g0(p, 'wR'), wR: g0(p, 'wL') });
-      const HEAVY = P({ tx: 0.3, hx: -0.22, sLx: -0.25, sLz: 0.2, sRx: -0.25, sRz: -0.2, eL: -2.3, eR: -2.3, kL: 0.1, kR: 0.1 });   // fists on the shoulder straps
-      const UPR = P({ tx: 0.03, sLx: 0.05, sLz: 0.08, sRx: 0.05, sRz: -0.08, eL: -0.18, eR: -0.18, kL: 0.03, kR: 0.03 });
+      const HEAVY = P({ tx: 0.42, hx: -0.24, sh: -0.022, sLx: -0.25, sLz: 0.2, sRx: -0.25, sRz: -0.2, eL: -2.3, eR: -2.3, kL: 0.1, kR: 0.1 });   // fists on the shoulder straps
+      // Orientation: a light day pack, hands on its straps, an easy upright climb (its script has no burden in it)
+      const DAY = P({ ...HEAVY, tx: 0.14, hx: -0.08, sh: 0 }), DAY_SETTLE = P({ ...DAY, tx: 0.1, px: -0.02, pz: -0.02, kL: 0.05, kR: 0.09 });
+      const UPR = P({ tx: -0.01, sh: 0.006, sLx: 0.05, sLz: 0.08, sRx: 0.05, sRz: -0.08, eL: -0.18, eR: -0.18, kL: 0.03, kR: 0.03 });
       const UPB = P({ ...UPR, tx: 0.06 });
-      const LIGHT = P({ tx: 0.05, sLx: 0.05, sLz: 0.08, sRx: 0.05, sRz: -0.08, eL: -0.35, eR: -0.35, kL: 0.05, kR: 0.05 });
-      // mindfulness: a careful set-down of a heavy object, against the marker stone on his left (towards the viewer).
+      const LIGHT = P({ tx: 0.01, sh: 0.004, sLx: 0.05, sLz: 0.08, sRx: 0.05, sRz: -0.08, eL: -0.35, eR: -0.35, kL: 0.05, kR: 0.05 });
+      // mindfulness: a careful set-down of a heavy object, on his left (towards the viewer).
       // u = progress through the removal window (54-67.2 s at 120 s). Arms are posed here and then pulled onto the
       // buckles, straps and haul loop by arm IK (see handTargets below); legs are re-solved so the boots stay planted.
-      const SETTLE = P({ ...HEAVY, tx: 0.16, px: -0.03, pz: -0.035, tz: 0.03, kL: 0.05, kR: 0.13 });   // weight onto the right leg, a settling breath
-      const UNBUCKLE = P({ tx: 0.12, hx: 0.32, px: -0.025, pz: -0.025, kL: 0.06, kR: 0.11, sLx: -0.5, sRx: -0.5, eL: -1.6, eR: -1.6 });   // head down to the clips
-      const BELT = P({ ...UNBUCKLE, tx: 0.2, hx: 0.45 });
-      const SHRUG_R = P({ tx: 0.1, ty: 0.2, tz: 0.05, hx: 0.08, hy: 0.4, px: -0.03, pz: -0.03, kL: 0.06, kR: 0.12, sRx: 0.3, sRz: -0.3, eR: -0.6, sLx: -0.4, eL: -1.4 });
-      const HOLD_SIDE = P({ tx: 0.07, ty: 0.14, tz: 0.08, hx: 0.22, hy: 0.5, px: -0.04, pz: -0.04, kL: 0.1, kR: 0.14, sLx: -0.1, sLz: 0.25, eL: -0.3, sRx: 0.05, sRz: -0.18, eR: -0.3 });   // the bag hangs at his left; he leans away from it
+      const SETTLE = P({ ...HEAVY, tx: 0.31, hx: -0.02, px: -0.035, pz: -0.04, tz: 0.035, kL: 0.05, kR: 0.13 });   // weight onto the right leg, a settling breath
+      const UNBUCKLE = P({ tx: 0.24, sh: -0.02, hx: 0.32, px: -0.025, pz: -0.025, kL: 0.06, kR: 0.11, sLx: -0.5, sRx: -0.5, eL: -1.6, eR: -1.6 });   // head down to the clips
+      const BELT = P({ ...UNBUCKLE, tx: 0.3, hx: 0.45 });
+      const SHRUG_R = P({ tx: 0.18, ty: 0.24, tz: 0.12, sh: -0.012, hx: 0.08, hy: 0.4, px: -0.03, pz: -0.03, kL: 0.06, kR: 0.12, sRx: 0.3, sRz: -0.3, eR: -0.6, sLx: -0.4, eL: -1.4 });
+      const HOLD_SIDE = P({ tx: 0.1, ty: 0.16, tz: -0.17, hx: 0.22, hy: 0.5, px: -0.06, pz: -0.05, kL: 0.2, kR: 0.26, sh: -0.012, sLx: -0.1, sLz: 0.25, eL: -0.3, sRx: 0.05, sRz: -0.18, eR: -0.3 });   // the bag hangs at his left; he leans away from it
       const LOWER = P({ tx: 0.46, ty: 0.3, tz: -0.1, hx: 0.3, hy: 0.42, px: -0.02, pz: -0.02, kL: 1.15, kR: 1.25, sLx: -0.5, sLz: 0.25, eL: -0.4, sRx: -0.45, sRz: -0.12, eR: -1.0 });   // knees and hips brake the descent
       const LOWER_DEEP = P({ ...LOWER, tx: 0.6, ty: 0.36, tz: -0.18, kL: 1.55, kR: 1.62, hx: 0.36 });
       const RISE = P({ tx: 0.22, ty: 0.1, hx: 0.2, hy: 0.3, kL: 0.4, kR: 0.45, sLx: -0.05, sLz: 0.06, eL: -0.35, sRx: 0.0, sRz: -0.06, eR: -0.3 });   // shoulders still low
@@ -501,15 +510,15 @@ export default {
       // control (Orientation): the same stop, settle and timing. He takes the folded map from his right thigh pocket,
       // opens it with both hands on its edges, checks compass, marker and trail, turns the map to fit the ground (the
       // one deliberate correction) and points the new line, then folds it, stows it and goes on with the pack.
-      const POCKET = P({ ...HEAVY, tx: 0.3, ty: -0.16, tz: 0.1, hx: 0.5, hy: -0.35, px: 0.02, pz: 0.02, kL: 0.28, kR: 0.4 });
-      const READ = P({ tx: 0.16, hx: 0.55, kL: 0.07, kR: 0.09, px: -0.01 });
+      const POCKET = P({ ...DAY, tx: 0.24, ty: -0.16, tz: 0.1, hx: 0.5, hy: -0.35, px: 0.02, pz: 0.02, kL: 0.28, kR: 0.4 });
+      const READ = P({ tx: 0.15, hx: 0.55, kL: 0.07, kR: 0.09, px: -0.01 });
       const AT_MARK = P({ ...READ, tx: 0.12, ty: 0.12, hx: 0.3, hy: 0.62 });      // looks from the map to the marker stone
       const AHEAD = P({ ...READ, tx: 0.08, ty: -0.08, hx: -0.04, hy: -0.4 });      // and up the trail
       const TURNED = P({ ...READ, ty: -0.16, hx: 0.5 });
       const POINTING = P({ ...READ, ty: -0.18, hx: 0.08, hy: -0.32 });
-      const MAP_OUT = [[0, HEAVY], [0.06, SETTLE], [0.12, SETTLE], [0.2, POCKET], [0.26, POCKET], [0.36, P({ ...READ, hx: 0.42 })], [0.58, READ], [1, READ]];
+      const MAP_OUT = [[0, DAY], [0.06, DAY_SETTLE], [0.12, DAY_SETTLE], [0.2, POCKET], [0.26, POCKET], [0.36, P({ ...READ, hx: 0.42 })], [0.58, READ], [1, READ]];
       const SCAN = [[0, READ], [0.14, READ], [0.24, AT_MARK], [0.34, AT_MARK], [0.43, READ], [0.51, AHEAD], [0.58, AHEAD], [0.66, TURNED], [0.78, TURNED], [0.84, POINTING], [0.92, POINTING], [1, P({ ...READ, ty: -0.1 })]];
-      const MAP_AWAY = [[0, P({ ...READ, ty: -0.1 })], [0.3, READ], [0.45, POCKET], [0.62, POCKET], [0.85, SETTLE], [1, HEAVY]];
+      const MAP_AWAY = [[0, P({ ...READ, ty: -0.1 })], [0.3, READ], [0.45, POCKET], [0.62, POCKET], [0.85, DAY_SETTLE], [1, DAY]];
       // seated on the rock: leaning back on the hands, looking out (mindfulness); on the edge with the map (control)
       const SEATED = P({ tx: -0.16, hx: -0.14, sLx: 0.32, sLz: 0.16, sRx: 0.32, sRz: -0.16, eL: -0.08, eR: -0.08, thL: -1.36, thR: -1.24, kL: 1.3, kR: 1.12 });
       const SEATED_EDGE = P({ tx: 0.28, hx: -0.1, sLx: -0.2, sLz: 0.1, sRx: -0.2, sRz: -0.1, eL: -0.5, eR: -0.5, thL: -1.5, thR: -1.5, kL: 1.65, kR: 1.6 });
@@ -530,11 +539,11 @@ export default {
       };
       const lerpAng = (a, b, s) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * s;
       const D_START = ARC.start, D_HITCH = ARC.hitch - STEP_IN, D_KEY = ARC.key, D_REST = ARC.rest;
-      // The pack: held at the left side, then leaning against the marker stone
-      const toMark = new V3().subVectors(MARK, DP); toMark.y = 0; toMark.normalize();
+      // The pack: held at the left side, then standing on its base, sagging a little
+      const toMark = new V3().subVectors(LAND, DP); toMark.y = 0; toMark.normalize();
       const yawIn = Math.atan2(-lD.x, -lD.z);
       const SIDE_Q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yawIn, 0, 'YXZ'));
-      const GROUND_P = MARK.clone().addScaledVector(toMark, -0.5); GROUND_P.y = H(GROUND_P.x, GROUND_P.z) + 0.34;
+      const GROUND_P = LAND.clone().addScaledVector(toMark, -0.5); GROUND_P.y = H(GROUND_P.x, GROUND_P.z) + 0.34;
       const GROUND_Q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.26, Math.atan2(toMark.x, toMark.z), 0, 'YXZ'));
       const _g = new V3(), _h = new V3(), _hp = new V3(), _p = new V3(), _pa = new V3(), _qa = new THREE.Quaternion(), _qw = new THREE.Quaternion(), _ew = new THREE.Euler(), _n = new V3(), _up = new V3(0, 1, 0);
       const gradeAt = (x, z, h) => { const fx = Math.sin(h), fz = Math.cos(h); return (H(x + fx * 0.35, z + fz * 0.35) - H(x - fx * 0.35, z - fz * 0.35)) / 0.7; };
@@ -546,16 +555,16 @@ export default {
       for (const x of [-0.155, 0.155]) for (const z of [-0.125, 0.125]) PROBES.push(new V3(x, -0.25, z));
       for (const x of [-0.175, 0.175]) for (const z of [-0.07, 0.07]) PROBES.push(new V3(x, -0.185, z));
       PROBES.push(new V3(-0.19, -0.2, 0), new V3(0.135, -0.2, 0.143), new V3(-0.135, -0.2, 0.143));
-      const _pr = new V3();
+      const _pr = new V3(), SAG = [1.02, 0.955, 1.03];   // a full, soft bag standing on the ground: a little lower and wider than on the back
       // lowest clearance of the bag above the terrain for a pose (and which probe is lowest)
       const clearance = (pos, q) => {
         let best = 1e9, bi = 0;
         PROBES.forEach((pp, i) => { _pr.copy(pp).applyQuaternion(q).add(pos); const c = _pr.y - H(_pr.x, _pr.z); if (c < best) { best = c; bi = i; } });
         return { c: best, i: bi };
       };
-      // final resting pose: leaning on the stone, lowest probe 4 mm above the ground
-      // the bag keeps its back panel towards him (as he carried it) and leans its front against the stone
-      const REST_Q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.24, Math.atan2(toMark.x, toMark.z) + Math.PI, 0, 'YXZ')), REST_P = GROUND_P.clone();
+      // final resting pose: standing on its padded roll, lowest probe 4 mm above the ground
+      // the bag keeps its back panel towards him (as he carried it) and sits back a little on its load
+      const REST_Q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.07, Math.atan2(toMark.x, toMark.z) + Math.PI, 0, 'YXZ')), REST_P = GROUND_P.clone();
       { const k = clearance(REST_P, REST_Q); REST_P.y -= k.c - 0.004; }
       const CONTACT_L = PROBES[clearance(REST_P, REST_Q).i].clone();                    // the edge that meets the ground first
       const CONTACT_W = CONTACT_L.clone().applyQuaternion(REST_Q).add(REST_P);
@@ -652,34 +661,32 @@ export default {
       // (a pure function of session time, cached per duration and arm). [fraction, period s, depth]
       const BREATH = {
         m: [[0, 2.6, 0.025], [0.19, 2.6, 0.025], [0.21, 2.0, 0.05], [0.3, 2.4, 0.035], [0.43, 2.2, 0.045], [0.46, 2.4, 0.04], [0.56, 3.8, 0.045], [0.6, 5, 0.05], [0.66, 5, 0.022], [0.75, 4, 0.02], [0.82, 5.5, 0.022], [1, 5.5, 0.022]],
-        c: [[0, 2.6, 0.025], [0.19, 2.6, 0.025], [0.21, 2.0, 0.05], [0.3, 2.4, 0.035], [0.43, 2.2, 0.045], [0.46, 2.4, 0.04], [0.56, 2.8, 0.03], [0.75, 2.6, 0.025], [0.82, 4.5, 0.018], [1, 4.5, 0.018]],
+        c: [[0, 2.9, 0.022], [0.19, 2.9, 0.022], [0.21, 2.6, 0.03], [0.3, 2.8, 0.025], [0.43, 2.7, 0.028], [0.46, 2.8, 0.028], [0.56, 2.8, 0.03], [0.75, 2.6, 0.025], [0.82, 4.5, 0.018], [1, 4.5, 0.018]],
       };
       const brAt = (K, f, j) => { for (let i = 1; i < K.length; i++) if (f <= K[i][0]) return lerp(K[i - 1][j], K[i][j], smooth((f - K[i - 1][0]) / (K[i][0] - K[i - 1][0]))); return K[K.length - 1][j]; };
       const brCache = new Map(), BR_DT = 0.05;
-      function breath(st, dur, Mi) {
-        const key = dur + (Mi ? 'm' : 'c'), K = BREATH[Mi ? 'm' : 'c'];
-        let tab = brCache.get(key);
-        if (!tab) { const n = Math.ceil(dur / BR_DT) + 2; tab = new Float64Array(n); for (let i = 1; i < n; i++) tab[i] = tab[i - 1] + 2 * Math.PI * BR_DT / brAt(K, Math.min(1, (i - 0.5) * BR_DT / dur), 1); brCache.set(key, tab); }
-        const x = Math.max(0, st) / BR_DT, i = Math.min(tab.length - 2, Math.floor(x)), ph = tab[i] + (tab[i + 1] - tab[i]) * (x - i);
-        return brAt(K, Math.min(1, st / dur), 2) * Math.sin(ph);
+      function breath(st, tl, Mi) {
+        const key = tl.dur + tl.key + (Mi ? 'm' : 'c'), K = BREATH[Mi ? 'm' : 'c'];
+        let ph = brCache.get(key); if (!ph) { if (brCache.size > 8) brCache.clear(); brCache.set(key, ph = phaseTable(tl, b => brAt(K, Math.min(1, b / 120), 1), BR_DT)); }
+        return brAt(K, Math.min(1, tl.base(st) / 120), 2) * Math.sin(ph(st));
       }
-      function update(st, dur, cond) {
-        const vis = st != null;
+      function update(rt, tl, cond) {   // rt: session time (breath, blinks); st: base time (the choreography)
+        const vis = rt != null, dur = 120, st = vis ? tl.base(rt) : null;
         root.visible = pack.visible = blob.visible = vis; packBlob.visible = false;
         if (!vis) return;
-        const T_ = f => f * dur, Mi = cond !== 'control';
+        const T_ = f => f * dur, Mi = cond !== 'control', LOAD = Mi ? HEAVY : DAY; setPack(!Mi);
         let ctl = null, sitA = -1, turnWalk = null, d = D_START, heading = 0, pose, seat = 0, packMode = 'worn', packU = 0, mapOpen = -1, hOff = 0, heave = 0, bw = 0.025, bp = 2.6, walking = false, strapW = 0, back = 0;
         const tSit = T_(0.815), sitLen = Math.min(2.6, T_(0.06));
         const u1 = (st - T_(0.45)) / T_(0.11), u2 = (st - T_(0.56)) / T_(0.10), u3 = (st - T_(0.66)) / T_(0.085);
         if (st < T_(0.30)) {           // climb from behind the crag to the second hairpin, then stop to hitch the pack up
           const s1 = seg(st, T_(0.02), D_START, D_HITCH, 0.45, T_(0.235), 0.85);
-          d = s1.d; heading = headingAt(d); pose = walk(HEAVY, s1.dd, s1.w, s1.stride, 0.3, 0.6, 0); walking = s1.w > 0; strapW = 1;
+          d = s1.d; heading = headingAt(d); pose = walk(LOAD, s1.dd, s1.w, s1.stride, 0.3, 0.6, 0); walking = s1.w > 0; strapW = 1;
           const hu = (st - T_(0.24)) / Math.min(3.2, T_(0.06));
-          if (hu > 0 && hu < 1) heave = Math.sin(Math.PI * hu) * Math.max(0, Math.sin(hu * Math.PI * 4));
+          if (hu > 0 && hu < 1) heave = Math.sin(Math.PI * hu) * Math.max(0, Math.sin(hu * Math.PI * 4)) * (Mi ? 1 : 0.35);   // C only settles the straps
           if (s1.w === 0 && st > T_(0.2)) { bw = 0.05; bp = 2.0; }
         } else if (st < T_(0.45)) {    // on up to the trail marker, then stand under the weight
           const s2 = seg(st, T_(0.30), D_HITCH, D_KEY, 0.45, T_(0.425), 0.85);
-          d = s2.d; heading = headingAt(d); pose = walk(HEAVY, s2.dd, s2.w, s2.stride, 0.3, 0.6, 0); walking = s2.w > 0; strapW = 1;
+          d = s2.d; heading = headingAt(d); pose = walk(LOAD, s2.dd, s2.w, s2.stride, 0.3, 0.6, 0); walking = s2.w > 0; strapW = 1;
           if (s2.w === 0) { bw = 0.045; bp = 2.2; }
         } else if (st < T_(0.75)) {    // the action that differs between arms
           d = D_KEY; heading = headingAt(d);
@@ -701,13 +708,13 @@ export default {
           const s3 = seg(st, T_(0.75), D_KEY, D_REST, Mi ? 0.95 : 0.6, T_(0.805), Mi ? 1.3 : 0.85);
           d = s3.d; heading = headingAt(d); walking = s3.w > 0;
           if (Mi) { packMode = 'ground'; pose = walk(LIGHT, s3.dd, s3.w, s3.stride, 0.42, 0.7, 0.38); bw = 0.02; bp = 4; }
-          else { pose = walk(HEAVY, s3.dd, s3.w, s3.stride, 0.3, 0.6, 0); strapW = 1; }
+          else { pose = walk(LOAD, s3.dd, s3.w, s3.stride, 0.3, 0.6, 0); strapW = 1; }
         } else {                       // turn, sit down on the rock and rest (or study the map)
           // two turning steps to stand in front of the rock (where his boots will stay), then he sits back onto it
           const u = (st - tSit) / sitLen, ua = clamp01(u / 0.4); d = D_REST; if (Mi) packMode = 'ground';
           heading = lerpAng(headingAt(D_REST), REST_YAW, smooth(clamp01((ua - 0.15) / 0.7))); sitA = smooth(clamp01((ua - 0.15) / 0.7));
           seat = smooth((u - 0.4) / 0.6);
-          turnWalk = walk(Mi ? LIGHT : HEAVY, smooth(clamp01((ua - 0.15) / 0.7)) * STAND_D + STAND_D * 0.45, smooth(ua / 0.15) * (1 - smooth((ua - 0.85) / 0.15)), STAND_D, 0.3, 0.6, 0);
+          turnWalk = walk(Mi ? LIGHT : LOAD, smooth(clamp01((ua - 0.15) / 0.7)) * STAND_D + STAND_D * 0.45, smooth(ua / 0.15) * (1 - smooth((ua - 0.85) / 0.15)), STAND_D, 0.3, 0.6, 0);
           let SEAT_P = SEATED;
           if (!Mi) { const mu = st - T_(0.85); SEAT_P = mixP(SEATED_EDGE, SEATED_MAP, smooth(mu / 2.5)); if (mu > 0) ctl = { ph: 'seat', u: mu }; else strapW = 1; }
           pose = mixP(turnWalk, SEAT_P, seat); bw = Mi ? 0.022 : 0.018; bp = Mi ? 5.5 : 4.5;
@@ -715,11 +722,12 @@ export default {
         pose = Object.assign({}, pose);
         _p.copy(trailPt(d));
         const grade = seat > 0 ? 0 : gradeAt(_p.x, _p.z, heading);
-        if (walking && packMode === 'worn') pose.tx += 0.45 * Math.max(0, grade);   // lean into the climb under the load
-        pose.br += breath(st, dur, Mi);
+        if (walking && packMode === 'worn') pose.tx += (Mi ? 0.45 : 0.25) * Math.max(0, grade);   // lean into the climb under the load
+        pose.br += breath(rt, tl, Mi);
         if (seat === 0) { const ta = Math.atan(grade); pose.aL = (pose.aL || 0) + ta; pose.aR = (pose.aR || 0) + ta; }   // soles follow the slope
         if (heave) { pose.tx -= 0.12 * heave; pose.kL += 0.25 * heave; pose.kR += 0.25 * heave; pose.sLz += 0.08 * heave; pose.sRz -= 0.08 * heave; }
-        person.blink(st);
+        person.blink(rt);
+        { const ff = st / dur; person.face(Mi ? 0.6 * (1 - smooth((ff - 0.5) / 0.05)) + 0.3 * smooth((ff - 0.505) / 0.01) * (1 - smooth((ff - 0.545) / 0.02)) : 0, Mi ? 0.8 * smooth((ff - 0.575) / 0.05) : 0); }   // the load shows in his face until it is down
         applyPose(pose);
         if (sitA >= 0) { _p.lerp(STAND_S, sitA); _p.lerp(SEAT, seat); }
         const gY = sitA >= 0 ? lerp(trailY(d), H(_p.x, _p.z), sitA) : trailY(d);
@@ -736,11 +744,19 @@ export default {
           const F = (STAND_S.x - root.position.x) * Math.sin(hdg) + (STAND_S.z - root.position.z) * Math.cos(hdg);   // boots stay where he stood
           seatLegs(pose, py, [F + 0.03, F - 0.03], 1); applyPose(pose); pelvis.position.y = py;
         } else pelvis.position.y = standH;
-        packAnchor.position.y = 0.29 + 0.03 * heave;
+        // the load follows the body a little late: it dips and rolls after each step
+        const gaitPh = walking && packMode === 'worn' ? d * 2 * Math.PI / 0.425 : 0;
+        packAnchor.position.y = 0.29 + 0.03 * heave + (gaitPh ? (Mi ? 0.009 : 0.004) * Math.sin(gaitPh - 0.9) : 0); packAnchor.rotation.z = gaitPh ? (Mi ? 0.022 : 0.01) * Math.sin(gaitPh / 2 - 0.6) : 0;
+        pack.scale.set(1, 1, 1);
         const rm = packMode === 'remove';
+        // the straps: taut on the shoulders, then loose, swinging out and coming to rest (right first, then left)
+        for (const [L, u0] of [['R', 0.31], ['L', 0.47]]) {
+          const v = packMode === 'ground' ? 9 : rm ? Math.max(0, packU - u0) / 0.12 : 0, on = smooth(v / 0.5), land = rm ? Math.max(0, packU - 0.78) / 0.12 : 9;
+          strapSwing(L, on * (0.05 + 0.3 * Math.exp(-0.9 * v) * Math.sin(2.6 * v + 0.5)) + (land > 0 && land < 8 ? 0.12 * Math.exp(-1.3 * land) * Math.sin(3.4 * land) : 0), on);
+        }
         straps.visible = packMode === 'worn' || (rm && packU < 0.47);
         harness.sternum.visible = !rm || packU < 0.13;                  // sternum clip opens
-        harness.belt.visible = !rm || packU < 0.22;                     // hip buckle opens
+        harness.belt.visible = Mi && (!rm || packU < 0.22);                     // hip buckle opens
         harness.R.visible = !rm || packU < 0.31;                        // right shoulder slips free
         harness.L.visible = !rm || packU < 0.47;                        // left strap rolls off once the hand holds the bag
         map.visible = false; packet.visible = false;
@@ -749,7 +765,7 @@ export default {
         let handL = 0, handR = 0;
         if (!rm) {
           if (packMode === 'worn') { pack.position.copy(_pa); pack.quaternion.copy(_qa); }
-          else { pack.position.copy(REST_P); pack.quaternion.copy(REST_Q); }
+          else { pack.scale.set(...SAG); pack.quaternion.copy(REST_Q); pack.position.copy(CONTACT_W).sub(_m.copy(CONTACT_L).multiply(pack.scale).applyQuaternion(REST_Q)); }
           if (ctl) controlHands(ctl); else strapHands(strapW);
           if (seat > 0 && Mi) {   // leaning back on both hands, palms on the rock behind the hips
             for (const [sd, x] of [['L', 0.25], ['R', -0.25]]) { RW(x, 0, -0.17, _c); _c.y = surfaceAt(_c.x, _c.z) + 0.035; reach(sd, _c, seat, [0.8, 0.2, -1]); }
@@ -782,12 +798,13 @@ export default {
             if (u < 0.78) {
               pack.position.copy(_c).sub(_m.copy(HAUL).applyQuaternion(pack.quaternion));
               const k = clearance(pack.position, pack.quaternion); if (k.c < 0.004) pack.position.y += 0.004 - k.c;   // never into the ground
-            } else {                           // one edge has met the ground: pivot onto it and lean against the stone
+            } else {                           // one edge has met the ground: pivot onto it and settle
               const s4 = seq(u, 0.78, 0.87);
               pack.quaternion.copy(TOUCH_Q).slerp(REST_Q, s4);
               const w = clamp01((u - 0.86) / 0.1);   // a small damped settle about the contact edge
               if (w > 0 && w < 1) { _ax.set(1, 0, 0).applyQuaternion(REST_Q); pack.quaternion.premultiply(_q2.setFromAxisAngle(_ax, 0.018 * Math.sin(w * Math.PI * 2.2) * Math.exp(-3.5 * w) * (1 - w))); }
-              pack.position.copy(CONTACT_W).sub(_m.copy(CONTACT_L).applyQuaternion(pack.quaternion));
+              { const q = clamp01((u - 0.775) / 0.13), sq = Math.sin(Math.PI * Math.sqrt(q)) * (1 - q); const r = smooth((q - 0.1) / 0.9); pack.scale.set(1 + 0.03 * sq + (SAG[0] - 1) * r, 1 - 0.075 * sq + (SAG[1] - 1) * r, 1 + 0.045 * sq + (SAG[2] - 1) * r); }   // a full bag gives when the ground takes it
+              pack.position.copy(CONTACT_W).sub(_m.copy(CONTACT_L).multiply(pack.scale).applyQuaternion(pack.quaternion));
             }
           }
           // --- the hands (targets in world space) ---
@@ -806,8 +823,8 @@ export default {
           if (u < 0.14) lerpV(tStrapR, tSternR, seq(u, 0.06, 0.12), tR);
           else if (u < 0.24) lerpV(tSternR, tBeltR, seq(u, 0.14, 0.2), tR);
           else if (u < 0.28) lerpV(tBeltR, LW(-0.11, 0.21, 0.165, _a), seq(u, 0.24, 0.28), tR);
-          else lerpV(LW(-0.11, 0.21, 0.165, _a), LW(-0.24, 0.2, -0.02, _b), seq(u, 0.28, 0.33), tR);
-          handR = u < 0.33 ? 1 : 1 - seq(u, 0.33, 0.42);
+          else { lerpV(LW(-0.11, 0.21, 0.165, _a), LW(-0.27, 0.13, 0.03, _b), seq(u, 0.28, 0.335), tR); if (u > 0.335) tR.lerp(RW(-0.27, 0.86, 0.06, _a), seq(u, 0.335, 0.43)); }   // out of the strap and down to his side
+          handR = u < 0.46 ? 1 : 1 - seq(u, 0.46, 0.54);
           // ...and braces on the right thigh, just above the knee, while he crouches
           const brace = seq(u, 0.56, 0.68) * (1 - seq(u, 0.88, 0.96));
           if (brace > 0) { feet.R.parent.localToWorld(_c.set(0.01, 0.07, 0.075)); tR.copy(_c); handR = brace; }
@@ -832,21 +849,21 @@ export default {
         lastHands.handL = handL; lastHands.handR = handR;
       }
       const lastHands = { handL: 0, handR: 0 };
-      return { update, root, pack, dev: () => ({ DP, hD, MARK, GROUND_P, GROUND_Q, lD, fD, H, trailY, ARC, root, pack, packBlob, gripPoint, HAUL, clearance, lastHands, feet, hands }) };
+      return { update, root, pack, dev: () => ({ lightPack: () => dayPack.visible, DP, hD, MARK, GROUND_P, GROUND_Q, lD, fD, H, trailY, ARC, root, pack, packBlob, gripPoint, HAUL, clearance, lastHands, feet, hands }) };
     })();
 
     /* ---------- Per-frame: fog for the mountain air while this place is shown ---------- */
     let fogOn = false, savedFog = null;
-    function update(st, dur, cond, t) {
+    function update(st, dur, cond, t, tl) {
       const on = group.visible;
       if (on !== fogOn && scene.fog) {
         if (on) { savedFog = { c: scene.fog.color.clone(), n: scene.fog.near, f: scene.fog.far }; scene.fog.color.copy(MFOG.color); scene.fog.near = MFOG.near; scene.fog.far = MFOG.far; }
         else if (savedFog) { scene.fog.color.copy(savedFog.c); scene.fog.near = savedFog.n; scene.fog.far = savedFog.f; }
         fogOn = on;
       }
-      TRAV.update(st, dur, cond);
+      TRAV.update(st, tl, cond);
     }
 
-    return { group, ownPlace: true, backdrop: 'alpine', update, ambience: { water: null }, dev: TRAV.dev };   // dev: diagnostics only (not used by the page)
+    return { group, ownPlace: true, backdrop: 'alpine', update, ambience: { water: null }, focus: o => TRAV.dev().root.localToWorld(o.set(0, 1.4, 0)), dev: TRAV.dev };   // dev: diagnostics only (not used by the page)
   },
 };

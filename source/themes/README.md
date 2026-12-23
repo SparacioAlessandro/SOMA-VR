@@ -86,8 +86,18 @@ pixelTexture, canvasToTex, clamp255, smooth, envTrap, mergeGeos, KEEP_NORMAL, sw
   `hands: false` drops the body's hands when a theme draws its own. Optional pose keys `gL`, `gR` (finger curl, 0 to 1) and `tL`, `tR` (thumbs).
 - `stdMat` returns the cheaper Lambert material for matt surfaces (roughness 0.69 or more, no transparency) and Standard otherwise.
 - Blinks happen at fixed session times, the same in both arms.
-- Known differences between the arms, kept because the scripts differ: in the river the man releases a stone and stands with
-  hanging hands, while in the control he plants a staff and keeps both hands on it, so his arms stay in front of him. On the bench a
-  bird breathes in one arm and a scale stands still in the other. The control also has a small wooden case on the thigh.
-- The river script speaks of fast water and a hard current. The picture shows a slow, knee-deep stream on purpose (nobody should
-  look at risk), so words and picture differ there. Changing the script is a decision for the SOMA team.
+- Known differences between the arms are listed in `SCIENTIFIC_FIDELITY_AUDIT.md`.
+
+## Added in 0.12 (river)
+
+- `letting_go_river_place.js` owns the river: `flowSpeed(s)` is the one speed (by place, never by time) for foam, ripples and everything that floats; `pathAt(s)` is the streamline through the actor;
+  `BOULDER` is part of the merged rocks and is never animated; `boulderAt(x, z)` gives its real surface, used once to place the hands.
+- Pose key `sh` raises both shoulders (m). `clothHook` (realism/materials.js) adds folds and knit to vertex-coloured clothes.
+- Do not make the water calmer, brighter or slower at the release: that the river stays the same is the point of the scene.
+
+## Added in 0.13 (timeline)
+
+- `update(st, dur, cond, t, tl)`: write choreography in base seconds (`tl.base(st)`, 0 to 120) and breathing, blinking and idle movement in session time (`st`). `tl.at(f)` turns a fraction of the 120 s session into session time.
+- A theme lists its `acts` per condition: `{ id, line, from, to }`, in order, in base seconds; `line` is the 0-based caption line the act belongs to. Everything outside the acts must look natural when it lasts for minutes.
+- `focus(out)` returns the world position of the main figure or object, for the gaze diagnostics only.
+- Run `tools/test/timing.py` after any change of timing.

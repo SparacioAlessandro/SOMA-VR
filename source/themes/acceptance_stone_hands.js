@@ -5,7 +5,8 @@
 // All poses are a pure function of session time. Contacts are solved once at build time against the objects' own
 // signed-distance fields (the same fields that made their meshes) and measured on the skinned hand vertices.
 import * as THREE from '../../vendor/three.module.js';
-import { createHand, skinMaterial, createSeatedBody, HB, FINGERS, THUMB, HP, mixHP, addHP, smooth, lerp, clamp01 } from './hands.js';
+import { clothHook } from '../realism/materials.js';
+import { createHand, skinMaterial, skinDetail, createSeatedBody, HB, FINGERS, THUMB, HP, mixHP, addHP, smooth, lerp, clamp01 } from './hands.js';
 import { createStone, createRecorder, BTN, topAt, endAt } from './acceptance_stone_props.js';
 import { createSeatedBody as createSeatedBodyLocal } from './acceptance_stone_body.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4;
@@ -28,8 +29,8 @@ export const ramp = (t, t0, r) => sm((t - t0) / r);
 
 // Session-time state of the choreography (shared by both arms): grip g (0 open .. 1 fist on the object), tension T,
 // lift, support s (left hand under the right), note n (thumb touch / press envelope)
-export function beat(st, dur, o = {}) {
-  const F = f => f * dur, k = Math.min(1.5, Math.max(0.5, dur / 120)), S = x => x * k;
+export function beat(st, tl, o = {}) {
+  const F = f => tl.at(f), k = tl.k, S = x => x * k;
   const lift = ramp(st, F(KEY.LIFT), S(SEC.LIFT));
   const close = ramp(st, F(KEY.SQ), S(SEC.SQ)), open = ramp(st, F(KEY.REL), S(SEC.REL));
   const g = Math.max(0, lerp(lerp(0.42, 0.22, lift), 1, close) * (1 - open));
@@ -47,7 +48,7 @@ function skinTense(stdMat) {
   const m = stdMat({ vertexColors: true, roughness: 0.62, metalness: 0, envMapIntensity: 0.6 });
   const uW = { value: 0 };
   m.onBeforeCompile = sh => {
-    sh.uniforms.uWhite = uW;
+    skinDetail(sh); sh.uniforms.uWhite = uW;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aKnuck; varying float vKnuck;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n vKnuck = aKnuck;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uWhite; varying float vKnuck;')
@@ -58,7 +59,8 @@ function skinTense(stdMat) {
         outgoingLight += diffuseColor.rgb * vec3(0.08, 0.025, 0.012); }
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'accept-skin';
+  m.customProgramCacheKey = () => 'accept-skin2';
+  clothHook(m);
   return { mat: m, uW };
 }
 // per-vertex weight of the parts that blanch in a hard grip: the knuckles (MCP and PIP, back of the hand) and two
@@ -285,12 +287,12 @@ export function createActors(ctx, group, o = {}) {
   const tmpHP = HP(), EE = [0, 0, 0], BT = {};
 
   let last = null;
-  function update(st, dur, cond) {
+  function update(st, tl, cond) {
     const vis = st != null, Mc = cond !== 'control', A = Mc ? OBJ.M : OBJ.C;
     body.mesh.visible = R.mesh.visible = L.mesh.visible = vis;
     stone.mesh.visible = vis && Mc; rec.group.visible = vis && !Mc;
     if (!vis) return null;
-    const b = beat(st, dur, BT);
+    const b = beat(st, tl, BT);
     // ---- right wrist: rest in the lap, lift, grip with tension (mindfulness: a fine tremor; control: the hand slowly
     // aims the recorder, same amplitude envelope), open, lower onto the left hand ----
     const breath = Math.sin(st * 2 * Math.PI / 4.8) * 0.0014;
@@ -302,7 +304,7 @@ export function createActors(ctx, group, o = {}) {
     // slow motion during the hold, identical in amplitude and timing between the arms: mindfulness, slow waves of
     // re-tightening (the forearm turns and the wrist flexes a little, then eases); control, the hand slowly aims the
     // recorder. No tremor in either arm.
-    const slow = b.hold * ramp(st, (KEY.SQ * dur) + 2.0 * b.k, 2.0 * b.k), u = (st - KEY.SQ * dur) / b.k;
+    const slow = b.hold * ramp(st, (tl.at(KEY.SQ)) + 2.0 * b.k, 2.0 * b.k), u = (st - tl.at(KEY.SQ)) / b.k;
     if (Mc) { e[2] += slow * 0.06 * Math.sin(u * 2 * Math.PI / 6.5); e[0] += slow * 0.03 * Math.sin(u * 2 * Math.PI / 4.3 + 1.0); }
     else { e[1] += slow * 0.06 * Math.sin(u * 2 * Math.PI / 6.5); e[0] += slow * 0.03 * Math.sin(u * 2 * Math.PI / 4.3 + 1.0); }
     handQuat(e, 1, RWQ);
@@ -338,8 +340,8 @@ export function createActors(ctx, group, o = {}) {
   }
 
   /* ---------- diagnostics (dev only): contact measures on the skinned vertices ---------- */
-  function measure(st, dur, cond) {
-    update(st, dur, cond);
+  function measure(st, tl, cond) {
+    update(st, tl, cond);
     const Mc = cond !== 'control', A = Mc ? OBJ.M : OBJ.C, obj = Mc ? stone.mesh : rec.group;
     obj.updateMatrixWorld(true); R.mesh.updateMatrixWorld(true); L.mesh.updateMatrixWorld(true);
     const inv = new M4().copy(obj.matrixWorld).invert(), out = {};

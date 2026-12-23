@@ -7,7 +7,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { createHand, skinMaterial, HB, FINGERS, THUMB, mergeStatic } from './hands.js';
 import { createBird } from './gentleness_bird.js';
-import { LINES, KEY, createScaleProp, createGentleActors, measureRefs, hash, env } from './gentleness_common.js';
+import { ACTS, LINES, KEY, createScaleProp, createGentleActors, measureRefs, hash, env } from './gentleness_common.js';
 import { P, createHiker } from './hiker.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion;
 
@@ -18,12 +18,13 @@ const SEAT_Y = 0.45;
 
 export default {
   id: 'gentleness_figure',
-  label: 'Gentleness, T06B intro (B: a person on a bench)',
-  metaLabel: 'Gentleness (T06B intro, variant B: seated person with a bird / a scale, garden)',
+  label: 'Gentleness / Calibration, T06B (B: person on a bench)',
+  metaLabel: 'Gentleness / Calibration (T06B intro, variant B: seated person with a bird / a scale, garden)',
   scriptIds: { mindfulness: 'SOMA-M-T06B', control: 'SOMA-C-T06B' },
   condLabels: { mindfulness: 'Mindfulness (Gentleness, M-T06B)', control: 'Control (Calibration, C-T06B)' },
   durationS: 120,
   lines: LINES,
+  acts: ACTS,
   build(ctx) {
     const { scene, Q, M } = ctx, low = !!(Q && Q.grass && Q.grass < 50000);
     const group = new THREE.Group(); scene.add(group);
@@ -110,11 +111,11 @@ export default {
       place: (nm, W, q) => { reach(arms[nm], W); hands[nm].placeWrist(W, q); },
     });
 
-    function update(st, dur, cond) {
+    function update(st, dur, cond, t, tl) {
       const vis = st != null;
       root.visible = hk.blob.visible = vis; hk.pack.visible = false; hk.map.visible = false;
-      if (!vis) { actors.update(null, dur, cond); return; }
-      const F = f => f * dur, k = Math.min(1.5, Math.max(0.5, dur / 120));
+      if (!vis) { actors.update(null, tl, cond); return; }
+      const F = f => tl.at(f), k = tl.k;
       // body: seated, breathing, looking down at the hands; glances towards the case during the hand's trips
       const pose = Object.assign({}, SEATED);
       pose.br = 0.03 * Math.sin(st * 2 * Math.PI / 4.6);
@@ -126,11 +127,11 @@ export default {
       applyPose(pose); pelvis.position.y = PELVIS_Y;
       root.updateMatrixWorld(true);
       FRAME.O.copy(CR_LOCAL).applyQuaternion(benchQ).add(root.position); FRAME.Q.copy(frameQ);
-      CASE.p.set(-0.11, PELVIS_Y + 0.1, 0.24).applyQuaternion(benchQ).add(root.position); CASE.q.copy(benchQ).multiply(new Q4().setFromAxisAngle(new V3(0, 1, 0), 0.3));
-      hk.person.blink(st); actors.update(st, dur, cond);
+      CASE.p.set(-0.12, PELVIS_Y + 0.108, 0.21).applyQuaternion(benchQ).add(root.position); CASE.q.copy(benchQ).multiply(new Q4().setFromAxisAngle(new V3(0, 1, 0), 0.3));
+      hk.person.blink(st); actors.update(st, tl, cond);
       hk.blob.position.set(root.position.x, 0.03, root.position.z); hk.blob.scale.setScalar(0.9);
     }
     if (typeof window !== 'undefined') window.__GF = { hk, hands, bird, prop, FRAME, arms, actors };
-    return { group, ownPlace: false, update };
+    return { group, ownPlace: false, update, focus: o => (bird.mesh.visible ? bird.mesh : prop.group).getWorldPosition(o) };
   },
 };
