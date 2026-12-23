@@ -58,7 +58,9 @@ export function pathAt(s, out) {
   out.x = lerp(A[0], B[0], t); out.z = lerp(A[1], B[1], t); const dx = lerp(A[2], B[2], t), dz = lerp(A[3], B[3], t), l = Math.hypot(dx, dz); out.dx = dx / l; out.dz = dz / l; return out;
 }
 // The boulder: rooted in the bed just upstream of the actor. It never moves; it is part of the merged rocks.
-export const BOULDER = (() => { const d = flowDir(ACTOR.x, new V3()); return { x: ACTOR.x - d.x * 1.44, z: ACTOR.z - d.z * 1.44 - 0.12, sx: 1.0, sy: 1.35, sz: 0.9, top: 0.36 }; })();
+// Its shape was modelled for a current heading (-1, -0.347); it is turned with the river, so that his hands meet the same stone.
+const TURN = (() => { const d = flowDir(ACTOR.x, new V3()); return Math.atan2(d.x, d.z) - Math.atan2(-1, -0.347); })();
+export const BOULDER = (() => { const d = flowDir(ACTOR.x, new V3()); return { x: ACTOR.x - d.x * 1.44 - 0.12 * Math.sin(TURN), z: ACTOR.z - d.z * 1.44 - 0.12 * Math.cos(TURN), sx: 1.0, sy: 1.35, sz: 0.9, top: 0.36, rot: 0.5 + TURN }; })();
 export const BED_AT_ACTOR = WL - ACTOR.depth;
 
 export function buildPlace(ctx, group) {
@@ -239,7 +241,7 @@ export function buildPlace(ctx, group) {
   // boulders in the stream (their wakes are drawn by the water shader); none on the actor's pad or under the butterfly
   const STREAM_ROCKS = [[-3.2, -0.72, 0.85, 51], [6.2, -0.4, 0.95, 52], [-6.2, 0.86, 0.7, 53], [9.5, 0.6, 0.6, 54], [-0.6, -0.8, 0.6, 55], [13, -0.2, 1.0, 56], [-8.4, -0.7, 0.8, 57]];
   const staticSrc = [];
-  const boulderGeo = { x: BOULDER.x, z: BOULDER.z, y: WL + BOULDER.top - BOULDER.sy * 0.66, sx: BOULDER.sx, sy: BOULDER.sy, sz: BOULDER.sz, rot: 0.5, sink: 0, seed: 71, detail: 8, moss: 0.7, flatTop: 0.66, boulder: true };
+  const boulderGeo = { x: BOULDER.x, z: BOULDER.z, y: WL + BOULDER.top - BOULDER.sy * 0.66, sx: BOULDER.sx, sy: BOULDER.sy, sz: BOULDER.sz, rot: BOULDER.rot, sink: 0, seed: 71, detail: 8, moss: 0.7, flatTop: 0.66, boulder: true };
   rockList.push(boulderGeo); staticSrc.push([BOULDER.x, BOULDER.z, 0.72, 1]);
   for (const [x, aOff, s, seed] of STREAM_ROCKS) {
     const z = zc(x) + aOff * halfW(x);

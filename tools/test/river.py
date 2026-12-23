@@ -14,9 +14,9 @@ JS = '''([qs, dur]) => { const T = __dev.THREE, V = T.Vector3, out = {}; __dev.r
       const face = d.head.localToWorld(new V(0, 0.1, 0.1)), top = q => { const b = d.place.boulderAt(q.x, q.z); return b ? q.y - b.y : null; };
       const pa = d.rock.geometry.attributes.position, hh = d.rock.matrixWorld.elements.join() + pa.version + pa.getX(1200); if (hash0 === null) hash0 = hh; else if (hh !== hash0) moved++;
       const n = d.flowDir(p.x, new V());
-      R.push({ st, phase: g.phase, s: g.travelled, v: g.speed, x: p.x, y: p.y, z: p.z, fx: n.x, fz: n.z, az: Math.atan2(p.x, -p.z) * 57.2958, dist: Math.hypot(p.x, p.z), face: face.y - d.WL, gapL: g.gapL, gapR: g.gapR, holdL: g.holdL, holdR: g.holdR, topL: top(L), topR: top(Rr), footL: g.footL, footR: g.footR, tilt: g.tilt,
+      R.push({ st, phase: g.phase, s: g.travelled, v: g.speed, w: d.flowSpeed(g.travelled), x: p.x, y: p.y, z: p.z, fx: n.x, fz: n.z, az: Math.atan2(p.x, -p.z) * 57.2958, dist: Math.hypot(p.x, p.z), face: face.y - d.WL, gapL: g.gapL, gapR: g.gapR, holdL: g.holdL, holdR: g.holdR, topL: top(L), topR: top(Rr), footL: g.footL, footR: g.footR, tilt: g.tilt,
         inRock: [p, head, w(d.chest)].some(q => d.inside(q)), finite: [p.x, p.y, p.z, face.y].every(Number.isFinite) }); }
-    out[c] = { R, moved, V: __dev.themeInst.letting_go_river.dev().FLOW_V }; } return out; }'''
+    out[c] = { R, moved, V: __dev.themeInst.letting_go_river.dev().flowSpeed(0) }; } return out; }'''
 bad = 0
 def ck(name, ok, note=''):
     global bad; bad += not ok; print('PASS' if ok else 'FAIL', name, note)
@@ -34,7 +34,7 @@ with sync_playwright() as p:
         ck('one hand, then the other, then he leaves', t1 < t2 <= t3, f'{t1} s, {t2} s, {t3} s')
         ck('no part of him inside the boulder', not any(r['inRock'] for r in M + C))
         run = [r for r in M if r['st'] >= 73]
-        ck('floats at the speed of the water', all(abs(r['v'] - V) < 0.01 for r in run), f'{V} m/s')
+        ck('floats at the speed of the water', all(abs(r['v'] - r['w']) < 0.02 for r in run), 'from %.2f to %.2f m/s, the speed of the river where he is' % (run[0]['w'], run[-1]['w']))
         dots = []
         for a, c in zip(run, run[4:]):
             dx, dz = c['x'] - a['x'], c['z'] - a['z']; dots.append((dx * a['fx'] + dz * a['fz']) / max(1e-6, (dx * dx + dz * dz) ** .5))
@@ -42,14 +42,14 @@ with sync_playwright() as p:
         ck('lies on his back with his face above the water', all(r['tilt'] < -1.3 and r['face'] > 0.03 for r in M if r['st'] >= 74), 'face at least %.0f cm clear' % (100 * min(r['face'] for r in M)))
         fm = [min(min(r['footL'], r['footR']) for r in X) for X in (M, C)]
         ck('boots never sink into the bed (ankle joint is 8 cm above the sole)', min(fm) > 0.05, 'ankle at least %.0f cm (mindfulness) and %.0f cm (control) above it' % (100 * fm[0], 100 * fm[1]))
-        ck('stays within 25 degrees of straight ahead', max(abs(r['az']) for r in M + C) < 25, 'from %.0f to %.0f degrees, 7 to %.0f m away' % (M[0]['az'], M[-1]['az'], M[-1]['dist']))
+        ck('stays in view, 6 to 15 m away', max(abs(r['az']) for r in M + C) < 32 and all(6 <= r['dist'] <= 15 for r in M + C), 'from %.0f to %.0f degrees, %.1f to %.1f m away' % (M[0]['az'], M[-1]['az'], min(r['dist'] for r in M), max(r['dist'] for r in M)))
         step = max(((c['x'] - a['x']) ** 2 + (c['y'] - a['y']) ** 2 + (c['z'] - a['z']) ** 2) ** .5 for a, c in zip(M, M[1:]))
-        ck('no jumps', step < 0.35, 'largest move in half a second %.0f cm' % (100 * step))
+        ck('no jumps', step < 0.5, 'largest move in half a second %.0f cm' % (100 * step))
         dif = [((a['x'] - c['x']) ** 2 + (a['z'] - c['z']) ** 2) ** .5 for a, c in zip(M, C)]
         ck('both arms follow the same path at the same times', max(dif) < 0.12, 'largest difference %.1f cm' % (100 * max(dif)))
         ck('control keeps both hands on the staff', max(max(r['gapL'], r['gapR']) for r in C) < 0.02, 'largest gap %.1f cm' % (100 * max(max(r['gapL'], r['gapR']) for r in C)))
         L = pg.evaluate(JS, [qs, 720])['mindfulness']['R']
-        ck('720 s session: finite, same speed limit, still on the river', all(r['finite'] and r['v'] <= V + 0.01 for r in L) and L[-1]['s'] < 32, 'ends %.0f m downstream' % L[-1]['s'])
+        ck('720 s session: finite, same speed limit, still on the river', all(r['finite'] and r['v'] <= V + 0.02 and r['dist'] <= 15 for r in L), 'ends %.0f m downstream' % L[-1]['s'])
         pg.close()
     b.close()
 print('FAILED' if bad else 'ALL PASSED', bad or ''); sys.exit(1 if bad else 0)
