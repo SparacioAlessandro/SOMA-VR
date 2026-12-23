@@ -585,7 +585,7 @@ export default {
       let wornAt = 0;   // remembered worn transform for the roll-off
       const WORN_P = new V3(), WORN_Q = new THREE.Quaternion(), ROLL_P = new V3(), ROLL_Q = new THREE.Quaternion(), PIV = new V3();
       // fists on the shoulder straps while carrying
-      const strapHands = w => { if (w <= 0) return; reach('L', LW(0.118, 0.1, 0.178, _a), w); reach('R', LW(-0.118, 0.1, 0.178, _b), w); };
+      const strapHands = w => { if (w <= 0) return; reach('L', LW(0.132, 0.1, 0.192, _a), w); reach('R', LW(-0.132, 0.1, 0.192, _b), w); };
       // plant the boots: re-solve both hips for the knee bend so each ankle stays where it stood; the hips move back
       // by `back` (the caller moves the root forward by the same amount) to keep the weight over the feet
       const FWD0 = footFwd(HEAVY.thL, HEAVY.kL);
@@ -630,7 +630,7 @@ export default {
       function controlHands(c) {
         const u = c.u; let open = -1, yaw = 0, pk = 0, wL = 0, wR = 0, ptR = 0;   // pk: packet in the right hand
         const tR = SV[9].set(0, 0, 0), tL = SV[10].set(0, 0, 0);
-        const sL = LW(0.118, 0.1, 0.178, SV[11]), sR = LW(-0.118, 0.1, 0.178, SV[12]), pocket = pocketW(SV[13]);
+        const sL = LW(0.132, 0.1, 0.192, SV[11]), sR = LW(-0.132, 0.1, 0.192, SV[12]), pocket = pocketW(SV[13]);
         const front = LW(-0.04, -0.06, 0.3, SV[14]), frontL = LW(0.05, -0.06, 0.3, SV[15]);
         if (c.ph === 'out' || c.ph === 'seat') {
           const q = c.ph === 'out' ? u : 0.08 + 0.5 * clamp01(u / 3.0);   // seated: the same steps in about 3 s
@@ -728,6 +728,7 @@ export default {
         if (heave) { pose.tx -= 0.12 * heave; pose.kL += 0.25 * heave; pose.kR += 0.25 * heave; pose.sLz += 0.08 * heave; pose.sRz -= 0.08 * heave; }
         person.blink(rt);
         { const ff = st / dur; person.face(Mi ? 0.6 * (1 - smooth((ff - 0.5) / 0.05)) + 0.3 * smooth((ff - 0.505) / 0.01) * (1 - smooth((ff - 0.545) / 0.02)) : 0, Mi ? 0.8 * smooth((ff - 0.575) / 0.05) : 0); }   // the load shows in his face until it is down
+        if (packMode === 'worn' && strapW > 0) { pose.gL = lerp(0.5, 0.85, strapW); pose.gR = pose.gL; pose.tL = pose.tR = 0.55; }   // fists round the straps
         applyPose(pose);
         if (sitA >= 0) { _p.lerp(STAND_S, sitA); _p.lerp(SEAT, seat); }
         const gY = sitA >= 0 ? lerp(trailY(d), H(_p.x, _p.z), sitA) : trailY(d);
@@ -808,8 +809,8 @@ export default {
             }
           }
           // --- the hands (targets in world space) ---
-          const tStrapL = LW(0.118, 0.1, 0.178, SV[0]), tStrapR = LW(-0.118, 0.1, 0.178, SV[1]);
-          const tSternL = LW(0.035, 0.12, 0.19, SV[2]), tSternR = LW(-0.035, 0.12, 0.19, SV[3]);
+          const tStrapL = LW(0.132, 0.1, 0.192, SV[0]), tStrapR = LW(-0.132, 0.1, 0.192, SV[1]);
+          const tSternL = LW(0.04, 0.12, 0.205, SV[2]), tSternR = LW(-0.04, 0.12, 0.205, SV[3]);
           const tBeltL = PW(0.04, 0.07, 0.175, SV[4]), tBeltR = PW(-0.04, 0.07, 0.175, SV[5]);
           const loopW = loopOf(pack.position, pack.quaternion, SV[6]);
           const tL = SV[7].set(0, 0, 0), tR = SV[8].set(0, 0, 0);
@@ -849,7 +850,7 @@ export default {
         lastHands.handL = handL; lastHands.handR = handR;
       }
       const lastHands = { handL: 0, handR: 0 };
-      return { update, root, pack, dev: () => ({ lightPack: () => dayPack.visible, DP, hD, MARK, GROUND_P, GROUND_Q, lD, fD, H, trailY, ARC, root, pack, packBlob, gripPoint, HAUL, clearance, lastHands, feet, hands }) };
+      return { update, root, pack, dev: () => ({ chest, lightPack: () => dayPack.visible, DP, hD, MARK, GROUND_P, GROUND_Q, lD, fD, H, trailY, ARC, root, pack, packBlob, gripPoint, HAUL, clearance, lastHands, feet, hands }) };
     })();
 
     /* ---------- Per-frame: fog for the mountain air while this place is shown ---------- */

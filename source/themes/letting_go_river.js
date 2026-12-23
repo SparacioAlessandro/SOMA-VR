@@ -146,8 +146,15 @@ export default {
       if (m.userData.uw) return; m.userData.uw = true; const prev = m.onBeforeCompile, pkey = m.customProgramCacheKey();
       m.onBeforeCompile = (sh, r) => {
         if (prev) prev(sh, r); sh.uniforms.uWetAll = wet;
-        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vUwY;').replace('#include <skinning_vertex>', '#include <skinning_vertex>\n vUwY = ( modelMatrix * vec4( transformed, 1.0 ) ).y;');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vUwY; uniform float uWetAll;').replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor.rgb *= 1.0 - 0.36 * max( uWetAll * 0.7, 1.0 - smoothstep( ' + (WL + 0.03).toFixed(3) + ', ' + (WL + 0.15).toFixed(3) + ', vUwY ) );\n' + UW);
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vUwY; varying vec3 vUwB;').replace('#include <skinning_vertex>', '#include <skinning_vertex>\n vUwB = position; vUwY = ( modelMatrix * vec4( transformed, 1.0 ) ).y;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vUwY; varying vec3 vUwB; uniform float uWetAll;').replace('#include <dithering_fragment>', `#include <dithering_fragment>
+          { // water climbs into the cloth in an uneven line, darkens it and gives it a shine of sky
+            float ed = 0.035 * sin( vUwB.x * 47.0 + 2.0 * sin( vUwB.z * 31.0 ) ) + 0.02 * sin( vUwB.z * 83.0 + vUwB.x * 29.0 );
+            float wetK = max( uWetAll * 0.85, 1.0 - smoothstep( ${(WL + 0.10).toFixed(3)}, ${(WL + 0.24).toFixed(3)}, vUwY + ed ) );
+            wetK *= 1.0 - 0.65 * smoothstep( 1.35, 1.8, gl_FragColor.r / max( gl_FragColor.b, 1e-3 ) );   // skin hardly darkens
+            gl_FragColor.rgb *= 1.0 - 0.42 * wetK; float fr = pow( 1.0 - clamp( dot( normalize( normal ), normalize( vViewPosition ) ), 0.0, 1.0 ), 3.0 );
+            gl_FragColor.rgb += wetK * ( 0.16 * fr + 0.05 * pow( max( 0.0, ( vec4( normalize( normal ), 0.0 ) * viewMatrix ).y ), 6.0 ) ) * vec3( 0.75, 0.86, 1.0 ); }
+` + UW);
       };
       m.customProgramCacheKey = () => pkey + 'uw' + WL;
       m.needsUpdate = true;
@@ -179,7 +186,7 @@ export default {
     const SIT = P({ tx: 0.32, hx: 0.1, thL: -1.15, thR: -1.0, kL: 1.15, kR: 1.0 });
     const FLOAT = P({ tx: 0.0, hx: -0.06, thL: -0.12, thR: -0.05, kL: 0.2, kR: 0.13 });
     const WADE = P({ tx: 0.1, hx: 0.06, thL: 0, thR: 0, kL: 0.06, kR: 0.06 });
-    const HP0 = 0.79, HP_WADE = 0.885, FLOAT_Y = WL - 0.05, FLOAT_TILT = -1.45;
+    const HP0 = 0.79, HP_WADE = 0.885, FLOAT_Y = WL - 0.09, FLOAT_TILT = -1.45;
 
     // the leg reaches from the hip to a world point for the ankle (any body attitude)
     const A_ = 0.45, B_ = 0.385, _h = new V3();
@@ -361,6 +368,8 @@ export default {
       chest.getWorldPosition(_a); pelvis.getWorldPosition(_b);
       PL.setSource(0, lerp(_a.x, _b.x, 0.4), lerp(_a.z, _b.z, 0.4), lerp(0.19, 0.24, lie), lerp(0.85 + 0.15 * gust, 0.1, ramp(t, 68.4, 72)));
       wet.value = Mi ? lie : 0;
+      head.getWorldPosition(_a); feet.L.getWorldPosition(_b); feet.R.getWorldPosition(_c); _b.add(_c).multiplyScalar(0.5);   // how the surface meets him: along the body when he lies, round the waist when he stands
+      if (lie < 1) { chest.getWorldPosition(_c); _a.lerp(_c, 1 - lie); _b.lerp(_c, 1 - lie); } PL.setBody(_a.x, _a.z, _b.x, _b.z, lerp(0.2, 0.17, lie), 0.35 + 0.65 * lie);
       head.getWorldPosition(_c); diag.headY = _c.y; diag.tilt = tilt; for (const L of ['L', 'R']) { feet[L].getWorldPosition(_c); diag['foot' + L] = _c.y - H(_c.x, _c.z); }
       // contact shade on the bed under him, gone when he floats
       blob.visible = plant > 0.02 || !Mi; blob.position.set(_p.x, H(_p.x, _p.z) + 0.02, _p.z); blob.scale.set(0.9, 1, 0.8); blob.quaternion.identity(); blob.material.opacity = 0.5 * (Mi ? plant : 1);

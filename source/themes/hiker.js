@@ -177,7 +177,7 @@ const COL = {
   jacket: 0x3e6b70, jacketDk: 0x2c4a4e, zip: 0x1f2a2b, trousers: 0x5a5444, trousersDk: 0x46412f,
   leather: 0x6b4529, leatherDk: 0x4a2f1c, sole: 0x2a2421, lace: 0xc2a26c,
   skin: 0xd09e7a, skinDk: 0xb3805f, hair: 0x5e4332, hat: 0xa89a70, hatBand: 0x5b4a30, buff: 0xb8863a,
-  pack: 0xa04c2a, packDk: 0x6e3420, packTrim: 0x33363a, strap: 0x2a2826, buckle: 0x8a8d90, frame: 0xa9adb0,
+  pack: 0xa04c2a, packDk: 0x6e3420, packTrim: 0x33363a, strap: 0x2a2826, strapPad: 0x2f3336, strapWeb: 0x565c60, buckle: 0x8a8d90, frame: 0xa9adb0,
   roll: 0x5b6d48, rollDk: 0x47563a, bottle: 0x5a87a8, black: 0x1c1c1c, panel: 0x3b3d40,
 };
 
@@ -294,20 +294,21 @@ export function createHiker(ctx, group, opts = {}) {
   // Each closure and shoulder strap is its own mesh so they can be released one at a time (sternum clip, hip buckle,
   // right shoulder, left shoulder). harness.L / .R are the shoulder straps (with load lifters and lower straps).
   const harnessL = grp(straps), harnessR = grp(straps), sternum = grp(straps);
-  const strapPts = sd => curvePts([[0.1, 0.262, -0.1], [0.105, 0.29, -0.02], [0.11, 0.262, 0.085], [0.115, 0.17, 0.14], [0.118, 0.06, 0.142], [0.125, -0.02, 0.13]].map(([x, y, z]) => [x * sd, y, z]), 16);
-  const lowerPts = sd => curvePts([[0.125, -0.02, 0.13], [0.158, -0.055, 0.085], [0.172, -0.09, -0.01], [0.15, -0.12, -0.115]].map(([x, y, z]) => [x * sd, y, z]), 8);
+  // measured on the dressed figure: the straps lie 1 cm above the jacket, over the shoulder and down the chest
+  const strapPts = sd => curvePts([[0.095, 0.3, -0.125], [0.1, 0.345, -0.065], [0.102, 0.36, -0.01], [0.104, 0.336, 0.05], [0.106, 0.26, 0.106], [0.108, 0.2, 0.124], [0.112, 0.14, 0.154], [0.118, 0.07, 0.17], [0.124, -0.01, 0.178]].map(([x, y, z]) => [x * sd, y, z]), 26);
+  const lowerPts = sd => curvePts([[0.124, -0.01, 0.18], [0.165, -0.06, 0.162], [0.205, -0.1, 0.075], [0.2, -0.12, -0.03], [0.15, -0.13, -0.115]].map(([x, y, z]) => [x * sd, y, z]), 12);
   const outN = pts => pts.map(p => new V3(p.x, Math.max(0, p.y - 0.2) * 1.6, p.z));
   for (const sd of [-1, 1]) {
     const hs = sd > 0 ? harnessL : harnessR;
-    const sp = strapPts(sd); part(hs, band(sp, outN(sp), 0.052, 0.014), COL.strap);
+    const sp = strapPts(sd); part(hs, band(sp, outN(sp), 0.056, 0.016), COL.strapPad); { const w = sp.map((q, i) => { const n = outN(sp)[i].clone().normalize(); return q.clone().addScaledVector(n, 0.0085); }); part(hs, band(w, outN(sp), 0.02, 0.003), COL.strapWeb); }   // padded strap with a webbing seam
     const lp = lowerPts(sd); part(hs, band(lp, outN(lp), 0.024, 0.006), COL.strap);
-    const ll = curvePts([[0.1 * sd, 0.262, -0.1], [0.1 * sd, 0.3, -0.118], [0.09 * sd, 0.33, -0.13]], 5);   // load lifters
+    const ll = curvePts([[0.1 * sd, 0.355, -0.05], [0.097 * sd, 0.36, -0.1], [0.09 * sd, 0.355, -0.145]], 5);   // load lifters
     part(hs, band(ll, ll.map(() => new V3(0, 1, 0.2)), 0.02, 0.005), COL.strap);
-    part(hs, roundedBox(0.03, 0.022, 0.012, 0.004, 1), COL.buckle, 0.125 * sd, -0.02, 0.134);                   // strap adjuster
+    part(hs, roundedBox(0.03, 0.022, 0.012, 0.004, 1), COL.buckle, 0.124 * sd, -0.01, 0.186);                   // strap adjuster
     finish(hs, bodyMat, false);
   }
-  part(sternum, roundedBox(0.2, 0.016, 0.006, 0.003, 1), COL.strap, 0, 0.12, 0.153);                                // sternum strap
-  part(sternum, roundedBox(0.034, 0.026, 0.012, 0.004, 1), COL.buckle, 0, 0.12, 0.156);
+  part(sternum, roundedBox(0.2, 0.016, 0.006, 0.003, 1), COL.strap, 0, 0.12, 0.172);                                // sternum strap
+  part(sternum, roundedBox(0.034, 0.026, 0.012, 0.004, 1), COL.buckle, 0, 0.12, 0.176);
   finish(sternum, bodyMat, false);
   const hipBelt = new THREE.Group(); hipBelt.matrixAutoUpdate = false; straps.add(hipBelt);
   {
