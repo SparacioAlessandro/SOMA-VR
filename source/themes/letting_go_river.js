@@ -151,7 +151,11 @@ export default {
           { // water climbs into the cloth in an uneven line, darkens it and gives it a shine of sky
             float ed = 0.035 * sin( vUwB.x * 47.0 + 2.0 * sin( vUwB.z * 31.0 ) ) + 0.02 * sin( vUwB.z * 83.0 + vUwB.x * 29.0 );
             float wetK = max( uWetAll * 0.85, 1.0 - smoothstep( ${(WL + 0.10).toFixed(3)}, ${(WL + 0.24).toFixed(3)}, vUwY + ed ) );
-            wetK *= 1.0 - 0.65 * smoothstep( 1.35, 1.8, gl_FragColor.r / max( gl_FragColor.b, 1e-3 ) );   // skin hardly darkens
+            #ifdef PERSON
+              wetK *= 1.0 - 0.75 * max( vHead, vHand );   // skin hardly darkens
+            #else
+              wetK *= 1.0 - 0.65 * smoothstep( 1.35, 1.8, gl_FragColor.r / max( gl_FragColor.b, 1e-3 ) );
+            #endif
             gl_FragColor.rgb *= 1.0 - 0.42 * wetK; float fr = pow( 1.0 - clamp( dot( normalize( normal ), normalize( vViewPosition ) ), 0.0, 1.0 ), 3.0 );
             gl_FragColor.rgb += wetK * ( 0.16 * fr + 0.05 * pow( max( 0.0, ( vec4( normalize( normal ), 0.0 ) * viewMatrix ).y ), 6.0 ) ) * vec3( 0.75, 0.86, 1.0 ); }
 ` + UW);
