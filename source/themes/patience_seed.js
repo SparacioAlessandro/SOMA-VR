@@ -175,9 +175,12 @@ export default {
         for (let i = 0; i < NS; i++) for (let j = 0; j < NR; j++) { const a = i * NR + j, b = i * NR + (j + 1) % NR, c = a + NR, d = b + NR; idx.push(a, c, b, b, c, d); }
         const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(idx);
         const nrm = new Float32Array(pos.length); g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
-        const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xdfe9ee, roughness: 0.15, metalness: 0, transparent: true, opacity: 0.55, depthWrite: false }));
+        const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xdfe9ee, roughness: 0.15, metalness: 0, transparent: true, opacity: 0.3, depthWrite: false }));
         m.frustumCulled = false; m.visible = false; group.add(m); return m;
       })();
+      // the rose breaks the water into drops; where they land a few jump up again
+      const ND = 90, NJ = 18, drops = new THREE.InstancedMesh(new THREE.OctahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ color: 0xe6eff3, roughness: 0.1, transparent: true, opacity: 0.75, depthWrite: false }), ND + NJ);
+      drops.frustumCulled = false; drops.visible = false; group.add(drops); const _dm = new THREE.Object3D(), hsh = n => { const v = Math.sin(n * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); };
       // seed packet (paper, a simple picture of a sprout), measuring rule, three pegs, the seed, the string line
       const packet = (() => {
         const c = document.createElement('canvas'); c.width = 64; c.height = 96; const g = c.getContext('2d');
@@ -401,7 +404,7 @@ export default {
         rule.position.copy(RULE_REST); rule.quaternion.copy(Q_FLAT);
         for (let i = 0; i < 3; i++) { _m.compose(PEG_REST[i], Q_PEG_LYING, ONE); pegs.setMatrixAt(i, _m); }
         pegs.instanceMatrix.needsUpdate = true;
-        seed.visible = false; hole.visible = false; wet.visible = false; line.visible = false; stream.visible = false; taps.visible = false;
+        seed.visible = false; hole.visible = false; wet.visible = false; line.visible = false; stream.visible = drops.visible = false; taps.visible = false;
         seedling.quaternion.copy(Q_SEEDLING);
         let canPos = _canP.copy(CAN_REST), canTilt = 0, canHeld = 0;
 
@@ -479,7 +482,7 @@ export default {
             canPos.copy(CAN_REST).lerp(aim, lift); canPos.y = lerp(0, aim.y, lift) + 0.06 * 4 * lift * (1 - lift);
           }
           // wet patch: grows while the water lands, then stays (both arms)
-          if (uw > 0.322) { const k = seg(uw, 0.322, 0.345); wet.visible = true; wet.position.copy(S).setY(SOIL + 0.0025); wet.scale.setScalar(0.03 + 0.07 * k); wet.material.opacity = 0.55 * Math.min(1, k * 3); }
+          if (uw > 0.322) { const k = seg(uw, 0.322, 0.345); wet.visible = true; wet.position.copy(S).setY(SOIL + 0.0025); wet.scale.set(0.04 + 0.13 * k, 1, 0.035 + 0.105 * k); wet.material.opacity = 0.55 * Math.min(1, k * 3); }
         }
         pegs.instanceMatrix.needsUpdate = true; placeArms(rt, tl, u, vis && !M);
         // can pose
@@ -561,7 +564,17 @@ export default {
             nrm.array[k] = nx; nrm.array[k + 1] = ny; nrm.array[k + 2] = nz;
           }
         }
-        pos.needsUpdate = true; nrm.needsUpdate = true; stream.visible = head > tail;
+        pos.needsUpdate = true; nrm.needsUpdate = true; stream.visible = drops.visible = head > tail;
+        const sec = u * 120, px = -_d.z, pz = _d.x, pl = Math.hypot(px, pz) || 1;
+        for (let i = 0; i < ND; i++) {   // each drop keeps its own small direction, so the spray widens on the way down
+          const f = (i / ND + sec / tl * 1.0 + hsh(i) * 0.02) % 1, on = f >= tail && f <= head, t = tl * f, a = hsh(i + 200) * 6.283, w = Math.sqrt(hsh(i + 400)) * 0.036 * (0.12 + 0.88 * f), sx = Math.cos(a) * w * px / pl, sz = Math.cos(a) * w * pz / pl;
+          const vy = _d.y - 9.8 * t; _dm.position.set(_o.x + _d.x * t + sx, _o.y + _d.y * t - 4.9 * t * t + Math.sin(a) * w * 0.6 * (1 - f), _o.z + _d.z * t + sz); _dm.scale.set(0.0016, 0.0016, on ? 0.0075 : 1e-6); _w.set(_d.x, vy, _d.z).add(_dm.position); _dm.lookAt(_w); _dm.updateMatrix(); drops.setMatrixAt(i, _dm.matrix);
+        }
+        for (let i = 0; i < NJ; i++) {
+          const q = (sec * 3.1 + hsh(i + 50)) % 1, n = Math.floor(sec * 3.1 + hsh(i + 50)), a = hsh(n * 7 + i) * 6.283, v = 0.12 + 0.12 * hsh(n * 3 + i), up = 0.55 + 0.35 * hsh(n + i * 5), t = q * up / 4.9;
+          _dm.position.set(_o.x + _d.x * tl + Math.cos(a) * (0.012 + v * t), SOIL + 0.004 + Math.max(0, up * t - 4.9 * t * t), _o.z + _d.z * tl + Math.sin(a) * (0.012 + v * t)); _dm.rotation.set(0, 0, 0); _dm.scale.setScalar(head >= 1 && tail <= 0 ? 0.0019 : 1e-6); _dm.updateMatrix(); drops.setMatrixAt(ND + i, _dm.matrix);
+        }
+        drops.instanceMatrix.needsUpdate = true;
         lastGap.land = _w.set(_o.x + _d.x * tl, SOIL, _o.z + _d.z * tl).distanceTo(S);
       }
       return { update, root, dev: () => ({ CAN_REST, root, lastGap, POSE, K, F, RT, S, STAKES, can, packet, rule, pegs, tips, seed, hands, feet, pelvis, head, tipPoint, gripPoint, stats: hk.stats, W }) };

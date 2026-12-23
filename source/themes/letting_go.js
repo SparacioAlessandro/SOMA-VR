@@ -403,6 +403,14 @@ export default {
         tnt.push((0.08 + patch * 0.06 + dry * 0.11) * k, (0.15 + patch * 0.05 + dry * 0.025) * k, (0.03 + 0.015 * r()) * k); n++;
       }
       ctx.tufts(group, { off, shp, tnt }, { every: 2, height: 1.35 });
+      // coarser clumps further out, so the meadow does not turn into a smooth lawn beyond the first metres
+      const o2 = [], s2 = [], t2 = [], NF = LOW ? 500 : 1500; let m = 0;
+      for (let t = 0; t < NF * 6 && m < NF; t++) {
+        const a = (r() - 0.5) * 2.7, d = 12 + 42 * Math.pow(r(), 1.25), x = Math.sin(a) * d, z = -Math.cos(a) * d, tn = trailNear(x, z); if (tn.d < 0.9 || rockHit(x, z)) continue;
+        const cl = fbm(nB, x * 0.16 + 21, z * 0.16 + 5, 4096, 2); if (cl < 0.47 && r() < 0.8) continue; const y = H(x, z), k = 0.8 + r() * 0.5, dry = smooth((fbm(nA, x * 0.05 + 3, z * 0.05 + 9, 4096, 3) - 0.45) / 0.25) * 0.7, far = d / 30;
+        o2.push(x, y, z); s2.push(0.03 + 0.02 * far, (0.1 + r() * 0.12) * (0.9 + 0.5 * far), r() * Math.PI, r() * 6.28); t2.push((0.085 + dry * 0.11) * k, (0.145 + dry * 0.03) * k, 0.035 * k); m++;
+      }
+      ctx.tufts(group, { off: o2, shp: s2, tnt: t2 }, { every: 1, height: 1.3, width: 0.75 });
       // flowers: gentian blue, yellow, white, pink, violet
       const FC = [0x3f62d8, 0xf0c22a, 0xf4f1ea, 0xd85a9e, 0x8a62d0, 0xf0c22a].map(c => new THREE.Color(c));
       const nf = Math.round(1900 * LEAF), im = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.045, 0.045).rotateX(-Math.PI / 2), stdMat({ map: T.flower, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.6 }), nf);

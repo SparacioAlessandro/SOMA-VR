@@ -158,6 +158,15 @@ export function buildPlace(ctx, group, H, layout) {
   }
   {
     const m = new THREE.Mesh(mergeAll(soil), ctx.terrainHook(stdMat({ color: 0x5a4030, roughness: 1 }), { soil: 0.7 })); m.receiveShadow = true; m.castShadow = false; group.add(m); out.soil = m;
+    // crumbs and clods, a few small stones: worked earth is never smooth
+    const rc = mulberry32(91), g = new THREE.IcosahedronGeometry(1, 0), N = LOW ? 420 : 900, im = new THREE.InstancedMesh(g, stdMat({ color: 0xffffff, roughness: 1 }), N), o = new THREE.Object3D(), c = new THREE.Color(); let k = 0;
+    const area = layout.beds.map(b => b.L * b.W), tot = area.reduce((a, b) => a + b, 0);
+    layout.beds.forEach((b, bi) => { const n = Math.round(N * area[bi] / tot); for (let i = 0; i < n && k < N; i++) {
+      const x = (rc() - 0.5) * (b.L - 0.14), z = (rc() - 0.5) * (b.W - 0.14), ex = 1 - Math.abs(x) / (b.L / 2 - 0.04), ez = 1 - Math.abs(z) / (b.W / 2 - 0.04), s = 0.004 + 0.017 * Math.pow(rc(), 2.6);
+      const y = b.Hh - 0.035 + 0.02 * smooth(Math.min(ex, ez) * 4) + (nB(x * 9 + b.cx * 3, z * 9 + b.cz * 3, 4096) - 0.5) * 0.012, cs = Math.cos(b.yaw), sn = Math.sin(b.yaw);
+      o.position.set(b.cx + x * cs + z * sn, y + s * 0.2, b.cz - x * sn + z * cs); o.rotation.set(rc() * 3, rc() * 3, rc() * 3); o.scale.set(s * (1 + rc() * 0.6), s * (0.6 + rc() * 0.4), s); o.updateMatrix(); im.setMatrixAt(k, o.matrix);
+      const v = 0.75 + rc() * 0.7, st = rc() < 0.05; im.setColorAt(k++, st ? c.setRGB(0.2 * v, 0.185 * v, 0.16 * v) : c.setRGB(0.075 * v, 0.043 * v, 0.028 * v)); } });
+    im.count = k; im.receiveShadow = true; im.castShadow = false; group.add(im);
   }
 
   /* ---------- Plants, kneeling pad, string reel (vertex colours, one mesh) ---------- */
