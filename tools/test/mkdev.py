@@ -9,7 +9,7 @@ hook = '''
 // ---- DEV HOOK (dev build only) ----
 window.__dev = {
   analyse, THREE, scene, camera, renderer, themeInst, themeCtx, A, skyDome, THEME_MODS, EVENTS, activateTheme, placeSunCloud,
-  readCueSheet, timelineFor,
+  readCueSheet, timelineFor, cueTemplate, makeTimeline, strictProblems,
   setSheet(id, cond, sh) { S.theme = id; S.cond = cond; S.dur = sh ? sh.dur : -1; S.sheet = sh ? { ...sh, uid: Math.random() } : null; tlCache.clear(); },
   stop() { renderer.setAnimationLoop(null); },
   seek(id, st, dur, cond, opt = {}) {

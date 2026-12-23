@@ -14,6 +14,7 @@ const V3 = THREE.Vector3, Q4 = THREE.Quaternion;
 
 export default {
   id: 'gentleness_hands',
+  menu: 'Gentleness / Calibration, your own hands (embodiment pilot only)', role: 'embodiment pilot',
   label: 'Gentleness / Calibration, T06B (A: your own hands)',
   metaLabel: 'Gentleness / Calibration (T06B intro, variant A: first-person hands with a bird / a scale, garden)',
   scriptIds: { mindfulness: 'SOMA-M-T06B', control: 'SOMA-C-T06B' },

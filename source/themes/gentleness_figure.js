@@ -18,6 +18,7 @@ const SEAT_Y = 0.45;
 
 export default {
   id: 'gentleness_figure',
+  menu: 'Gentleness / Calibration, person on a bench (main version)', role: 'main',
   label: 'Gentleness / Calibration, T06B (B: person on a bench)',
   metaLabel: 'Gentleness / Calibration (T06B intro, variant B: seated person with a bird / a scale, garden)',
   scriptIds: { mindfulness: 'SOMA-M-T06B', control: 'SOMA-C-T06B' },
@@ -51,7 +52,7 @@ export default {
     }
 
     /* ---------- the person ---------- */
-    const hk = createHiker(ctx, group, { person: 'sitter', hands: false });
+    const hk = createHiker(ctx, group, { person: 'sitter', hands: false, fill: 0.55 });
     const { root, pelvis, head, applyPose } = hk;
     hk.pack.visible = false; hk.straps.visible = false; hk.map.visible = false; if (hk.packBlob) hk.packBlob.visible = false;
     // no hat: drop the hat and hat-band triangles from the head mesh (matched by their vertex colours)
@@ -72,7 +73,7 @@ export default {
     const PELVIS_Y = SEAT_Y + 0.075;
 
     const skin = skinMaterial(ctx.stdMat), hh = low ? 0.0042 : 0.0036;
-    const hands = { R: createHand(ctx, { side: 1, sleeve: false, mat: skin, h: hh }), L: createHand(ctx, { side: -1, sleeve: false, mat: skin, h: hh }) };
+    const hands = { R: createHand(ctx, { side: 1, sleeve: false, cuff: 0x4a2a31, mat: skin, h: hh }), L: createHand(ctx, { side: -1, sleeve: false, cuff: 0x4a2a31, mat: skin, h: hh }) };
     group.add(hands.R.mesh, hands.L.mesh);
     const bird = createBird(ctx, { h: low ? 0.003 : 0.0025 }); group.add(bird.mesh); bird.mesh.scale.setScalar(1.25);
     const prop = createScaleProp(ctx); group.add(prop.group, prop.weight, prop.caseG);
@@ -108,7 +109,7 @@ export default {
     const actors = createGentleActors({
       hands, bird, prop, birdYaw: BIRD_YAW, birdPos: new V3(0, -0.007, 0.012), scaleP: new V3(0, 0.005, 0.006),
       caseWorld: () => CASE, frame: () => FRAME, refOffsets,
-      place: (nm, W, q) => { reach(arms[nm], W); hands[nm].placeWrist(W, q); },
+      place: (nm, W, q) => { reach(arms[nm], W); root.updateMatrixWorld(true); hands[nm].placeWrist(W, q, arms[nm].el.getWorldPosition(new V3())); },
     });
 
     function update(st, dur, cond, t, tl) {
@@ -128,7 +129,7 @@ export default {
       root.updateMatrixWorld(true);
       FRAME.O.copy(CR_LOCAL).applyQuaternion(benchQ).add(root.position); FRAME.Q.copy(frameQ);
       CASE.p.set(-0.12, PELVIS_Y + 0.108, 0.21).applyQuaternion(benchQ).add(root.position); CASE.q.copy(benchQ).multiply(new Q4().setFromAxisAngle(new V3(0, 1, 0), 0.3));
-      hk.person.blink(st); actors.update(st, tl, cond);
+      hk.person.gaze(st, 0, -0.3, 0.6); hk.person.blink(st); hk.person.face(0, 0.75); actors.update(st, tl, cond);   // eyes on the hands, an easy face: the same in both conditions
       hk.blob.position.set(root.position.x, 0.03, root.position.z); hk.blob.scale.setScalar(0.9);
     }
     if (typeof window !== 'undefined') window.__GF = { hk, hands, bird, prop, FRAME, arms, actors };

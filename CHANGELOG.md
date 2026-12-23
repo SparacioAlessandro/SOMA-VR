@@ -1,5 +1,58 @@
 # Changes
 
+## 0.15 (December 2026)
+
+Builds on 0.14 and contains it. Scripts, conditions, the six events and their times, 10 Hz sampling and the original scoring are unchanged.
+
+**Decisions of the investigator, now in the page**
+- **Primary orienting** counts the two bird calls and the chimes; the butterfly is exploratory. New JSON key `primaryOrienting` and column `orientingRole`. The earlier count is still exported under its old name.
+- **The bench is the main Gentleness scene**; "your own hands" is listed last, as an embodiment pilot. `meta.sceneRole` records it.
+
+**Hidden random condition with your own recordings**
+- Load two recordings and their two cue sheets at once. Each sheet must belong to its recording, script and condition. The condition is drawn for every session with equal probability, as before, but before the start, so that only one recording has to be kept in memory.
+- After a hidden session the results name the condition only on request.
+
+**Picture** (the same in both conditions of every scene)
+- Eyes move: small quick looks at fixed moments, down to the hands or the work, lids follow.
+- Hair has strands and a broken outline. The gardener's hair no longer comes through his hat.
+- **Faces rebuilt.** Each head has its own skin sheet with pores and wrinkles (before: about 60 x 90 pixels for a face). Eyebrows are drawn hair by hair on the skin instead of black strips. Irises, pupils and the shade under the lids are computed, with a moist glint; no more white slits when somebody looks down. Upper lashes, light stubble, natural lips, no red eye sockets, a gradual hairline, a little individual shape per person. The same in both conditions.
+- Bench: the face can be read in the shade.
+- River: the hands lie on the water and stir it instead of standing up out of it.
+- Backpack: cloth folds.
+
+**New check:** `pair.py`.
+
+## 0.14 (December 2026)
+
+Builds on 0.13. Scripts, conditions, randomisation, the six events and their times, 10 Hz sampling, outcome definitions and scoring are unchanged. All existing fields of the exports keep their names and meaning.
+
+**Measurement and timing**
+- **The deadline comes first.** A session that wakes up after its end presents nothing and records nothing more. Events and lines overdue by more than 2 s are listed as missed instead of being presented together. Before, a session frozen from 75 to 125 s played two events and a line at once and took a sample at 125 s.
+- **Completion** says whether an interruption affected the session (`meta.completion`); `completed` is unchanged.
+- **Provisional measures** next to the original ones (`source/measures.js`, JSON key `provisional`, separate CSV): nothing is counted across gaps or interruptions, an event can be "cannot tell", usable tracking time is reported.
+- **Butterfly:** the change of angle is split into what the head did and what the butterfly did: passive entry, active turn, following, moving away, time aligned against a still head. Orienting is summarised with and without it. The original score is unchanged.
+- **Recordings:** cue sheets are checked strictly (empty entries, lines piled up, contradictory actions, another recording, script, scene or condition). A new recording drops the old sheet. The page writes an empty sheet for a recording, with its identifier. The record holds planned and effective times of every action.
+- **Research mode** (`?strict=1`): starts only with a recording and a complete, matching cue sheet.
+- **Figures follow the audio clock** during recordings; the difference to the session clock is measured and saved.
+- **Fixed:** the diagnostics for the veranda pointed at a place beside the hand.
+- "Gaze diagnostics" are now called head-direction diagnostics. Columns are the same.
+
+**Headset**
+- **Guided headset test** (`?headsettest=1`): one press shows every scene in both conditions for 12 s and says which ones stutter.
+- The performance table keeps screen and headset, scenes, conditions and sessions apart and lists refresh rate, dropped frames, freezes and quality changes.
+
+**Picture**
+- Bench: wrists no longer break out of the sleeves, cuffs, a relaxed face, the lamp post no longer stands behind the head.
+- Mountain: padded straps that lie on the jacket, fists that hold them, clumps of grass out to 54 m.
+- River: wet cloth with an uneven waterline and shine, the surface gives way around the body and carries slow rings, he lies 4 cm deeper.
+- Garden: worked soil, water that breaks into drops and splashes, a larger wet patch; the packet and the cane rest on the thighs instead of floating or passing through a leg.
+- Hands: shade where an object touches the skin, natural nail edges.
+- All of these are the same in both conditions of a scene. `evidence/0.14/` has pictures, clips and the list of defects.
+
+**Cost.** On a computer without a graphics card, drawing takes about 2% longer than 0.13 (mean 1013 ms, SD 145 between scenes, against 993 ms, SD 174). This says nothing about frame rate in a headset.
+
+**New checks:** `measures.mjs`, `cues.mjs`, `tour.py`, `windows.py`; `ui.py` covers a frozen session.
+
 ## 0.13 (December 2026)
 
 Builds on 0.12. Scripts, conditions, randomisation, the six events and their times, 10 Hz sampling, outcome definitions and scoring are unchanged.

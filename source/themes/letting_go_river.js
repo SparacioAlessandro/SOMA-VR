@@ -95,7 +95,7 @@ export default {
     const MFOG = { color: new THREE.Color(0xc3d2de), near: 140, far: 3400 };
 
     /* ---------- The man ---------- */
-    const HK = createHiker(ctx, group, { person: 'wader' });
+    const HK = createHiker(ctx, group, { person: 'wader' }), _fd0 = new THREE.Vector3(), _fd1 = new THREE.Vector3(), _fq0 = new THREE.Quaternion(), _fq1 = new THREE.Quaternion();
     const { root, pelvis, chest, head, straps, pack, map, packet, blob, packBlob, applyPose, reach, gripPoint, feet, hands } = HK;
     straps.visible = false; pack.visible = false; map.visible = false; packet.visible = false;
     const BED = H(ACTOR.x, ACTOR.z);
@@ -146,8 +146,15 @@ export default {
       if (m.userData.uw) return; m.userData.uw = true; const prev = m.onBeforeCompile, pkey = m.customProgramCacheKey();
       m.onBeforeCompile = (sh, r) => {
         if (prev) prev(sh, r); sh.uniforms.uWetAll = wet;
-        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vUwY;').replace('#include <skinning_vertex>', '#include <skinning_vertex>\n vUwY = ( modelMatrix * vec4( transformed, 1.0 ) ).y;');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vUwY; uniform float uWetAll;').replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor.rgb *= 1.0 - 0.36 * max( uWetAll * 0.7, 1.0 - smoothstep( ' + (WL + 0.03).toFixed(3) + ', ' + (WL + 0.15).toFixed(3) + ', vUwY ) );\n' + UW);
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vUwY; varying vec3 vUwB;').replace('#include <skinning_vertex>', '#include <skinning_vertex>\n vUwB = position; vUwY = ( modelMatrix * vec4( transformed, 1.0 ) ).y;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vUwY; varying vec3 vUwB; uniform float uWetAll;').replace('#include <dithering_fragment>', `#include <dithering_fragment>
+          { // water climbs into the cloth in an uneven line, darkens it and gives it a shine of sky
+            float ed = 0.035 * sin( vUwB.x * 47.0 + 2.0 * sin( vUwB.z * 31.0 ) ) + 0.02 * sin( vUwB.z * 83.0 + vUwB.x * 29.0 );
+            float wetK = max( uWetAll * 0.85, 1.0 - smoothstep( ${(WL + 0.10).toFixed(3)}, ${(WL + 0.24).toFixed(3)}, vUwY + ed ) );
+            wetK *= 1.0 - 0.65 * smoothstep( 1.35, 1.8, gl_FragColor.r / max( gl_FragColor.b, 1e-3 ) );   // skin hardly darkens
+            gl_FragColor.rgb *= 1.0 - 0.42 * wetK; float fr = pow( 1.0 - clamp( dot( normalize( normal ), normalize( vViewPosition ) ), 0.0, 1.0 ), 3.0 );
+            gl_FragColor.rgb += wetK * ( 0.16 * fr + 0.05 * pow( max( 0.0, ( vec4( normalize( normal ), 0.0 ) * viewMatrix ).y ), 6.0 ) ) * vec3( 0.75, 0.86, 1.0 ); }
+` + UW);
       };
       m.customProgramCacheKey = () => pkey + 'uw' + WL;
       m.needsUpdate = true;
@@ -179,7 +186,7 @@ export default {
     const SIT = P({ tx: 0.32, hx: 0.1, thL: -1.15, thR: -1.0, kL: 1.15, kR: 1.0 });
     const FLOAT = P({ tx: 0.0, hx: -0.06, thL: -0.12, thR: -0.05, kL: 0.2, kR: 0.13 });
     const WADE = P({ tx: 0.1, hx: 0.06, thL: 0, thR: 0, kL: 0.06, kR: 0.06 });
-    const HP0 = 0.79, HP_WADE = 0.885, FLOAT_Y = WL - 0.05, FLOAT_TILT = -1.45;
+    const HP0 = 0.79, HP_WADE = 0.885, FLOAT_Y = WL - 0.09, FLOAT_TILT = -1.45;
 
     // the leg reaches from the hip to a world point for the ankle (any body attitude)
     const A_ = 0.45, B_ = 0.385, _h = new V3();
@@ -295,7 +302,7 @@ export default {
       // grip: hard while he holds on, softer, then open and loose
       if (Mi) { const g1 = lerp(lerp(0.46 + 0.1 * gust, 0.26, soft), 0.2, hands1), g2 = lerp(lerp(0.46 + 0.1 * gust, 0.26, soft), 0.2, hands2); pose.gR = lerp(g1, 0.3, lie); pose.gL = lerp(g2, 0.27, lie); pose.tL = pose.tR = lerp(0.12, 0.2, lie); pose.pR = ramp(t, 64.9, 66.7) * (1 - lie); pose.pL = ramp(t, 66.2, 68.0) * (1 - lie); }
       else { pose.gL = pose.gR = 0.95; pose.tL = pose.tR = 0.8; }
-      HK.person.blink(st, Mi ? 0.5 * ramp(t, 73.5, 76) : 0);   // floating: heavy, half-closed lids
+      HK.person.gaze(st, 0, 0, 1 - 0.7 * lie); HK.person.blink(st, Mi ? 0.5 * ramp(t, 73.5, 76) : 0);   // floating: heavy, half-closed lids
       HK.person.face(Mi ? (0.75 + 0.25 * gust) * hold * (1 - 0.6 * soft) : 0.4 * hold, Mi ? ramp(t, 71, 76) : 0);   // effort while he holds on, ease on the water; Orientation: effort while braced, then neutral
 
       if (!Mi && go > 0) {   // the hips ride at the height that puts the lower boot on the bed
@@ -336,6 +343,10 @@ export default {
           const g = reach(L, _a, 1, lie > 0.5 ? POLE_FL : POLE_ROCK);
           diag['gap' + L] = g; diag['hold' + L] = off <= 0 && adj < 0.02 ? 1 : 0;
           const tw = lerp(-0.9 * sd * (1 - off), 1.25 * sd, lie); hands[L].rotation.y = tw; hands[L].rotation.x = lerp(-0.35 * (1 - off), 0.12, lie); hands[L].updateMatrixWorld(true);
+          if (lie > 0) {   // floating: the hand lies along the surface instead of standing up out of it
+            const hd = hands[L], e = hd.matrixWorld.elements, dir = _fd0.set(-e[4], -e[5], -e[6]).normalize(), flat = _fd1.set(dir.x, -0.1, dir.z).normalize();
+            const an = Math.min(1.15, dir.angleTo(flat)) * lie; if (an > 1e-3) { hd.parent.getWorldQuaternion(_fq0); _fd1.crossVectors(dir, flat).normalize(); _fq1.setFromAxisAngle(_fd1, an); hd.quaternion.premultiply(_fq0.clone().invert().multiply(_fq1).multiply(_fq0)); hd.updateMatrixWorld(true); }
+          }
         }
         diag.phase = lie >= 1 ? 'float' : lift > 0 ? 'lift' : hands2 > 0 ? 'hand2' : hands1 > 0 ? 'hand1' : soft > 0 ? 'soften' : 'hold';
       } else {
@@ -360,7 +371,11 @@ export default {
       // around one that travels with it (the river itself does not change) ----
       chest.getWorldPosition(_a); pelvis.getWorldPosition(_b);
       PL.setSource(0, lerp(_a.x, _b.x, 0.4), lerp(_a.z, _b.z, 0.4), lerp(0.19, 0.24, lie), lerp(0.85 + 0.15 * gust, 0.1, ramp(t, 68.4, 72)));
+      // his hands and heels stir the surface a little as they drift
+      const li = Mi ? Math.max(0, (lie - 0.3) / 0.7) : 0; ['L', 'R'].forEach((h, k) => { gripPoint(h, _c); PL.setSource(2 + k, _c.x, _c.z, 0.045, 0.34 * li * (1 - Math.min(1, Math.abs(_c.y - WL) / 0.12))); }); feet.L.getWorldPosition(_c); PL.setSource(4, _c.x, _c.z, 0.05, 0.2 * li);
       wet.value = Mi ? lie : 0;
+      head.getWorldPosition(_a); feet.L.getWorldPosition(_b); feet.R.getWorldPosition(_c); _b.add(_c).multiplyScalar(0.5);   // how the surface meets him: along the body when he lies, round the waist when he stands
+      if (lie < 1) { chest.getWorldPosition(_c); _a.lerp(_c, 1 - lie); _b.lerp(_c, 1 - lie); } PL.setBody(_a.x, _a.z, _b.x, _b.z, lerp(0.2, 0.17, lie), 0.35 + 0.65 * lie);
       head.getWorldPosition(_c); diag.headY = _c.y; diag.tilt = tilt; for (const L of ['L', 'R']) { feet[L].getWorldPosition(_c); diag['foot' + L] = _c.y - H(_c.x, _c.z); }
       // contact shade on the bed under him, gone when he floats
       blob.visible = plant > 0.02 || !Mi; blob.position.set(_p.x, H(_p.x, _p.z) + 0.02, _p.z); blob.scale.set(0.9, 1, 0.8); blob.quaternion.identity(); blob.material.opacity = 0.5 * (Mi ? plant : 1);

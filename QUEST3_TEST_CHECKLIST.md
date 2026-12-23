@@ -2,6 +2,16 @@
 
 About 45 minutes with one headset. Nothing below has been tested on a real one yet.
 
+## The short way: 3 minutes
+
+1. In Meta Quest Browser open the page with `?headsettest=1` at the end of the address.
+2. Sit, look straight ahead, press **Start the headset test**. Every scene appears for 12 s in both conditions.
+3. Turn your head slowly to both sides and look at your lap now and then.
+4. Back on the page, read the result, note what felt wrong, save the table.
+5. If a scene is "too slow", repeat with `?headsettest=1&q=low`.
+
+The rest of this list is for a full check.
+
 ## Performance (open the page with `?diag=1`, then again with `?diag=1&q=low`)
 
 Diagnostic sessions are marked in the results: do not use them as study data.
@@ -37,4 +47,5 @@ Diagnostic sessions are marked in the results: do not use them as study data.
 - [ ] Taking the headset off and putting it on again is listed under "Recording check".
 - [ ] Leaving VR ends the session, and the files can be saved from the headset's browser.
 - [ ] With "Random, hidden" nothing on the page or in the headset names the condition before the results. The results do name it: the person who runs the session should not open them if they must stay blind.
+- [ ] Two recordings with "Random, hidden": the button changes from "Preparing the recording…" within a few seconds, also for 12-minute files, and the browser does not run out of memory.
 - [ ] One recording with its cue sheet: the key action comes with its words.

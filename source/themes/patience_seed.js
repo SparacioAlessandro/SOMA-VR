@@ -175,9 +175,12 @@ export default {
         for (let i = 0; i < NS; i++) for (let j = 0; j < NR; j++) { const a = i * NR + j, b = i * NR + (j + 1) % NR, c = a + NR, d = b + NR; idx.push(a, c, b, b, c, d); }
         const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(idx);
         const nrm = new Float32Array(pos.length); g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
-        const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xdfe9ee, roughness: 0.15, metalness: 0, transparent: true, opacity: 0.55, depthWrite: false }));
+        const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xdfe9ee, roughness: 0.15, metalness: 0, transparent: true, opacity: 0.3, depthWrite: false }));
         m.frustumCulled = false; m.visible = false; group.add(m); return m;
       })();
+      // the rose breaks the water into drops; where they land a few jump up again
+      const ND = 90, NJ = 18, drops = new THREE.InstancedMesh(new THREE.OctahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ color: 0xe6eff3, roughness: 0.1, transparent: true, opacity: 0.75, depthWrite: false }), ND + NJ);
+      drops.frustumCulled = false; drops.visible = false; group.add(drops); const _dm = new THREE.Object3D(), hsh = n => { const v = Math.sin(n * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); };
       // seed packet (paper, a simple picture of a sprout), measuring rule, three pegs, the seed, the string line
       const packet = (() => {
         const c = document.createElement('canvas'); c.width = 64; c.height = 96; const g = c.getContext('2d');
@@ -389,6 +392,7 @@ export default {
         pelvis.position.y = pelvisY;
         root.position.copy(ROOTP); root.rotation.y = YAW;
 
+        let propRest = 0;
         // ---------- hand targets per arm (defaults: palms on the thighs) ----------
         applyPose(pose); root.updateMatrixWorld(true);
         updateLegRest(pose, ROOTP);
@@ -401,7 +405,7 @@ export default {
         rule.position.copy(RULE_REST); rule.quaternion.copy(Q_FLAT);
         for (let i = 0; i < 3; i++) { _m.compose(PEG_REST[i], Q_PEG_LYING, ONE); pegs.setMatrixAt(i, _m); }
         pegs.instanceMatrix.needsUpdate = true;
-        seed.visible = false; hole.visible = false; wet.visible = false; line.visible = false; stream.visible = false; taps.visible = false;
+        seed.visible = false; hole.visible = false; wet.visible = false; line.visible = false; stream.visible = drops.visible = false; taps.visible = false;
         seedling.quaternion.copy(Q_SEEDLING);
         let canPos = _canP.copy(CAN_REST), canTilt = 0, canHeld = 0;
 
@@ -458,10 +462,13 @@ export default {
           {
             const P = M ? packet : rule, k = seg(u, 0.372, 0.386);
             if (u > 0.366) {
-              _a2.copy(legRest.L); _a2.y -= 0.035;                                  // the prop lies on the thigh under the palm
+              // the packet lies on the sloping thigh, the cane across both; the open hand rests on it
+              const sT = Math.sin(th), cT = Math.cos(th), nT = _nT.set(-F.x * cT, sT, -F.z * cT); if (nT.y < 0) nT.negate();
+              _a2.copy(legRest.L); if (!M) _a2.lerp(legRest.R, 0.5); _a2.addScaledVector(nT, M ? -0.03 : -0.022);
+              const xT = _xT.set(-F.x * sT, -cT, -F.z * sT); if (M) _qT.setFromRotationMatrix(_mT.makeBasis(_zT.crossVectors(nT, xT), nT, xT)); else _qT.setFromRotationMatrix(_mT.makeBasis(_zT.set(F.z, 0, -F.x).normalize(), nT, _yT.crossVectors(_zT, nT)));
               P.position.copy(M ? PACKET_REST : RULE_REST).lerp(_a2, k); P.position.y += 0.08 * 4 * k * (1 - k);
-              P.quaternion.copy(M ? Q_PACKET : Q_FLAT).slerp(M ? Q_PK_THIGH : Q_RULE_THIGH, k);
-              _a3.copy(P.position); _a3.y += 0.03; if (!M) _a3.addScaledVector(_a6.set(1, 0, 0).applyQuaternion(P.quaternion), -0.22 * (1 - k));   // C: takes the rule by its end
+              P.quaternion.copy(M ? Q_PACKET : Q_FLAT).slerp(_qT, k);
+              _a3.copy(P.position); _a3.y += 0.03; if (!M) { _a4.copy(legRest.L).addScaledVector(nT, 0.004); _a3.addScaledVector(_a6.set(1, 0, 0).applyQuaternion(P.quaternion), -0.22 * (1 - k)).lerp(_a4, k); } propRest = k;   // C: takes the rule by its end
               tL.lerp(_a3, seg(u, 0.366, 0.372));
             }
           }
@@ -479,7 +486,7 @@ export default {
             canPos.copy(CAN_REST).lerp(aim, lift); canPos.y = lerp(0, aim.y, lift) + 0.06 * 4 * lift * (1 - lift);
           }
           // wet patch: grows while the water lands, then stays (both arms)
-          if (uw > 0.322) { const k = seg(uw, 0.322, 0.345); wet.visible = true; wet.position.copy(S).setY(SOIL + 0.0025); wet.scale.setScalar(0.03 + 0.07 * k); wet.material.opacity = 0.55 * Math.min(1, k * 3); }
+          if (uw > 0.322) { const k = seg(uw, 0.322, 0.345); wet.visible = true; wet.position.copy(S).setY(SOIL + 0.0025); wet.scale.set(0.04 + 0.13 * k, 1, 0.035 + 0.105 * k); wet.material.opacity = 0.55 * Math.min(1, k * 3); }
         }
         pegs.instanceMatrix.needsUpdate = true; placeArms(rt, tl, u, vis && !M);
         // can pose
@@ -497,7 +504,7 @@ export default {
           hy = Math.max(-1, Math.min(1, hy)); hx = Math.max(-0.4, Math.min(0.75, hx));   // the torso does the rest of a steep look down (no sideways roll)
           head.rotation.set(hx + pose.br * 0.45, hy, 0);
         }
-        fingers.L.visible = fingers.R.visible = false; ext.L = vis && tipL; ext.R = vis && tipR; hk.person.grip.L = tipL ? 0.18 : 0.62; hk.person.grip.R = tipR ? 0.18 : 0.62; hk.person.blink(rt);
+        fingers.L.visible = fingers.R.visible = false; ext.L = vis && tipL; ext.R = vis && tipR; hk.person.grip.L = tipL ? 0.18 : 0.62 - 0.36 * propRest; hk.person.grip.R = tipR ? 0.18 : 0.62; hk.person.gaze(rt, 0, -0.16, 0.8); hk.person.blink(rt); hk.person.face(0, 0.55);
         lastGap.L = tipL ? reachTip('L', tL, 1, POLE_TIP) : reach('L', tL, 1, canHeld > 0 ? CAN_POLE : POLE_REST);
         lastGap.R = tipR ? reachTip('R', tR, 1, POLE_TIP) : reach('R', tR, 1, POLE_REST);
         root.updateMatrixWorld(true);
@@ -509,6 +516,7 @@ export default {
         // contact shadow
         blob.position.set(K.x - F.x * 0.12, 0.028, K.z - F.z * 0.12); blob.rotation.y = YAW; blob.scale.set(0.75, 1, 0.95);
       }
+      const _nT = new V3(), _xT = new V3(), _yT = new V3(), _zT = new V3(), _qT = new THREE.Quaternion(), _mT = new THREE.Matrix4();
       const CAN_POLE = [0.35, -1, 0.1], POLE_TIP = [0.6, -0.6, -0.3], POLE_REST = [0.7, -0.5, -0.4], _hd = new V3(), _tL = new V3(), _tR = new V3(), _canP = new V3(), _a1 = new V3(), _a2 = new V3(), _a3 = new V3(), _a4 = new V3(), _a5 = new V3(), _a6 = new V3();
       // packet: lifted from the soil (0.074-0.082), tipped to let one seed out (0.084-0.097), put back (0.138-0.148)
       function packetPose(u) {
@@ -561,7 +569,17 @@ export default {
             nrm.array[k] = nx; nrm.array[k + 1] = ny; nrm.array[k + 2] = nz;
           }
         }
-        pos.needsUpdate = true; nrm.needsUpdate = true; stream.visible = head > tail;
+        pos.needsUpdate = true; nrm.needsUpdate = true; stream.visible = drops.visible = head > tail;
+        const sec = u * 120, px = -_d.z, pz = _d.x, pl = Math.hypot(px, pz) || 1;
+        for (let i = 0; i < ND; i++) {   // each drop keeps its own small direction, so the spray widens on the way down
+          const f = (i / ND + sec / tl * 1.0 + hsh(i) * 0.02) % 1, on = f >= tail && f <= head, t = tl * f, a = hsh(i + 200) * 6.283, w = Math.sqrt(hsh(i + 400)) * 0.036 * (0.12 + 0.88 * f), sx = Math.cos(a) * w * px / pl, sz = Math.cos(a) * w * pz / pl;
+          const vy = _d.y - 9.8 * t; _dm.position.set(_o.x + _d.x * t + sx, _o.y + _d.y * t - 4.9 * t * t + Math.sin(a) * w * 0.6 * (1 - f), _o.z + _d.z * t + sz); _dm.scale.set(0.0016, 0.0016, on ? 0.0075 : 1e-6); _w.set(_d.x, vy, _d.z).add(_dm.position); _dm.lookAt(_w); _dm.updateMatrix(); drops.setMatrixAt(i, _dm.matrix);
+        }
+        for (let i = 0; i < NJ; i++) {
+          const q = (sec * 3.1 + hsh(i + 50)) % 1, n = Math.floor(sec * 3.1 + hsh(i + 50)), a = hsh(n * 7 + i) * 6.283, v = 0.12 + 0.12 * hsh(n * 3 + i), up = 0.55 + 0.35 * hsh(n + i * 5), t = q * up / 4.9;
+          _dm.position.set(_o.x + _d.x * tl + Math.cos(a) * (0.012 + v * t), SOIL + 0.004 + Math.max(0, up * t - 4.9 * t * t), _o.z + _d.z * tl + Math.sin(a) * (0.012 + v * t)); _dm.rotation.set(0, 0, 0); _dm.scale.setScalar(head >= 1 && tail <= 0 ? 0.0019 : 1e-6); _dm.updateMatrix(); drops.setMatrixAt(ND + i, _dm.matrix);
+        }
+        drops.instanceMatrix.needsUpdate = true;
         lastGap.land = _w.set(_o.x + _d.x * tl, SOIL, _o.z + _d.z * tl).distanceTo(S);
       }
       return { update, root, dev: () => ({ CAN_REST, root, lastGap, POSE, K, F, RT, S, STAKES, can, packet, rule, pegs, tips, seed, hands, feet, pelvis, head, tipPoint, gripPoint, stats: hk.stats, W }) };

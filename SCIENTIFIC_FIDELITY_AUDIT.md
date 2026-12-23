@@ -1,4 +1,4 @@
-# Scientific fidelity audit, SOMA-VR 0.13
+# Scientific fidelity audit, SOMA-VR 0.15
 
 For the principal investigator. Every script that the prototype plays was read next to the moments it is played with (120 s
 sessions; line times are planned caption times). Scripts, events, scoring, randomisation and session lengths were not changed.
@@ -7,11 +7,14 @@ They are not control versions of Letting Go, Gentleness, Patience or Acceptance.
 difference between conditions comes from the theme and not from the scenery.
 The judgements below are a design review by the developer (an AI assistant). Whether participants read the scenes this way needs a pilot.
 
+## Decided
+
+- **Orienting (23 December 2026).** Primary: the three sources that stay where they are (two bird calls, chimes), with the original rule. Exploratory: the butterfly. It flies from 68 degrees on the right to within 6 degrees of straight ahead, so a person who never moves was counted as "oriented"; with the head on the hands (own hands, veranda) it is never reached. It separated scenes, not people. The old count is still exported.
+- **Gentleness (23 December 2026).** The bench is the main version. The own-hands version is for a separate embodiment pilot: a living bird in one's own hands may bring affection by itself, and its hands move during the last scored bird call.
+
 ## Decisions needed from you
 
-0. **The butterfly counts as "oriented" without any head movement.** It starts 68 degrees to the right and flies to within 6 degrees of straight ahead. The rule (within 30 degrees of the source during the window)
-   is therefore met by a person who never moves. Looking down at the hands (own hands, veranda), the head stays more than 50 degrees away and it is never met. So this event separates scenes, not attention.
-   It has been so in earlier versions too. Nothing was changed. Options: leave it out of the orienting count, or require head movement towards it. This needs your decision before the outcomes are preregistered.
+0. **Interruptions.** The original measures count a head movement that happened while nothing was recorded (example: 97.5 degrees and an "orientation" after 5.5 s without data). They stay as they are. Please decide whether the provisional measures (`RULES` in `source/measures.js`: gap 0.5 s, 95% of the window, onset known within 0.3 s) become the primary ones, before preregistration.
 1. **River, water and danger.** The scene now shows what the script says: fast water, a struggle, lying back. Please confirm that a man
    chest-deep in a current is acceptable for your participants, and consider screening for fear of water. He is never submerged and never looks panicked.
 2. **River, moving figure.** He drifts from 19 degrees right to 28 degrees left of centre and stays 7 to 15 m away, in both arms. Following
@@ -19,7 +22,8 @@ The judgements below are a design review by the developer (an AI assistant). Whe
 3. **Opening the Senses is not a SOMA script.** Its two placeholder scripts tell people where to look (see below). It should not be used for
    head-orientation outcomes until it has a proper script pair.
 4. **Synchronization.** Its script speaks of a flock and of gears; the scene shows three bamboo tippers brought into one rhythm. Please confirm this image, or name another.
-5. **Orientation on the mountain** now has a light day pack instead of the heavy one. This removes the burden from a theme that has none, and makes the two walkers differ in load and posture from the start.
+5. **Orientation on the mountain** now has a light day pack instead of the heavy one. This removes the burden from a theme that has none, and makes the two walkers differ in load and posture from the start (0.4% of the picture on average, 0.1 to 0.15% during the climb).
+   Alternative, not built because it changes a condition: both carry the same middle-sized pack until the stop; one takes it off, the other opens it for the map. More alike, but the script's "heavy" would show less.
 
 ## River: Letting Go (SOMA-M-T05B) and Orientation (SOMA-C-T05B)
 
@@ -76,7 +80,7 @@ The judgements below are a design review by the developer (an AI assistant). Whe
 - **Changes.** The courtyard is richer (raked gravel, sedge, leafy shrubs) and the lap realistic, the same in both conditions. Hand, stone, recorder and timing unchanged.
 - **Note.** A raked courtyard garden may suggest Zen practice to some participants, in both conditions. It was already the setting before this version.
 - **Remaining limits.** The hand is animated, not tracked, so participants see "their" hand move without moving it.
-- **Possible confounds.** The hand opens during the butterfly event (49.2 to 61.2 s) in both arms and competes with it for gaze. Moving it would break the match with the narration. The control's record button is held with the same grip, but nothing in its script mentions tension.
+- **Possible confounds.** The hand opens during the butterfly event (49.2 to 61.2 s) in both arms and competes with it for attention. Moving it would break the match with the narration. The control's record button is held with the same grip, but nothing in its script mentions tension.
 
 ## Opening the Senses (placeholder scripts)
 
@@ -103,17 +107,53 @@ An imagined participant keeps the head exactly on the main figure for 120 s; the
 | Garden | 5.6 to 6.0 | 27 to 34 | 25 / 25 | butterfly; second bird already in view |
 | Bench | 2.2 | -38 | 0 / 0 | butterfly |
 | Own hands | 0.5 | 0 to 2 | 2 / 1 | none |
-| Veranda | 0.6 | 0 | 0 / 0 | none |
+| Veranda | 0.4 to 0.5 | 1 to 7 | 15 / 16 | none |
 
 Luminance and contrast of the picture agree between arms within 0.002 and 0.01 in all scenes. In the own-hands scene the figure fills 15.8% (SD 1.5) against 14.5% (SD 2.1) of the picture and the bird stands out a little more than the scale. That difference is the animal itself; matching it further would mean hiding the bird. The bench version avoids it.
-**Veranda, hand opening during the butterfly.** Eyes on the hand mean a head about 49 degrees down; the butterfly never comes within 50 degrees of that direction. A participant absorbed in the opening hand will miss it, equally in both arms. Compare this event between arms only, never between scenes.
+**Veranda, hand opening during the butterfly.** With the head on the hand, the butterfly never comes closer than 37 degrees (0.13 gave a wrong figure here: its reference point lay beside the hand). A participant absorbed in the opening hand will miss it, equally in both arms. Compare this event between arms only, never between scenes.
 The page saves the same angles for each real session as a separate diagnostics file.
+
+## Differences between the conditions over time (`tools/test/windows.py`)
+
+One value for the whole session hides when the difference happens. These tables look at each event window (120 s sessions, sampled every 1.5 s; all values in `evidence/0.14/condition_differences.csv`).
+
+Share of the picture that differs between the conditions, per cent:
+
+| Scene | Whole session, mean (SD) | Bird 1 | Breeze | Butterfly | Cloud | Chimes | Bird 2 |
+|---|---|---|---|---|---|---|---|
+| Mountain | 0.40 (0.30) | 0.10 | 0.15 | 0.34 | 0.59 | 0.51 | 0.75 |
+| River | 0.52 (0.19) | 0.65 | 0.65 | 0.65 | 0.65 | 0.39 | 0.25 |
+| Garden | 0.17 (0.10) | 0.23 | 0.06 | 0.16 | 0.16 | 0.16 | 0.16 |
+| Bench | 0.33 (0.32) | 0.23 | 0.19 | 0.65 | 0.24 | 0.21 | 1.11 |
+| Own hands | 6.84 (3.40) | 6.02 | 5.44 | 9.92 | 5.73 | 5.60 | 16.02 |
+| Veranda | 0.88 (0.41) | 1.11 | 1.66 | 0.88 | 0.58 | 0.55 | 0.55 |
+
+Visible movement (change of luminance within 0.2 s, x 1000), mindfulness / control:
+
+| Scene | Bird 1 | Breeze | Butterfly | Cloud | Chimes | Bird 2 |
+|---|---|---|---|---|---|---|
+| Mountain | 0.24 / 0.23 | 0.18 / 0.18 | 0.05 / 0.04 | 0.03 / 0.05 | 0.01 / 0.04 | 0.47 / 0.46 |
+| River | 0.04 / 0.03 | 0.06 / 0.03 | 0.04 / 0.02 | 0.20 / 0.27 | 0.13 / 0.08 | 0.05 / 0.03 |
+| Garden | 0.14 / 0.14 | 0.07 / 0.08 | 0.03 / 0.03 | 0.03 / 0.04 | 0.02 / 0.02 | 0.03 / 0.02 |
+| Bench | 0.04 / 0.03 | 0.03 / 0.03 | 0.04 / 0.08 | 0.04 / 0.04 | 0.03 / 0.03 | 0.10 / 0.13 |
+| Own hands | 0.86 / 0.83 | 0.64 / 0.47 | 1.73 / 3.57 | 1.16 / 1.07 | 0.48 / 0.41 | 6.34 / 8.70 |
+| Veranda | 0.20 / 0.20 | 0.39 / 0.42 | 0.73 / 0.72 | 0.28 / 0.29 | 0.50 / 0.50 | 0.44 / 0.45 |
+
+What this shows:
+
+- **Own hands, second bird call (scored).** The free hand is moving (stroking the bird, or taking the weight away) just when the call comes. 16% of the picture differs and the control moves more. This is the largest competition with a scored event in the set. Moving the action or the event would break either the script or the schedule. This is one reason why the bench is now the main version.
+- **Own hands and bench, butterfly.** The control moves about twice as much (the weight is placed). The butterfly has its own movement, one more reason to treat it separately.
+- **River, chimes.** The figures lie and stand 4 degrees apart; the floating man moves a little more.
+- **Mountain, garden, veranda.** The conditions stay close in every window. In the mountain scene the man crosses the view during both bird calls, equally fast in both conditions (2.9 and 3.7 degrees per second).
+- Luminance never differs by more than 1%, contrast by more than 0.014, mean colour by more than 1.5 of 255 steps. Sound is the same recording at the same level; only the narration differs.
+
+Not avoidable without changing a script, and therefore for your approval: a living animal against an instrument; lying against standing in the river; a heavy against a light pack; relief in the face of the mindfulness figures only.
 
 ## Sounds considered and left out
 
 Footsteps, clothing, the pouring can and hand contact would be the only sounds that come from the figure. They would draw the head to him, overlap with the scored bird calls and chimes, and differ between conditions (a bag set down against a map unfolded). They were left out on purpose. Water and wind are the same recordings at the same level in both arms.
 
-## How alike are the arms? (`tools/test/match.py`, figures for 0.13)
+## How alike are the arms? (`tools/test/match.py`, figures for 0.13; the table above is newer)
 
 Share of the picture in per cent, seen from the seat in a 60 degree view, 40 moments of a 120 s session, mean (SD over moments). "Movement" is what changes within
 0.2 s through the actor or object alone (water, clouds and grass are held still). Descriptive only; the size of a difference in the picture does not say how much it matters to a viewer.

@@ -403,6 +403,14 @@ export default {
         tnt.push((0.08 + patch * 0.06 + dry * 0.11) * k, (0.15 + patch * 0.05 + dry * 0.025) * k, (0.03 + 0.015 * r()) * k); n++;
       }
       ctx.tufts(group, { off, shp, tnt }, { every: 2, height: 1.35 });
+      // coarser clumps further out, so the meadow does not turn into a smooth lawn beyond the first metres
+      const o2 = [], s2 = [], t2 = [], NF = LOW ? 500 : 1500; let m = 0;
+      for (let t = 0; t < NF * 6 && m < NF; t++) {
+        const a = (r() - 0.5) * 2.7, d = 12 + 42 * Math.pow(r(), 1.25), x = Math.sin(a) * d, z = -Math.cos(a) * d, tn = trailNear(x, z); if (tn.d < 0.9 || rockHit(x, z)) continue;
+        const cl = fbm(nB, x * 0.16 + 21, z * 0.16 + 5, 4096, 2); if (cl < 0.47 && r() < 0.8) continue; const y = H(x, z), k = 0.8 + r() * 0.5, dry = smooth((fbm(nA, x * 0.05 + 3, z * 0.05 + 9, 4096, 3) - 0.45) / 0.25) * 0.7, far = d / 30;
+        o2.push(x, y, z); s2.push(0.03 + 0.02 * far, (0.1 + r() * 0.12) * (0.9 + 0.5 * far), r() * Math.PI, r() * 6.28); t2.push((0.085 + dry * 0.11) * k, (0.145 + dry * 0.03) * k, 0.035 * k); m++;
+      }
+      ctx.tufts(group, { off: o2, shp: s2, tnt: t2 }, { every: 1, height: 1.3, width: 0.75 });
       // flowers: gentian blue, yellow, white, pink, violet
       const FC = [0x3f62d8, 0xf0c22a, 0xf4f1ea, 0xd85a9e, 0x8a62d0, 0xf0c22a].map(c => new THREE.Color(c));
       const nf = Math.round(1900 * LEAF), im = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.045, 0.045).rotateX(-Math.PI / 2), stdMat({ map: T.flower, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.6 }), nf);
@@ -585,7 +593,7 @@ export default {
       let wornAt = 0;   // remembered worn transform for the roll-off
       const WORN_P = new V3(), WORN_Q = new THREE.Quaternion(), ROLL_P = new V3(), ROLL_Q = new THREE.Quaternion(), PIV = new V3();
       // fists on the shoulder straps while carrying
-      const strapHands = w => { if (w <= 0) return; reach('L', LW(0.118, 0.1, 0.178, _a), w); reach('R', LW(-0.118, 0.1, 0.178, _b), w); };
+      const strapHands = w => { if (w <= 0) return; reach('L', LW(0.132, 0.1, 0.192, _a), w); reach('R', LW(-0.132, 0.1, 0.192, _b), w); };
       // plant the boots: re-solve both hips for the knee bend so each ankle stays where it stood; the hips move back
       // by `back` (the caller moves the root forward by the same amount) to keep the weight over the feet
       const FWD0 = footFwd(HEAVY.thL, HEAVY.kL);
@@ -630,7 +638,7 @@ export default {
       function controlHands(c) {
         const u = c.u; let open = -1, yaw = 0, pk = 0, wL = 0, wR = 0, ptR = 0;   // pk: packet in the right hand
         const tR = SV[9].set(0, 0, 0), tL = SV[10].set(0, 0, 0);
-        const sL = LW(0.118, 0.1, 0.178, SV[11]), sR = LW(-0.118, 0.1, 0.178, SV[12]), pocket = pocketW(SV[13]);
+        const sL = LW(0.132, 0.1, 0.192, SV[11]), sR = LW(-0.132, 0.1, 0.192, SV[12]), pocket = pocketW(SV[13]);
         const front = LW(-0.04, -0.06, 0.3, SV[14]), frontL = LW(0.05, -0.06, 0.3, SV[15]);
         if (c.ph === 'out' || c.ph === 'seat') {
           const q = c.ph === 'out' ? u : 0.08 + 0.5 * clamp01(u / 3.0);   // seated: the same steps in about 3 s
@@ -726,8 +734,9 @@ export default {
         pose.br += breath(rt, tl, Mi);
         if (seat === 0) { const ta = Math.atan(grade); pose.aL = (pose.aL || 0) + ta; pose.aR = (pose.aR || 0) + ta; }   // soles follow the slope
         if (heave) { pose.tx -= 0.12 * heave; pose.kL += 0.25 * heave; pose.kR += 0.25 * heave; pose.sLz += 0.08 * heave; pose.sRz -= 0.08 * heave; }
-        person.blink(rt);
+        person.gaze(rt, 0, -0.08); person.blink(rt);
         { const ff = st / dur; person.face(Mi ? 0.6 * (1 - smooth((ff - 0.5) / 0.05)) + 0.3 * smooth((ff - 0.505) / 0.01) * (1 - smooth((ff - 0.545) / 0.02)) : 0, Mi ? 0.8 * smooth((ff - 0.575) / 0.05) : 0); }   // the load shows in his face until it is down
+        if (packMode === 'worn' && strapW > 0) { pose.gL = lerp(0.5, 0.85, strapW); pose.gR = pose.gL; pose.tL = pose.tR = 0.55; }   // fists round the straps
         applyPose(pose);
         if (sitA >= 0) { _p.lerp(STAND_S, sitA); _p.lerp(SEAT, seat); }
         const gY = sitA >= 0 ? lerp(trailY(d), H(_p.x, _p.z), sitA) : trailY(d);
@@ -808,8 +817,8 @@ export default {
             }
           }
           // --- the hands (targets in world space) ---
-          const tStrapL = LW(0.118, 0.1, 0.178, SV[0]), tStrapR = LW(-0.118, 0.1, 0.178, SV[1]);
-          const tSternL = LW(0.035, 0.12, 0.19, SV[2]), tSternR = LW(-0.035, 0.12, 0.19, SV[3]);
+          const tStrapL = LW(0.132, 0.1, 0.192, SV[0]), tStrapR = LW(-0.132, 0.1, 0.192, SV[1]);
+          const tSternL = LW(0.04, 0.12, 0.205, SV[2]), tSternR = LW(-0.04, 0.12, 0.205, SV[3]);
           const tBeltL = PW(0.04, 0.07, 0.175, SV[4]), tBeltR = PW(-0.04, 0.07, 0.175, SV[5]);
           const loopW = loopOf(pack.position, pack.quaternion, SV[6]);
           const tL = SV[7].set(0, 0, 0), tR = SV[8].set(0, 0, 0);
@@ -849,7 +858,7 @@ export default {
         lastHands.handL = handL; lastHands.handR = handR;
       }
       const lastHands = { handL: 0, handR: 0 };
-      return { update, root, pack, dev: () => ({ lightPack: () => dayPack.visible, DP, hD, MARK, GROUND_P, GROUND_Q, lD, fD, H, trailY, ARC, root, pack, packBlob, gripPoint, HAUL, clearance, lastHands, feet, hands }) };
+      return { update, root, pack, dev: () => ({ chest, lightPack: () => dayPack.visible, DP, hD, MARK, GROUND_P, GROUND_Q, lD, fD, H, trailY, ARC, root, pack, packBlob, gripPoint, HAUL, clearance, lastHands, feet, hands }) };
     })();
 
     /* ---------- Per-frame: fog for the mountain air while this place is shown ---------- */

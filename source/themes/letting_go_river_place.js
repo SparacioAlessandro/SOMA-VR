@@ -415,6 +415,7 @@ export function buildPlace(ctx, group) {
   const SRC_N = 12, srcU = []; for (let i = 0; i < SRC_N; i++) srcU.push(new THREE.Vector4(0, 0, 0, 0));
   const N_STATIC = Math.min(staticSrc.length, 7);
   for (let i = 0; i < N_STATIC; i++) srcU[5 + i].set(...staticSrc[i]);
+  const bodyU = { value: new THREE.Vector4(0, 0, 0, 0) }, bodyK = { value: new THREE.Vector2(0.2, 0) };   // the line of the body in the surface, its half width and strength
   let water;
   {
     const xs = []; { let x = -210; while (x < 230) { xs.push(x); const ax = Math.abs(x - 1.5); x += (ax < 30 ? 0.45 : ax < 80 ? 1.2 : 3) / Math.max(1, 0.6 * Math.abs(zcd(x))); } }
@@ -438,7 +439,7 @@ export function buildPlace(ctx, group) {
     g.setIndex(idx); g.computeBoundingSphere();
     stats.waterTris = idx.length / 3;
     const wm = stdMat({ color: 0xffffff, roughness: 0.15, metalness: 0, transparent: true, depthWrite: false, envMapIntensity: 0.5 });
-    const uni = { uTime: ctx.U.time, uV: { value: V_REF }, uNrm: { value: waterNrm }, uFoam: { value: foamTex }, uSrc: { value: srcU } };
+    const uni = { uTime: ctx.U.time, uV: { value: V_REF }, uNrm: { value: waterNrm }, uFoam: { value: foamTex }, uSrc: { value: srcU }, uBody: bodyU, uBodyK: bodyK };
     wm.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, uni);
       sh.vertexShader = sh.vertexShader
@@ -446,7 +447,7 @@ export function buildPlace(ctx, group) {
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n vFlow = aFlow; vDepth = aDepth; vDir = aDir; vWP = ( modelMatrix * vec4( position, 1.0 ) ).xyz;');
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>
-          uniform float uTime; uniform float uV; uniform sampler2D uNrm; uniform sampler2D uFoam; uniform vec4 uSrc[ ${SRC_N} ];
+          uniform float uTime; uniform float uV; uniform sampler2D uNrm; uniform sampler2D uFoam; uniform vec4 uSrc[ ${SRC_N} ]; uniform vec4 uBody; uniform vec2 uBodyK;
           varying vec2 vFlow; varying float vDepth; varying vec2 vDir; varying vec3 vWP;
           float gFoam; vec2 gSlope;
           // foam and surface slope around one source (a leg, a stone, the staff): a bow on the upstream side, a ring
@@ -489,12 +490,17 @@ export function buildPlace(ctx, group) {
           diffuseColor.a = max( max( mix( 0.06, 0.98, dk ), fres * 0.9 * smoothstep( 0.0, 0.3, vDepth ) ), 0.42 * smoothstep( 0.1, 0.4, vDepth ) );   // clear and shallow: the gravel bed shows
           diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.86, 0.88, 0.86 ), foam * 0.85 );
           diffuseColor.a = max( diffuseColor.a, foam * 0.85 );
+          { vec2 ab = uBody.zw - uBody.xy, ap = vWP.xz - uBody.xy; float tt = clamp( dot( ap, ab ) / max( dot( ab, ab ), 1e-4 ), 0.0, 1.0 ), bd = length( ap - ab * tt ) - uBodyK.x;
+            diffuseColor.rgb *= 1.0 - 0.55 * min( 1.0, uBodyK.y * 1.5 ) * exp( - max( bd, 0.0 ) * 9.0 ) * step( 0.0001, uBodyK.y ); }   // its reflection and shade close to it
           diffuseColor.a *= smoothstep( 0.0, 0.16, vDepth + 0.035 * ( fm2 - 0.4 ) );   // the edge thins out unevenly over wet gravel`)
         .replace('#include <normal_fragment_maps>', `
           vec2 ua = vec2( ( vFlow.x - uTime * uV ) * 0.12, vFlow.y * 0.42 );
           vec2 ub = vec2( ( vFlow.x - uTime * uV * 1.12 ) * 0.15 + 0.37, vFlow.y * 0.48 + 0.21 );
           vec3 n1 = texture2D( uNrm, ua ).xyz * 2.0 - 1.0, n2 = texture2D( uNrm, ub ).xyz * 2.0 - 1.0;
-          vec2 sl = ( n1.xy * vec2( 0.16, 0.3 ) + n2.xy * vec2( 0.1, 0.2 ) ) * ( 0.35 + 0.65 * smoothstep( 0.05, 0.5, vDepth ) ) * mix( 1.0, 0.4, smoothstep( 4.0, 12.0, length( vViewPosition ) ) ) ; float qk = smoothstep( 0.16, 0.6, length( vDir ) ); sl *= 0.4 + 0.75 * qk; vec2 q3 = texture2D( uNrm, vWP.xz * vec2( 0.17, 0.23 ) + uTime * vec2( 0.011, 0.007 ) ).xy + texture2D( uNrm, vWP.zx * vec2( 0.29, 0.21 ) - uTime * vec2( 0.006, 0.013 ) ).xy - 1.0; sl += ( 1.0 - qk ) * 0.11 * q3; sl += gSlope;   // calmer far away: less crawl at grazing angles
+          vec2 sl = ( n1.xy * vec2( 0.16, 0.3 ) + n2.xy * vec2( 0.1, 0.2 ) ) * ( 0.35 + 0.65 * smoothstep( 0.05, 0.5, vDepth ) ) * mix( 1.0, 0.4, smoothstep( 4.0, 12.0, length( vViewPosition ) ) ) ; float qk = smoothstep( 0.16, 0.6, length( vDir ) ); sl *= 0.4 + 0.75 * qk; vec2 q3 = texture2D( uNrm, vWP.xz * vec2( 0.17, 0.23 ) + uTime * vec2( 0.011, 0.007 ) ).xy + texture2D( uNrm, vWP.zx * vec2( 0.29, 0.21 ) - uTime * vec2( 0.006, 0.013 ) ).xy - 1.0; sl += ( 1.0 - qk ) * 0.11 * q3; { // the body presses the surface down and sends out slow, low rings
+            vec2 ab = uBody.zw - uBody.xy, ap = vWP.xz - uBody.xy; float tt = clamp( dot( ap, ab ) / max( dot( ab, ab ), 1e-4 ), 0.0, 1.0 ); vec2 dv = ap - ab * tt; float bd = length( dv ) - uBodyK.x;
+            if ( bd < 1.6 && uBodyK.y > 0.0 ) { float q = max( bd, 0.0 ); sl += normalize( dv + 1e-4 ) * uBodyK.y * ( 0.10 * exp( - q * 13.0 ) + 0.075 * sin( q * 24.0 - uTime * 2.6 ) * exp( - q * 2.3 ) ); } }
+          sl += gSlope;   // calmer far away: less crawl at grazing angles
           vec2 Fw = normalize( vDir ), Pw = vec2( -Fw.y, Fw.x );
           vec3 nW = normalize( vec3( sl.x * Fw.x + sl.y * Pw.x, 1.0, sl.x * Fw.y + sl.y * Pw.y ) );
           normal = normalize( ( viewMatrix * vec4( nW, 0.0 ) ).xyz );`);
@@ -507,9 +513,10 @@ export function buildPlace(ctx, group) {
   bMesh.updateMatrixWorld(true);
   const boulderAt = (x, z) => { bRay.set(new V3(x, WL + 3, z), new V3(0, -1, 0)); const h = bRay.intersectObject(bMesh)[0]; return h ? { y: h.point.y, n: h.face.normal.clone() } : null; };
   const boulderInside = p => { bRay.set(p, new V3(0.0123, 1, 0.0071).normalize()); return bRay.intersectObject(bMesh).length % 2 === 1; };
+  const setBody = (ax, az, bx, bz, r, k) => { bodyU.value.set(ax, az, bx, bz); bodyK.value.set(r, k); };
   const setSource = (i, x, z, r, w) => { srcU[i].set(x, z, r, w); };
 
   // the river sounds from the water in front of the seat
   const ambience = { water: new V3(0.5, WL + 0.3, -6.5), waterGain: 1.05, more: [{ pos: new V3(BOULDER.x, WL + 0.25, BOULDER.z + 0.6), gain: 1.0, rate: 0.86, ref: 2.2 }] };   // the second one is the rush round the boulder: a little lower, from its own direction
-  return { refract, H, boulderAt, boulderInside, rockMesh, water, setSource, ambience, stats, treeSpots, rockList, staticSrc };
+  return { refract, setBody, H, boulderAt, boulderInside, rockMesh, water, setSource, ambience, stats, treeSpots, rockList, staticSrc };
 }

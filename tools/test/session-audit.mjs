@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { PRIMARY_ORIENTING } from '../../source/measures.js';
 const page = readFileSync(new URL('../../source/index.html',import.meta.url), 'utf8');
 function section(a,b) {
   const start = page.indexOf(a), end = page.indexOf(b,start);
@@ -11,7 +12,7 @@ function section(a,b) {
 const def = {id:'bird_left',f:0.17,win:6}, run={meta:{plannedDurationS:120,actualDurationS:120},samples:[]};
 let utterance;
 const S={state:'running',t0:0,rate:1,cues:[[0.17,'hello']],dur:120,cueIdx:0,speech:[]};
-const context=vm.createContext({S,performance:{now:()=>21700},EVENTS:[def,{id:'light',f:0.53}],
+const context=vm.createContext({S,PRIMARY_ORIENTING,EV:{bird_left:{spatial:true},light:{spatial:false}},performance:{now:()=>21700},EVENTS:[def,{id:'light',f:0.53}],
   SpeechSynthesisUtterance:class {},speechSynthesis:{getVoices:()=>[],speak:u=>{utterance=u}}});
 context.window=context;
 vm.runInContext(section('const GAP_S','function analyse(')+section('const r1 = ','function renderResults')+
@@ -36,6 +37,7 @@ const rows=context.eventAudit([{...info(),id:def.id,onsetS:20.4}],run.meta);
 assert.equal(rows[1].quality,'not_dispatched');
 assert.equal(rows[1].dispatchS,null);
 assert.equal(context.eventCsv(rows,run.meta).split('\n').length,3);
+assert.deepEqual(context.eventCsv(rows,run.meta).split('\n').map(l=>l.split(',').pop()),['orientingRole','"primary"','"not scored"']);
 context.speak('hello');
 assert.equal(S.speech[0].plannedS,20.4);
 assert.equal(S.speech[0].queuedS,21.7);

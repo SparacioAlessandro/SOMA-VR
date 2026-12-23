@@ -46,9 +46,9 @@ export function beat(st, tl, o = {}) {
 // Skin with a knuckle / tendon whitening term for the right hand (own copy; the shared skin material is not changed)
 function skinTense(stdMat) {
   const m = stdMat({ vertexColors: true, roughness: 0.62, metalness: 0, envMapIntensity: 0.6 });
-  const uW = { value: 0 };
+  const uW = { value: 0 }; m.userData.hold = { value: new THREE.Vector4() };
   m.onBeforeCompile = sh => {
-    skinDetail(sh); sh.uniforms.uWhite = uW;
+    skinDetail(sh, m.userData.hold); sh.uniforms.uWhite = uW;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aKnuck; varying float vKnuck;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n vKnuck = aKnuck;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uWhite; varying float vKnuck;')
@@ -59,7 +59,7 @@ function skinTense(stdMat) {
         outgoingLight += diffuseColor.rgb * vec3(0.08, 0.025, 0.012); }
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'accept-skin2';
+  m.customProgramCacheKey = () => 'accept-skin3';
   clothHook(m);
   return { mat: m, uW };
 }
@@ -332,7 +332,7 @@ export function createActors(ctx, group, o = {}) {
     R.mesh.updateMatrixWorld(true);
     _m2.compose(RWP, RWQ, _s.set(1, 1, 1)).multiply(A.m);
     const obj = Mc ? stone.mesh : rec.group;
-    _m2.decompose(obj.position, obj.quaternion, _s); _s.set(1, 1, 1);
+    _m2.decompose(obj.position, obj.quaternion, _s); _s.set(1, 1, 1); tense.mat.userData.hold.value.set(obj.position.x, obj.position.y, obj.position.z, Mc ? 0.032 : 0.034);
     // knuckles blanch with the grip (control: a firm press, half as much)
     tense.uW.value = 0.75 * b.T * b.hold;   // same blanching in both arms
     last = b;

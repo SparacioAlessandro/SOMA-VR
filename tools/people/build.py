@@ -1,9 +1,10 @@
 # Turns MakeHuman's CC0 system assets into the page's figures: a dressed body with real proportions, bound to the joints of
 # source/themes/hiker.js, plus one colour and one relief sheet per person.
-#   python3 build.py <makehuman repo> <makehuman-data npm package dir> <out dir>
-import sys, json, os, numpy as np, cv2
+# and a close-up sheet for the head (face.py).
+#   python3 build.py <makehuman repo> <makehuman-data npm package dir> <ara3d-data npm package dir> <out dir>
+import sys, json, os, numpy as np, cv2, face as FC
 from PIL import Image
-R, N, O = sys.argv[1] + '/makehuman/data/', sys.argv[2] + '/public/data/', sys.argv[3]
+R, N, AR, O = sys.argv[1] + '/makehuman/data/', sys.argv[2] + '/public/data/', sys.argv[3] + '/assets/', sys.argv[4]
 # ---------- body ----------
 V, UV, F, FU = [], [], [], []; grp = None; GF = {}
 for l in open(R + '3dobjs/base.obj'):
@@ -15,6 +16,7 @@ for l in open(R + '3dobjs/base.obj'):
     elif p[0] == 'f' and grp == 'body': q = [[int(y) - 1 for y in x.split('/')[:2]] for x in p[1:]]; F.append([a for a, _ in q]); FU.append([b for _, b in q])
 V0, UV = np.array(V), np.array(UV)
 def target(name, k=1.0):
+    if name[0] == '+': return FC.pack_target(AR + 'web/targets/' + name[1:] + '.pack', len(V0)) * k   # shape of the head
     d = np.zeros_like(V0)
     for l in open(R + 'targets/' + name + '.target'):
         if l[0] not in '#\n': a = l.split(); d[int(a[0])] = [float(x) for x in a[1:4]]
@@ -105,24 +107,34 @@ for name, c in PEOPLE.items():
     P = V0 + D; J0 = lambda b, P: P[sk['joints'][sk['bones'][b]['head']]].mean(0); leg = np.linalg.norm(J0('upperleg01.L', P) - J0('lowerleg01.L', P)) + np.linalg.norm(J0('lowerleg01.L', P) - J0('foot.L', P)); S = .835 / leg; P = P * S; blinkD = (target('expression/units/caucasian/eye-left-closure') + target('expression/units/caucasian/eye-right-closure')) * S
     face = [sum(target(U + t, k) for t, k in m.items()) * S for m in FACE.values()] if c.get('face') else []
     B, info = binds(P); parts = []; fd = {'skin': face}; hide = np.zeros(len(V0), bool)
-    for kind, n, tile in [('clothes', c['suit'], 'suit'), ('clothes', c['shoes'], 'shoes'), ('hair', c['hair'], 'hair'), ('eyebrows', c['brows'], 'brows'), ('eyes', 'Low-Poly', 'eyes')] + ([('clothes', c['hat'], 'hat')] if c.get('hat') else []):
+    for kind, n, tile in [('clothes', c['suit'], 'suit'), ('clothes', c['shoes'], 'shoes'), ('hair', c['hair'], 'hair'), ('eyelashes', 'Eyelashes01', 'brows'), ('eyes', 'Low-Poly', 'eyes')] + ([('clothes', c['hat'], 'hat')] if c.get('hat') else []):
         v, w, T, uv, TU, dl, d = load(kind, n, P); hide |= dl if kind == 'clothes' and tile != 'hat' else False
         if tile == 'hat': m = v.mean(0); v = m + (v - m) * [1.13, 1.08, 1.13] + [0, -.012, -.004]; hatlow = v[:, 1].min()
         if tile == 'hair' and c.get('hat'):   # hair under the hat is left out
             hv = load('clothes', c['hat'], P)[0]; hy = hv[:, 1].min() + .022; k = (v[T][:, :, 1] < hy).all(1); T, TU = T[k], TU[k]
-        parts.append((tile, v, w, T, uv, TU, d, None)); fd[tile] = [load(kind, n, P + q)[0] - load(kind, n, P)[0] for q in face] if kind in ('eyebrows',) else None
+        lid = load(kind, n, P + blinkD)[0] - v if tile == 'brows' else None   # the lashes follow the lids
+        if tile == 'hair':   # how far each point is from the hairline: strands of different length end there
+            _, wid = np.unique(np.round(v, 5), axis=0, return_inverse=True); wid = wid.ravel(); E = np.sort(np.concatenate([wid[T[:, [0, 1]]], wid[T[:, [1, 2]]], wid[T[:, [2, 0]]]]), axis=1); ue, ct = np.unique(E, axis=0, return_counts=True); rim = np.unique(ue[ct == 1]); 
+            from scipy.sparse.csgraph import connected_components; from scipy.sparse import coo_matrix
+            nc, lab = connected_components(coo_matrix((np.ones(len(ue)), (ue[:, 0], ue[:, 1])), shape=(wid.max() + 1,) * 2)); big = np.bincount(lab)[lab] > 150; ey = P[sk['joints'][sk['bones']['eye.L']['head']]].mean(0)[1] if 'eye.L' in sk['bones'] else B['head'][1, 3] + .08
+            rp = v[np.isin(wid, rim[big[rim]]) & (v[:, 1] < ey + c.get('hairline', .075))]; lid = np.zeros((len(v), 3)); lid[:, 0] = np.minimum(np.sqrt(((v[:, None] - rp[None]) ** 2).sum(2)).min(1), .02) if len(rp) else .02; lid[~big[wid], 0] = 0   # loose locks keep the transparency of their picture
+        parts.append((tile, v, w, T, uv, TU, d, lid)); fd[tile] = [load(kind, n, P + q)[0] - load(kind, n, P)[0] for q in face] if tile == 'brows' else None
     fq = [(a, b) for a, b in zip(F, FU) if not hide[a].all()]
     T, TU = [], []
     for a, b in fq:
         for q in ([0, 1, 2], [0, 2, 3])[:len(a) - 2]: T.append([a[x] for x in q]); TU.append([b[x] for x in q])
-    parts.insert(0, ('skin', P, W0, np.array(T), UV, np.array(TU), None, blinkD))
+    # covered skin lies a little deeper, so that it never comes through the clothes
+    ta = np.array(T); fn_ = np.cross(P[ta[:, 1]] - P[ta[:, 0]], P[ta[:, 2]] - P[ta[:, 0]]); vn = np.zeros_like(P); [np.add.at(vn, ta[:, k], fn_) for k in range(3)]; vn /= np.maximum(np.linalg.norm(vn, axis=1, keepdims=True), 1e-12)
+    cw = W0[:, [BI[b] for b in ['pelvis', 'torso', 'ribs'] + (['shL', 'shR'] if c.get('sleeves', 1) else [])]].sum(1); cw = np.clip((cw - .85) / .15, 0, 1); PS = P - vn * (.009 * cw)[:, None]
+    parts.insert(0, ('skin', PS, W0, np.array(T), UV, np.array(TU), None, blinkD))
     # texture sheet, 1024 x 1024: [skin | suit] over [shoes, hair, brows, eyes, hat | relief is separate]
     tiles = {'skin': (0, 0, 512), 'suit': (512, 0, 512), 'shoes': (0, 512, 256), 'hair': (256, 512, 256), 'hat': (512, 512, 256), 'brows': (768, 512, 128), 'eyes': (896, 512, 128)}
     A = np.zeros((768, 1024, 4), 'f4'); NM = np.zeros((768, 1024, 3), 'f4') + [255, 128, 128]
     pth = lambda d, k: (lambda m: d + 'textures/' + os.path.basename(m[k]) if m.get(k) else None)(json.load(open(d + os.path.basename(d[:-1]) + '.json'))['materials'][0])
     for tile, *_ , d, _b in parts:
         x, y, s = tiles[tile]
-        if tile == 'skin': sd = N + f"skins/{c['skin']}/textures/"; f = sd + sorted(q for q in os.listdir(sd) if 'special' not in q)[0]; i = img(f, s); i[..., 3] = 255; i = i.astype('f4')
+        if tile == 'skin':
+            SK = cv2.imread(AR + f"textures/skin_{c['skin']}.jpg").astype('f4'); gm = SK.mean(2, keepdims=True); r, g, b_, sat = c['skintone']; SK = np.clip((gm + (SK - gm) * sat) * [b_, g, r], 0, 255); i = np.dstack([cv2.resize(SK, (s, s), interpolation=cv2.INTER_AREA), np.full((s, s), 255, 'f4')])
         else:
             f = pth(d, 'mapDiffuse'); f = d + 'textures/' + c['tex'][tile] if c.get('tex', {}).get(tile) else f; f = f if f and os.path.exists(f) else d + 'textures/' + sorted(q for q in os.listdir(d + 'textures') if 'norm' not in q and '_ao' not in q and 'displ' not in q)[0]; i = img(f, s)
             if tile in ('suit', 'shoes', 'hat', 'eyes'): i[..., 3] = 255; i = i.astype('f4')
@@ -134,6 +146,20 @@ for name, c in PEOPLE.items():
         for t, (r, g, b_, sat) in c.get('tint', {}).items():
             if t == tile: gm = i[..., :3].mean(2, keepdims=True); i[..., :3] = np.clip((gm + (i[..., :3] - gm) * sat) * [b_, g, r], 0, 255)
         A[y:y + s, x:x + s] = i
+    # the close-up sheet
+    pt = {q[0]: q for q in parts}; bv, _, bt, bu, btu, _, bd = load('eyebrows', c['brows'], P); ba = cv2.imread(pth(bd, 'mapDiffuse'), -1); ba = ba[..., 3] / 255.; ev = pt['eyes'][1]; eyes = []
+    for sd in (1, -1): q = ev[ev[:, 0] * sd > 0]; r = (q[:, 0].max() - q[:, 0].min()) / 2; eyes.append(np.array([(q[:, 0].max() + q[:, 0].min()) / 2, (q[:, 1].max() + q[:, 1].min()) / 2, q[:, 2].max() - r]))
+    # lashes: the upper ones only, shortened
+    k = [i for i, q in enumerate(parts) if q[0] == 'brows'][0]; q = list(parts[k]); cen = np.where(q[1][:, :1] > 0, eyes[0], eyes[1]); dv = q[1] - cen; dl_ = np.linalg.norm(dv, axis=1, keepdims=True); q[1] = cen + dv / dl_ * (r + (dl_ - r) * .62); keep = (dv[q[3]][:, :, 1].mean(1) > .001); q[3], q[5] = q[3][keep], q[5][keep]; parts[k] = tuple(q)
+    hi_ = cv2.imread(AR + f"textures/hair_{c['hair']}.png", -1); hi_ = grow(cv2.resize(hi_, (512, 512), interpolation=cv2.INTER_AREA), 90)
+    _k = cv2.connectedComponents((hi_[..., 3] > 20).astype('u1'))[1]
+    for x0, y0, x1, y1 in c.get('drop', []): m = np.zeros((512, 512), bool); m[y0:y1, x0:x1] = True; m &= np.bincount(_k.ravel())[_k] < 12000; hi_[..., 3][m] = 0   # loose locks that look like patches
+    _n, lb, st_, _c = cv2.connectedComponentsWithStats((hi_[..., 3] > 90).astype('u1')); hv = pt['hair']
+    dt = cv2.distanceTransform((hi_[..., 3] > 90).astype('u1'), cv2.DIST_L2, 5); e3 = np.linalg.norm(hv[1][hv[3][:, 0]] - hv[1][hv[3][:, 1]], axis=1).sum(); e2 = np.linalg.norm(hv[4][hv[5][:, 0]] - hv[4][hv[5][:, 1]], axis=1).sum() * 512; mm = 1000 * e3 / e2
+    hi_ = hi_.astype('f4'); raw = hi_[..., 3] / 255; hi_[..., 3] = np.where((st_[lb, 4] > 4000) & (lb > 0), 255 * np.clip((dt * mm + 1) / 12, 0, 1) * (raw > .3), hi_[..., 3])   # in the large pieces: how far from the edge, 0 to 12 mm
+    if c.get('tint', {}).get('hair'): r_, g_, b_, sat = c['tint']['hair']; gm = hi_[..., :3].mean(2, keepdims=True); hi_[..., :3] = np.clip((gm + (hi_[..., :3] - gm) * sat) * [b_, g_, r_], 0, 255)
+    la = cv2.imread(AR + 'textures/eyelashes_eyelashes01.png', -1).astype('f4'); la[..., :3] = [18, 22, 28]; sk0 = pt['skin']
+    sheet, *_dbg = FC.sheet(c, SK, sk0[1], sk0[3], sk0[4], sk0[5], (bv, bt, bu, btu, ba), eyes + [r], hi_, la, (hv[1], hv[3], hv[4], hv[5], raw)); Image.fromarray(sheet[..., [2, 1, 0, 3]], 'RGBA').save(f'{O}/person_{name}_face.webp', quality=86, method=6, exact=True)
     vp, vu, vw, vb, idx = [], [], [], [], []; vf = [[] for _ in face]; seen = {}
     for tile, v, w, T, uv, TU, d, bl in parts:
         x, y, s = tiles[tile]
@@ -153,7 +179,7 @@ for name, c in PEOPLE.items():
     nr = ac[ids]; nr /= np.maximum(np.linalg.norm(nr, axis=1, keepdims=True), 1e-12)
     lo, hi = vp.min(0), vp.max(0); q16 = np.round((vp - lo) / (hi - lo) * 65535).astype('<u2'); bs = float(np.abs(vb).max())
     blob = b''.join(x.tobytes() + b'\0' * (-len(x.tobytes()) % 4) for x in (q16, np.round(vu * 65535).astype('<u2'), np.round(nr * 127).astype('i1'), np.round(vb / bs * 127).astype('i1'), np.array([o for o, _ in vw]).astype('u1'), np.round(np.array([w for _, w in vw]) * 255).astype('u1'), idx.astype('<u2'), *[np.round(np.array(L) / np.abs(L).max() * 127).astype('i1') for L in vf]))
-    head = json.dumps({'n': len(vp), 'tri': len(idx), 'lo': lo.tolist(), 'hi': hi.tolist(), 'blink': bs, **({'face': {k: float(np.abs(L).max()) for k, L in zip(FACE, vf)}} if vf else {}), 'bones': BN, 'inv': [np.round(np.linalg.inv(B[b]).T.ravel(), 6).tolist() for b in BN]}).encode(); head += b' ' * (-len(head) % 4)
+    head = json.dumps({'n': len(vp), 'tri': len(idx), 'lo': lo.tolist(), 'hi': hi.tolist(), 'blink': bs, 'iris': c['iris'], **({'face': {k: float(np.abs(L).max()) for k, L in zip(FACE, vf)}} if vf else {}), 'bones': BN, 'inv': [np.round(np.linalg.inv(B[b]).T.ravel(), 6).tolist() for b in BN]}).encode(); head += b' ' * (-len(head) % 4)
     open(f'{O}/person_{name}.bin', 'wb').write(np.array([len(head)], '<u4').tobytes() + head + blob)
     im = (np.clip(A, 0, 255)[..., [2, 1, 0, 3]]).astype('uint8'); Image.fromarray(im, 'RGBA').save(f'{O}/person_{name}.webp', quality=88, method=6, exact=True); cv2.imwrite(f'{O}/person_{name}_n.webp', NM.astype('uint8')[:512, 512:], [cv2.IMWRITE_WEBP_QUALITY, 84])
-    print(name, 'verts', len(vp), 'tris', len(idx), 'height', round(hi[1] - lo[1], 3), 'scale', round(S, 4), {k: round(float(v), 1) for k, v in info.items()}, 'KB', [os.path.getsize(f'{O}/person_{name}{x}') // 1024 for x in ('.bin', '.webp', '_n.webp')])
+    print(name, 'verts', len(vp), 'tris', len(idx), 'height', round(hi[1] - lo[1], 3), 'scale', round(S, 4), {k: round(float(v), 1) for k, v in info.items()}, 'KB', [os.path.getsize(f'{O}/person_{name}{x}') // 1024 for x in ('.bin', '.webp', '_n.webp', '_face.webp')])

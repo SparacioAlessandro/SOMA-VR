@@ -438,11 +438,13 @@ export function createGentleActors(o) {
       bird.setPose(birdPose(st, tl, R.trip));
       const bp = o.birdPos.clone(); bp.y += S.homeY * 0.8 - 0.004 * S.lo; bp.x += 0.009 * S.lo;
       toW(F, bp, bird.mesh.position); bird.mesh.quaternion.copy(F.Q).multiply(_qe.setFromAxisAngle(_Y, o.birdYaw));
+      hands.R.mesh.material.userData.hold.value.set(bird.mesh.position.x, bird.mesh.position.y + 0.027 * bird.mesh.scale.y, bird.mesh.position.z, 0.034 * bird.mesh.scale.y);
     } else {
       const sp = o.scaleP.clone(); sp.y += S.homeY * 0.85;
       toW(F, sp, prop.group.position);
       const tilt = R.trip ? R.trip.w : 0;
       prop.group.quaternion.copy(F.Q).multiply(_qe.setFromEuler(_e.set(0.02, 0, 0.035 * tilt)));
+      hands.R.mesh.material.userData.hold.value.set(prop.group.position.x, prop.group.position.y + 0.012, prop.group.position.z, 0.046);
       prop.setReading(scaleReading(st, tl));
       // TARE: the left thumb tip is solved onto the button (small search over its joint angles, blended in with the
       // choreography's thumb envelope), and the button goes down only once the thumb is on it

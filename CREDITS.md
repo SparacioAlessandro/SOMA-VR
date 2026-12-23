@@ -6,7 +6,7 @@
 | 3D library (`vendor/three.module.js`) | three.js r160 | MIT, `vendor/THREE-LICENSE.txt` |
 | Leaf and needle sprigs (`leaf_oak`, `leaf_small`, `bough`, `hedge`, `conifer_far`) | arranged from the leaf textures of [EZ-Tree](https://github.com/dgreenheck/ez-tree) 1.1.0, © 2024 Daniel Greenheck | MIT, below |
 | Bark (`bark_*`) | bundled with EZ-Tree, which credits oak to Poly Haven and birch and pine to TextureCan | as distributed in EZ-Tree (MIT); Poly Haven: CC0 |
-| People (`person_*`) | bodies, clothes, shoes, hair, eyes and skins from the [MakeHuman system assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) (author: makehuman_system), fetched through the MakeHuman repository and the npm package makehuman-data 0.0.2; dressed, simplified and re-bound by `tools/people/` | CC0 |
+| People (`person_*`) | bodies, clothes, shoes, hair, eyes and skins from the [MakeHuman system assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) (author: makehuman_system), fetched through the MakeHuman repository and the npm package makehuman-data 0.0.2; dressed, simplified and re-bound by `tools/people/`. The full-size head skins, hair, lashes and head shapes are the same MakeHuman assets, taken from the npm package ara3d-data 1.4.0; eyebrow hairs, stubble and irises are drawn by our own code | CC0 |
 | Soil and turf (`soil`, `soil_n`, `turf`) | EZ-Tree demo application | as distributed in EZ-Tree (MIT) |
 | Sky, clouds, mountains, hills, rock, forest canopy, grass tufts | made for SOMA-VR with the programs in `tools/bake/` | part of this project, no separate licence |
 
