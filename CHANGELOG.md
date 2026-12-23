@@ -27,6 +27,8 @@ Builds on 0.13. Scripts, conditions, randomisation, the six events and their tim
 - Hands: shade where an object touches the skin, natural nail edges.
 - All of these are the same in both conditions of a scene. `evidence/0.14/` has pictures, clips and the list of defects.
 
+**Cost.** On a computer without a graphics card, drawing takes about 2% longer than 0.13 (mean 1013 ms, SD 145 between scenes, against 993 ms, SD 174). This says nothing about frame rate in a headset.
+
 **New checks:** `measures.mjs`, `cues.mjs`, `tour.py`, `windows.py`; `ui.py` covers a frozen session.
 
 ## 0.13 (December 2026)
