@@ -50,7 +50,7 @@ The judgements below are a design review by the developer (an AI assistant). Whe
 - **Implementation.** The hands open on "too loosely", close on "too tightly" and settle; the robin responds and is never hurt. Control: a scale is loaded, reads wrong and is tared.
 - **Discrepancies.** None that contradicts the scripts. In the control the weight is placed about 2 s before its line and tare is pressed close to its line.
 - **Changes.** The participant's own lap has realistic jeans and shoes, the sleeves cloth relief. Hands, bird, scale and timing unchanged.
-- **Possible confounds.** A living, moving animal attracts attention and affection; a scale does not. In the own-hands version the arms differ in 6.4% of the view, by far the most of all scenes, because the bird or scale is so close; hand positions and times match. The bench version differs in 0.3%.
+- **Possible confounds.** A living, moving animal attracts attention and affection; a scale does not. In the own-hands version the arms differ in 6.6% of the view, by far the most of all scenes, because the bird or scale is so close; hand positions and times match. The bench version differs in 0.3%.
 - **For approval.** If matching has priority, prefer the bench version.
 
 ## Garden: Patience (SOMA-M-T03A) and Synchronization (SOMA-C-T03A)
@@ -93,8 +93,8 @@ Share of the picture in per cent, seen from the seat in a 60 degree view, 40 mom
 | River | 0.05 (0.06) | 0.05 (0.09) | 0.40 (0.22) |
 | Garden | 0.08 (0.15) | 0.10 (0.15) | 0.12 (0.10) |
 | Bench | 0.06 (0.04) | 0.07 (0.07) | 0.32 (0.32) |
-| Own hands | 0.45 (0.94) | 0.61 (1.78) | 6.44 (3.42) |
-| Veranda | 0.35 (1.04) | 0.36 (1.05) | 0.86 (0.39) |
+| Own hands | 0.45 (0.95) | 0.61 (1.78) | 6.57 (3.39) |
+| Veranda | 0.35 (1.03) | 0.35 (1.04) | 0.87 (0.39) |
 
 River, measured by `tools/test/river.py`: the two men are never more than 1 cm apart along the path and their key times are the same.
 Environmental sound is the same recording at the same level in both arms of every theme. The scripts of a pair differ in length: river 194 against 218 words, traveller 192 against 209.
