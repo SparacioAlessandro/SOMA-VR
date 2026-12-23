@@ -35,21 +35,44 @@ export function createPerson(ctx, name, J, parent, opts = {}) {
   const eyeC = [new THREE.Vector3(), new THREE.Vector3()]; { const lo = [[9, 9, 9], [9, 9, 9]], hi = [[-9, -9, -9], [-9, -9, -9]];
     for (let i = 0; i < h.n; i++) if (uv[i * 2] > 57345 && uv[i * 2 + 1] < 21840) { const e = pos[i * 3] > 0 ? 0 : 1; for (let k = 0; k < 3; k++) { lo[e][k] = Math.min(lo[e][k], pos[i * 3 + k]); hi[e][k] = Math.max(hi[e][k], pos[i * 3 + k]); } }
     for (const e of [0, 1]) { const r = (hi[e][0] - lo[e][0]) / 2; eyeC[e].set((lo[e][0] + hi[e][0]) / 2, (lo[e][1] + hi[e][1]) / 2, hi[e][2] - r); } }
+  const uSheet = { value: A['person_' + name + '_face'] }, uIris = { value: new THREE.Color(...h.iris) }, eyeR = { value: 0.0125 };
+  { let r = 0; for (let i = 0; i < h.n; i++) if (uv[i * 2] > 57345 && uv[i * 2 + 1] < 21840) { const c = eyeC[pos[i * 3] > 0 ? 0 : 1]; r = Math.max(r, pos[i * 3 + 2] - c.z); } if (r) eyeR.value = r; }
   const mat = ctx.natureMat({ map: A['person_' + name], normalMap: A['person_' + name + '_n'], alphaTest: 0.4, side: THREE.DoubleSide, alphaToCoverage: true });
-  mat.customProgramCacheKey = () => 'person2-' + Object.keys(uFace).join('-');
+  mat.customProgramCacheKey = () => 'person3-' + Object.keys(uFace).join('-');
   mat.onBeforeCompile = sh => {
-    sh.uniforms.uBlink = uBlink; sh.uniforms.uGaze = uGaze; sh.uniforms.uFill = uFill; sh.uniforms.uHat = uHat; sh.uniforms.uEyeL = { value: eyeC[0] }; sh.uniforms.uEyeR = { value: eyeC[1] }; const fk = Object.keys(uFace); for (const k of fk) sh.uniforms['uF_' + k] = uFace[k]; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aBlink; uniform float uBlink; uniform vec2 uGaze; uniform vec3 uEyeL, uEyeR; varying vec3 vRest;' + fk.map(k => `\nattribute vec3 aF_${k}; uniform float uF_${k};`).join('')).replace('#include <begin_vertex>', '#include <begin_vertex>\n vRest = position; if ( uv.x > 0.875 && uv.y < 0.3333 ) { vec3 c = position.x > 0.0 ? uEyeL : uEyeR, d = transformed - c; float cy = cos( uGaze.x ), sy = sin( uGaze.x ), cp = cos( uGaze.y ), sp = sin( uGaze.y ); d = vec3( d.x, d.y * cp + d.z * sp, d.z * cp - d.y * sp ); transformed = c + vec3( d.x * cy + d.z * sy, d.y, d.z * cy - d.x * sy ); }\n transformed += aBlink * uBlink;' + fk.map(k => `\n transformed += aF_${k} * uF_${k};`).join(''));
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest; uniform float uFill, uHat; uniform vec3 uEyeL;')
-      // hair: single strands instead of a solid cap: darker and lighter ones, and a broken outline
+    sh.uniforms.uBlink = uBlink; sh.uniforms.uGaze = uGaze; sh.uniforms.uFill = uFill; sh.uniforms.uHat = uHat; sh.uniforms.uSheet = uSheet; sh.uniforms.uIris = uIris; sh.uniforms.uEyeRad = eyeR; sh.uniforms.uEyeL = { value: eyeC[0] }; sh.uniforms.uEyeR = { value: eyeC[1] }; const fk = Object.keys(uFace); for (const k of fk) sh.uniforms['uF_' + k] = uFace[k]; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aBlink; uniform float uBlink; uniform vec2 uGaze; uniform vec3 uEyeL, uEyeR; varying vec3 vRest, vEye; varying float vEdge;' + fk.map(k => `\nattribute vec3 aF_${k}; uniform float uF_${k};`).join('')).replace('#include <begin_vertex>', '#include <begin_vertex>\n vRest = position; vEdge = 1.0; vEye = vec3( 0.0 ); bool hairV = uv.x > 0.25 && uv.x < 0.5 && uv.y < 0.3333; if ( hairV ) vEdge = aBlink.x; if ( uv.x > 0.875 && uv.y < 0.3333 ) { vec3 c = position.x > 0.0 ? uEyeL : uEyeR, d = transformed - c; float cy = cos( uGaze.x ), sy = sin( uGaze.x ), cp = cos( uGaze.y ), sp = sin( uGaze.y ); d = vec3( d.x, d.y * cp + d.z * sp, d.z * cp - d.y * sp ); transformed = c + vec3( d.x * cy + d.z * sy, d.y, d.z * cy - d.x * sy ); vEye = transformed - c; }\n if ( ! hairV ) transformed += aBlink * uBlink;' + fk.map(k => `\n transformed += aF_${k} * uF_${k};`).join(''));
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vRest, vEye; varying float vEdge; uniform float uFill, uHat, uEyeRad; uniform vec3 uEyeL, uEyeR, uIris; uniform sampler2D uSheet; float gSkin = 0.0, gHead = 0.0, gEye = 0.0, gIris = 0.0, gStrand = 0.5, gEdge = 1.0; vec2 gUv; vec3 gEyeN;
+      float hash1( float n ) { return fract( sin( n * 12.9898 ) * 43758.55 ); }`)
+      // the close-up sheet (tools/people/face.py): [ face, upright | hair over lashes ]
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        bool low = vMapUv.y < 0.3333, isHair = low && vMapUv.x > 0.25 && vMapUv.x < 0.5, isLash = low && vMapUv.x > 0.75 && vMapUv.x < 0.875, isEye = low && vMapUv.x > 0.875;
+        vec2 px = vec2( vMapUv.x * 4096.0, ( 1.0 - vMapUv.y ) * 3072.0 );
+        gUv = vec2( ( 1443.0 - px.y ) * 1.6 / 1744.0, 1.0 - ( px.x - 1440.0 ) * 1.6 / 1024.0 );
+        vec2 suv = isHair ? vec2( ( 1232.0 + ( vMapUv.x - 0.25 ) * 2048.0 ) / 1744.0, 0.5 + vMapUv.y * 1.5 ) : isLash ? vec2( ( 1232.0 + ( vMapUv.x - 0.75 ) * 4096.0 ) / 1744.0, ( vMapUv.y - 0.16667 ) * 3.0 ) : gUv;
+        vec4 fine = texture2D( uSheet, suv );
+        if ( ! low && vMapUv.x < 0.5 ) { gSkin = 1.0; gHead = smoothstep( 1440.0, 1475.0, px.x ) * smoothstep( 673.0, 708.0, px.y ) * smoothstep( 1443.0, 1408.0, px.y ); diffuseColor.rgb = mix( diffuseColor.rgb, fine.rgb, gHead ); }
+        if ( isLash ) diffuseColor = vec4( fine.rgb, fine.a * 0.85 );
+        if ( isHair ) {
+          diffuseColor = fine;
+          float an = atan( vRest.x, vRest.z - uEyeL.z + 0.115 ) + 0.006 * sin( vRest.y * 90.0 + 11.0 * vRest.x ), fd = clamp( 1.7 - 120.0 * fwidth( an ), 0.0, 1.0 );
+          gStrand = mix( 0.5, 0.65 * hash1( floor( an * 120.0 ) ) + 0.35 * hash1( floor( an * 37.0 ) + 7.0 ), fd );
+          gEdge = max( fine.a, smoothstep( 0.012, 0.018, vEdge ) * step( 0.03, fine.a ) ); float e = gEdge - 0.55 * gStrand * gStrand - 0.04; diffuseColor.a = 0.4 + e / max( fwidth( fine.a ) * 1.5, 0.10 );   // strands of different length end at the hairline
+          if ( vRest.y > uHat ) discard;
+        }
+        if ( isEye ) {   // iris, pupil and the shade of the lids are computed: sharp at any distance
+          gEye = 1.0; gEyeN = normalize( vRest - ( vRest.x > 0.0 ? uEyeL : uEyeR ) ); float r = acos( clamp( gEyeN.z, -1.0, 1.0 ) ), th = atan( gEyeN.y, gEyeN.x ), aa = fwidth( r ) + 0.012;
+          float fib = 0.5 + 0.28 * sin( th * 43.0 + 3.0 * sin( th * 7.0 ) ) + 0.22 * sin( th * 71.0 + r * 30.0 ); gIris = 1.0 - smoothstep( 0.475 - aa, 0.475 + aa, r );
+          vec3 ir = uIris * ( 0.62 + 0.75 * fib ) * mix( 1.35, 0.8, smoothstep( 0.2, 0.42, r ) ); ir *= 1.0 - 0.72 * smoothstep( 0.39, 0.475, r ); ir *= smoothstep( 0.175 - aa, 0.175 + aa, r );
+          vec3 white = vec3( 0.50, 0.44, 0.40 ) * ( 1.0 - 0.25 * smoothstep( 0.55, 1.0, r ) ); white = mix( white, vec3( 0.42, 0.20, 0.16 ), 0.35 * smoothstep( 0.75, 1.15, r ) );
+          float y = vEye.y / uEyeRad; diffuseColor.rgb = mix( white, ir, gIris ) * mix( 0.26, 1.0, smoothstep( 0.46, 0.02, y ) ) * mix( 0.6, 1.0, smoothstep( -0.55, -0.2, y ) );
+          diffuseColor.a = 1.0;
+        }`)
       .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
-        if ( vMapUv.x > 0.25 && vMapUv.x < 0.5 && vMapUv.y < 0.3333 ) {
-          // strands run from the crown outwards and down, slightly wavy
-          float an = atan( vRest.x, vRest.z - uEyeL.z + 0.115 ) + 0.022 * sin( vRest.y * 80.0 + 9.0 * vRest.x + 6.0 * vRest.z ) + 0.008 * sin( vRest.y * 230.0 + 21.0 * vRest.x );
-          float s1 = fract( sin( floor( an * 95.0 ) * 12.9898 ) * 43758.55 ), s2 = fract( sin( floor( an * 31.0 + 7.0 ) * 78.233 ) * 24634.63 );
-          float fd = clamp( 1.6 - 95.0 * fwidth( an ) , 0.0, 1.0 ); s1 = mix( 0.5, s1, fd ); s2 = mix( 0.5, s2, clamp( 1.6 - 31.0 * fwidth( an ), 0.0, 1.0 ) );   // far away or at the crown the strands blend
-          float ndv = abs( dot( normal, normalize( vViewPosition ) ) ); if ( ndv < 0.34 * s1 * fd || vRest.y > uHat ) discard;
-          float sheen = pow( 1.0 - abs( dot( normal, normalize( vec3( 0.0, 0.8, 0.6 ) ) ) - 0.55 ), 14.0 );
-          diffuseColor.rgb = diffuseColor.rgb * ( 0.72 + 0.62 * s1 ) + vec3( 0.030, 0.022, 0.016 ) * ( s2 + 1.6 * sheen * s1 );
+        if ( isHair ) { float sheen = pow( 1.0 - abs( dot( normal, normalize( vec3( 0.0, 0.8, 0.6 ) ) ) - 0.55 ), 14.0 ); diffuseColor.rgb = diffuseColor.rgb * ( 0.70 + 0.55 * gStrand ) * mix( 0.8, 1.0, gEdge ) * ( 1.0 + 1.3 * sheen * gStrand ) + vec3( 0.004 ) * sheen; }
+        if ( gHead > 0.0 ) {   // pores and wrinkles as relief, taken from the skin itself
+          vec2 dx = dFdx( gUv ), dy = dFdy( gUv ); float near = clamp( 1.5 - max( length( dx ), length( dy ) ) * 700.0, 0.0, 1.0 );
+          if ( near > 0.0 ) { float h0 = dot( fine.rgb, vec3( 0.333 ) ), hx = dot( textureGrad( uSheet, gUv + dx, dx, dy ).rgb, vec3( 0.333 ) ) - h0, hy = dot( textureGrad( uSheet, gUv + dy, dx, dy ).rgb, vec3( 0.333 ) ) - h0; vec3 sx = dFdx( vViewPosition ), sy = dFdy( vViewPosition ), r1 = cross( sy, normal ), r2 = cross( normal, sx ); float dt = dot( sx, r1 ); vec3 g = sign( dt ) * ( hx * r1 + hy * r2 ) * 0.0019 * near * gHead; normal = normalize( abs( dt ) * normal + clamp( g, -0.45 * abs( dt ), 0.45 * abs( dt ) ) ); }
         }`);
     // the relief sheet covers the clothes tile only (right half, top 512 of 768)
     sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', 'vec2 nuv = vec2( vMapUv.x * 2.0 - 1.0, ( vMapUv.y * 768.0 - 256.0 ) / 512.0 );\n if ( nuv.x > 0.0 && nuv.y > 0.0 ) { vec3 mapN = texture2D( normalMap, nuv ).xyz * 2.0 - 1.0; mapN.xy *= 0.9; normal = normalize( tbn * mapN ); }')
@@ -57,7 +80,14 @@ export function createPerson(ctx, name, J, parent, opts = {}) {
       .replace('#include <lights_fragment_end>', `irradiance = mix( vec3( dot( irradiance, vec3( 0.333 ) ) ), irradiance, 0.35 ) * vec3( 1.06, 1.0, 0.95 ) * ( 1.0 + uFill );   // less green bounce on skin and cloth
         #include <lights_fragment_end>
         #if NUM_DIR_LIGHTS > 0
-        if ( vMapUv.x < 0.5 && vMapUv.y > 0.3334 ) { float nl = dot( geometryNormal, directionalLights[ 0 ].direction ); reflectedLight.directDiffuse += diffuseColor.rgb * vec3( 0.9, 0.32, 0.2 ) * directionalLights[ 0 ].color * 0.085 * smoothstep( -0.45, 0.1, nl ) * ( 1.0 - smoothstep( 0.1, 0.6, nl ) ); }
+        if ( gSkin > 0.5 ) { float nl = dot( geometryNormal, directionalLights[ 0 ].direction ); reflectedLight.directDiffuse += diffuseColor.rgb * vec3( 0.9, 0.42, 0.3 ) * directionalLights[ 0 ].color * 0.06 * smoothstep( -0.45, 0.1, nl ) * ( 1.0 - smoothstep( 0.1, 0.6, nl ) ); }
+        if ( gHead + gEye > 0.0 ) {   // the thin film on skin and the wet surface of the eye
+          vec3 L0 = directionalLights[ 0 ].direction, V0 = normalize( vViewPosition ), N0 = geometryNormal, H0 = normalize( L0 + V0 ); vec3 sunIn = directionalLights[ 0 ].color * RECIPROCAL_PI * max( dot( N0, L0 ), 0.02 ) * diffuseColor.rgb;
+          float open = clamp( dot( reflectedLight.directDiffuse, vec3( 1.0 ) ) / max( dot( sunIn, vec3( 1.0 ) ), 1e-4 ), 0.0, 1.0 ), fr = pow( 1.0 - max( dot( N0, V0 ), 0.0 ), 4.0 );
+          vec3 sky0 = irradiance * RECIPROCAL_PI, up = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ), Rf = reflect( - V0, N0 );
+          if ( gEye > 0.5 ) reflectedLight.directDiffuse += directionalLights[ 0 ].color * open * 1.1 * pow( max( dot( N0, H0 ), 0.0 ), 320.0 ) + sky0 * ( 0.10 * smoothstep( 0.2, 0.9, dot( Rf, up ) ) + 0.9 * smoothstep( 0.965, 0.985, dot( Rf, normalize( up + 0.75 * V0 + vec3( 0.25, 0.0, 0.0 ) ) ) ) );
+          else reflectedLight.directDiffuse += gHead * ( directionalLights[ 0 ].color * open * 0.030 * pow( max( dot( N0, H0 ), 0.0 ), 22.0 ) * max( dot( N0, L0 ), 0.0 ) + sky0 * ( 0.02 + 0.16 * fr ) * ( 0.6 + 0.4 * dot( Rf, up ) ) );
+        }
         #endif`);
   };
   const m = new THREE.SkinnedMesh(g, mat); m.frustumCulled = false; m.castShadow = m.receiveShadow = true;

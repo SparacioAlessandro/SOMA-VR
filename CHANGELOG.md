@@ -15,6 +15,7 @@ Builds on 0.14 and contains it. Scripts, conditions, the six events and their ti
 **Picture** (the same in both conditions of every scene)
 - Eyes move: small quick looks at fixed moments, down to the hands or the work, lids follow.
 - Hair has strands and a broken outline. The gardener's hair no longer comes through his hat.
+- **Faces rebuilt.** Each head has its own skin sheet with pores and wrinkles (before: about 60 x 90 pixels for a face). Eyebrows are drawn hair by hair on the skin instead of black strips. Irises, pupils and the shade under the lids are computed, with a moist glint; no more white slits when somebody looks down. Upper lashes, light stubble, natural lips, no red eye sockets, a gradual hairline, a little individual shape per person. The same in both conditions.
 - Bench: the face can be read in the shade.
 - River: the hands lie on the water and stir it instead of standing up out of it.
 - Backpack: cloth folds.
