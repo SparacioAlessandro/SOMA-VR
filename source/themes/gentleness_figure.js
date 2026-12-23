@@ -18,6 +18,7 @@ const SEAT_Y = 0.45;
 
 export default {
   id: 'gentleness_figure',
+  menu: 'Gentleness / Calibration, person on a bench (main version)', role: 'main',
   label: 'Gentleness / Calibration, T06B (B: person on a bench)',
   metaLabel: 'Gentleness / Calibration (T06B intro, variant B: seated person with a bird / a scale, garden)',
   scriptIds: { mindfulness: 'SOMA-M-T06B', control: 'SOMA-C-T06B' },
@@ -51,7 +52,7 @@ export default {
     }
 
     /* ---------- the person ---------- */
-    const hk = createHiker(ctx, group, { person: 'sitter', hands: false });
+    const hk = createHiker(ctx, group, { person: 'sitter', hands: false, fill: 0.55 });
     const { root, pelvis, head, applyPose } = hk;
     hk.pack.visible = false; hk.straps.visible = false; hk.map.visible = false; if (hk.packBlob) hk.packBlob.visible = false;
     // no hat: drop the hat and hat-band triangles from the head mesh (matched by their vertex colours)
@@ -128,7 +129,7 @@ export default {
       root.updateMatrixWorld(true);
       FRAME.O.copy(CR_LOCAL).applyQuaternion(benchQ).add(root.position); FRAME.Q.copy(frameQ);
       CASE.p.set(-0.12, PELVIS_Y + 0.108, 0.21).applyQuaternion(benchQ).add(root.position); CASE.q.copy(benchQ).multiply(new Q4().setFromAxisAngle(new V3(0, 1, 0), 0.3));
-      hk.person.blink(st, 0.28); hk.person.face(0, 0.75); actors.update(st, tl, cond);   // eyes on the hands, an easy face: the same in both conditions
+      hk.person.gaze(st, 0, -0.3, 0.6); hk.person.blink(st); hk.person.face(0, 0.75); actors.update(st, tl, cond);   // eyes on the hands, an easy face: the same in both conditions
       hk.blob.position.set(root.position.x, 0.03, root.position.z); hk.blob.scale.setScalar(0.9);
     }
     if (typeof window !== 'undefined') window.__GF = { hk, hands, bird, prop, FRAME, arms, actors };

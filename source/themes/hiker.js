@@ -360,7 +360,20 @@ export function createHiker(ctx, group, opts = {}) {
       part(pk, band(w1, w1.map(() => new V3(sd, 0, 0)), 0.075, 0.022), COL.strap);
     }
   }
-  const bigPack = finish(pack);
+  // the bag is cloth: soft folds that hang down, shallow quilting where it is stitched, and a weave close up (picture only)
+  const clothMat = stdMat({ vertexColors: true, roughness: 0.9, metalness: 0 }); { const pk = clothMat.customProgramCacheKey(), prev = clothMat.onBeforeCompile;
+    clothMat.onBeforeCompile = (sh, rr) => { prev.call(clothMat, sh, rr);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBag; varying vec3 vBagN;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vBag = position; vBagN = normal;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+        varying vec3 vBag; varying vec3 vBagN;
+        float bagF( vec3 p ) { float a = p.x * 23.0 + 9.0 * sin( p.y * 7.0 + p.z * 11.0 ), b = p.z * 27.0 + 7.0 * sin( p.y * 9.0 - p.x * 8.0 );
+          return 0.0016 * sin( a + 2.0 * sin( p.y * 13.0 ) ) + 0.0014 * sin( b * 1.3 + 1.7 * sin( p.y * 17.0 + p.x * 12.0 ) ) + 0.0012 * sin( p.y * 58.0 + 3.0 * sin( p.x * 19.0 ) + 2.0 * sin( p.z * 21.0 ) ); }`)
+        .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
+        { vec3 e = vec2( 0.004, 0.0 ).xyy; float f0 = bagF( vBag ); vec3 gr = vec3( bagF( vBag + e.xyz ) - f0, bagF( vBag + e.yxz ) - f0, bagF( vBag + e.yzx ) - f0 ) / 0.004;
+          vec3 q0 = dFdx( - vViewPosition ), q1 = dFdy( - vViewPosition ), b0 = dFdx( vBag ), b1 = dFdy( vBag ); float h0 = dot( gr, b0 ), h1 = dot( gr, b1 ); vec3 r1 = cross( q1, normal ), r2 = cross( normal, q0 ); float dt = dot( q0, r1 ); normal = normalize( abs( dt ) * normal - sign( dt ) * ( h0 * r1 + h1 * r2 ) );
+          diffuseColor.rgb *= 0.92 + 0.08 * smoothstep( -0.002, 0.002, f0 ); }`); };
+    clothMat.customProgramCacheKey = () => pk + 'bag'; }
+  const bigPack = finish(pack, clothMat);
   // The two shoulder straps hang from the top of the back panel and are free to swing once they are off the shoulders.
   const loose = {};
   for (const sd of [-1, 1]) {

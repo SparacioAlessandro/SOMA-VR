@@ -14,6 +14,14 @@ export const RULES = Object.freeze({
   eventLateS: 2,           // an event or line that is overdue by more than this is not presented any more
   substantialS: 5,         // an interruption of this length, or a stimulus that was not presented, marks a session as affected
 });
+// Decided by the investigator on 23 December 2026: orienting is scored from the sources that stay where they are. The butterfly
+// moves to the head by itself and is kept as an exploratory measure. The rule for each event is the original one (within 30
+// degrees in the window, more than 30 at the onset).
+export const PRIMARY_ORIENTING = Object.freeze({ sources: ['bird_left', 'chimes', 'bird_right'], exploratory: ['butterfly'], decided: '2026-12-23' });
+export function primaryOrienting(events) {
+  const L = events.filter(e => PRIMARY_ORIENTING.sources.includes(e.id)), el = L.filter(e => e.eligible), ok = el.filter(e => e.quality === 'complete');
+  return { sources: PRIMARY_ORIENTING.sources, decided: PRIMARY_ORIENTING.decided, presented: L.length, oriented: el.filter(e => e.oriented).length, eligible: el.length, orientedInCompleteWindows: ok.filter(e => e.oriented).length, eligibleCompleteWindows: ok.length };
+}
 const D = Math.PI / 180, clamp = x => Math.min(1, Math.max(-1, x));
 export const dirOf = (yaw, pitch) => { const c = Math.cos(pitch * D); return [Math.sin(yaw * D) * c, Math.sin(pitch * D), -Math.cos(yaw * D) * c]; };
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];

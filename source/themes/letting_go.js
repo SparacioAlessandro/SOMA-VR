@@ -734,7 +734,7 @@ export default {
         pose.br += breath(rt, tl, Mi);
         if (seat === 0) { const ta = Math.atan(grade); pose.aL = (pose.aL || 0) + ta; pose.aR = (pose.aR || 0) + ta; }   // soles follow the slope
         if (heave) { pose.tx -= 0.12 * heave; pose.kL += 0.25 * heave; pose.kR += 0.25 * heave; pose.sLz += 0.08 * heave; pose.sRz -= 0.08 * heave; }
-        person.blink(rt);
+        person.gaze(rt, 0, -0.08); person.blink(rt);
         { const ff = st / dur; person.face(Mi ? 0.6 * (1 - smooth((ff - 0.5) / 0.05)) + 0.3 * smooth((ff - 0.505) / 0.01) * (1 - smooth((ff - 0.545) / 0.02)) : 0, Mi ? 0.8 * smooth((ff - 0.575) / 0.05) : 0); }   // the load shows in his face until it is down
         if (packMode === 'worn' && strapW > 0) { pose.gL = lerp(0.5, 0.85, strapW); pose.gR = pose.gL; pose.tL = pose.tR = 0.55; }   // fists round the straps
         applyPose(pose);

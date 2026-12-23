@@ -504,7 +504,7 @@ export default {
           hy = Math.max(-1, Math.min(1, hy)); hx = Math.max(-0.4, Math.min(0.75, hx));   // the torso does the rest of a steep look down (no sideways roll)
           head.rotation.set(hx + pose.br * 0.45, hy, 0);
         }
-        fingers.L.visible = fingers.R.visible = false; ext.L = vis && tipL; ext.R = vis && tipR; hk.person.grip.L = tipL ? 0.18 : 0.62 - 0.36 * propRest; hk.person.grip.R = tipR ? 0.18 : 0.62; hk.person.blink(rt); hk.person.face(0, 0.55);
+        fingers.L.visible = fingers.R.visible = false; ext.L = vis && tipL; ext.R = vis && tipR; hk.person.grip.L = tipL ? 0.18 : 0.62 - 0.36 * propRest; hk.person.grip.R = tipR ? 0.18 : 0.62; hk.person.gaze(rt, 0, -0.16, 0.8); hk.person.blink(rt); hk.person.face(0, 0.55);
         lastGap.L = tipL ? reachTip('L', tL, 1, POLE_TIP) : reach('L', tL, 1, canHeld > 0 ? CAN_POLE : POLE_REST);
         lastGap.R = tipR ? reachTip('R', tR, 1, POLE_TIP) : reach('R', tR, 1, POLE_REST);
         root.updateMatrixWorld(true);
