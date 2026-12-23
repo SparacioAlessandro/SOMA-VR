@@ -72,7 +72,7 @@ export default {
     const PELVIS_Y = SEAT_Y + 0.075;
 
     const skin = skinMaterial(ctx.stdMat), hh = low ? 0.0042 : 0.0036;
-    const hands = { R: createHand(ctx, { side: 1, sleeve: false, mat: skin, h: hh }), L: createHand(ctx, { side: -1, sleeve: false, mat: skin, h: hh }) };
+    const hands = { R: createHand(ctx, { side: 1, sleeve: false, cuff: 0x4a2a31, mat: skin, h: hh }), L: createHand(ctx, { side: -1, sleeve: false, cuff: 0x4a2a31, mat: skin, h: hh }) };
     group.add(hands.R.mesh, hands.L.mesh);
     const bird = createBird(ctx, { h: low ? 0.003 : 0.0025 }); group.add(bird.mesh); bird.mesh.scale.setScalar(1.25);
     const prop = createScaleProp(ctx); group.add(prop.group, prop.weight, prop.caseG);
@@ -108,7 +108,7 @@ export default {
     const actors = createGentleActors({
       hands, bird, prop, birdYaw: BIRD_YAW, birdPos: new V3(0, -0.007, 0.012), scaleP: new V3(0, 0.005, 0.006),
       caseWorld: () => CASE, frame: () => FRAME, refOffsets,
-      place: (nm, W, q) => { reach(arms[nm], W); hands[nm].placeWrist(W, q); },
+      place: (nm, W, q) => { reach(arms[nm], W); root.updateMatrixWorld(true); hands[nm].placeWrist(W, q, arms[nm].el.getWorldPosition(new V3())); },
     });
 
     function update(st, dur, cond, t, tl) {

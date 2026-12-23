@@ -274,10 +274,10 @@ export function createHand(ctx, o = {}) {
     add(SDF.ellipsoid([-0.003, 0.0075, -0.081], [0.036, 0.0075, 0.012]), HB.wrist, 0.009, 'palm', [-0.003, 0.0075, -0.081], 0.037);  // pads under the fingers
     add(SDF.ellipsoid([0.018, 0.0085, -0.03], [0.0155, 0.012, 0.025], yawM(-0.55)), HB.thumb[0], 0.013, 'palm', [0.018, 0.008, -0.03], 0.027);   // thenar
     // wrist and the start of the forearm (inside the cuff when there is a sleeve)
-    add(SDF.cone([0, -0.0015, -0.004], [0, -0.002, withArm ? 0.075 : 0.05], 0.0205, 0.0215), withArm ? HB.elbow : HB.wrist, 0.014, 'wrist', [0, 0, 0.035], 0.06,
+    add(SDF.cone([0, -0.0015, -0.004], [0, -0.002, withArm ? 0.075 : 0.05], 0.0205, 0.0215), HB.elbow, 0.014, 'wrist', [0, 0, 0.035], 0.06,
       { d2: null });
     // flatten the wrist a little: an ellipsoid union gives the oval section
-    add(SDF.ellipsoid([0, -0.001, 0.012], [0.026, 0.0165, 0.03]), HB.wrist, 0.012, 'wrist', [0, 0, 0.012], 0.032);
+    add(SDF.ellipsoid([0, -0.001, 0.003], [0.0255, 0.0165, 0.021]), HB.wrist, 0.012, 'wrist', [0, 0, 0.003], 0.028);
   }
   // fingers
   FINGERS.forEach((F, i) => {
@@ -342,6 +342,10 @@ export function createHand(ctx, o = {}) {
   }
   // where each vertex is in the unposed right hand (w = 2 marks skin): the shader draws the lines of the palm from it
   for (const q of parts) { const n = q.pos.length / 3; q.aHand = new Float32Array(n * 4); if (q === handPart) for (let v = 0; v < n; v++) q.aHand.set([q.pos[v * 3], q.pos[v * 3 + 1], q.pos[v * 3 + 2], 2], v * 4); }
+  if (!withArm && o.cuff != null) {   // a figure's own sleeve ends in a clean cuff, carried by the forearm
+    const c = lin(o.cuff), cd = c.map(x => x * 0.45), R = [[0.03, 0.026, 0.023, -0.002], [0.004, 0.031, 0.0275, -0.002], [-0.004, 0.0355, 0.0325, -0.002], [-0.002, 0.040, 0.037, -0.002], [0.012, 0.0425, 0.0395, -0.002], [0.034, 0.0435, 0.041, -0.002], [0.04, 0.0425, 0.040, -0.002], [0.043, 0.036, 0.034, -0.002]];
+    const cf = tubePart(R, 20, (j) => j < 2 ? cd : c, () => [[HB.elbow, 1]], (j, a, z) => 1 + 0.02 * Math.sin(a * 2 + 1)); if (side < 0) mirrorX(cf); parts.push(cf);
+  }
   if (side < 0) mirrorX(handPart);
   const geo = mergeParts(parts, [['aHand', 4]]);
   const mat = o.mat;
@@ -363,7 +367,11 @@ export function createHand(ctx, o = {}) {
     t1.quaternion.setFromAxisAngle(X, hp.th[2]); t2.quaternion.setFromAxisAngle(X, hp.th[3]);
   }
   // place the hand (wrist joint) in the mesh's parent space
-  function placeWrist(p, q) { wrist.position.copy(p); wrist.quaternion.copy(q); }
+  function placeWrist(p, q, elbowAt = null) {   // elbowAt: where the forearm comes from, so that the wrist joins hand and sleeve
+    wrist.position.copy(p); wrist.quaternion.copy(q);
+    if (elbowAt) { _d.subVectors(elbowAt, p).normalize(); orient(elbow, _E.copy(p).addScaledVector(_d, ARM.fore), p, _pp.set(0, 1, 0).applyQuaternion(q)); }
+    else if (!withArm) { elbow.quaternion.copy(q); elbow.position.copy(p).add(_d.set(0, 0, ARM.fore).applyQuaternion(q)); }
+  }
   // two-bone arm: shoulder S, wrist W and hand orientation q (all in mesh space); pole: direction the elbow bends towards
   const _d = new V3(), _pp = new V3(), _E = new V3(), _m = new THREE.Matrix4(), _y = new V3(), _x = new V3(), _z = new V3();
   const orient = (bone, from, to, upHint) => {   // bone at 'from' with -Z towards 'to' and +Y as close as possible to upHint
