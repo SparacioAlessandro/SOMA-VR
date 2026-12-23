@@ -1,4 +1,4 @@
-# Scientific fidelity audit, SOMA-VR 0.14
+# Scientific fidelity audit, SOMA-VR 0.15
 
 For the principal investigator. Every script that the prototype plays was read next to the moments it is played with (120 s
 sessions; line times are planned caption times). Scripts, events, scoring, randomisation and session lengths were not changed.
@@ -7,13 +7,14 @@ They are not control versions of Letting Go, Gentleness, Patience or Acceptance.
 difference between conditions comes from the theme and not from the scenery.
 The judgements below are a design review by the developer (an AI assistant). Whether participants read the scenes this way needs a pilot.
 
+## Decided
+
+- **Orienting (23 December 2026).** Primary: the three sources that stay where they are (two bird calls, chimes), with the original rule. Exploratory: the butterfly. It flies from 68 degrees on the right to within 6 degrees of straight ahead, so a person who never moves was counted as "oriented"; with the head on the hands (own hands, veranda) it is never reached. It separated scenes, not people. The old count is still exported.
+- **Gentleness (23 December 2026).** The bench is the main version. The own-hands version is for a separate embodiment pilot: a living bird in one's own hands may bring affection by itself, and its hands move during the last scored bird call.
+
 ## Decisions needed from you
 
-0. **The butterfly counts as "oriented" without any head movement.** It starts 68 degrees to the right and flies to within 6 degrees of straight ahead. The rule (within 30 degrees of the source during the window)
-   is therefore met by a person who never moves. Looking down at the hands (own hands, veranda), the head stays more than 30 degrees away (at least 54 and 37 degrees) and it is never met. So this event separates scenes, not attention.
-   It has been so in earlier versions too. The original score is unchanged. Since 0.14 every session also gives the count without the butterfly and a provisional description of who moved.
-   **Proposal for your approval:** primary orienting measure from the three still sources (two bird calls, chimes); the butterfly as a separate, exploratory measure. To be fixed before preregistration.
-0b. **Interruptions.** The original measures count a head movement that happened while nothing was recorded (example: 97.5 degrees and an "orientation" after 5.5 s without data). They stay as they are. Please decide whether the provisional measures (`RULES` in `source/measures.js`: gap 0.5 s, 95% of the window, onset known within 0.3 s) become the primary ones.
+0. **Interruptions.** The original measures count a head movement that happened while nothing was recorded (example: 97.5 degrees and an "orientation" after 5.5 s without data). They stay as they are. Please decide whether the provisional measures (`RULES` in `source/measures.js`: gap 0.5 s, 95% of the window, onset known within 0.3 s) become the primary ones, before preregistration.
 1. **River, water and danger.** The scene now shows what the script says: fast water, a struggle, lying back. Please confirm that a man
    chest-deep in a current is acceptable for your participants, and consider screening for fear of water. He is never submerged and never looks panicked.
 2. **River, moving figure.** He drifts from 19 degrees right to 28 degrees left of centre and stays 7 to 15 m away, in both arms. Following
@@ -140,7 +141,7 @@ Visible movement (change of luminance within 0.2 s, x 1000), mindfulness / contr
 
 What this shows:
 
-- **Own hands, second bird call (scored).** The free hand is moving (stroking the bird, or taking the weight away) just when the call comes. 16% of the picture differs and the control moves more. This is the largest competition with a scored event in the set. Moving the action or the event would break either the script or the schedule. For your approval: use the bench version as primary, or leave this event out for the own-hands scene.
+- **Own hands, second bird call (scored).** The free hand is moving (stroking the bird, or taking the weight away) just when the call comes. 16% of the picture differs and the control moves more. This is the largest competition with a scored event in the set. Moving the action or the event would break either the script or the schedule. This is one reason why the bench is now the main version.
 - **Own hands and bench, butterfly.** The control moves about twice as much (the weight is placed). The butterfly has its own movement, one more reason to treat it separately.
 - **River, chimes.** The figures lie and stand 4 degrees apart; the floating man moves a little more.
 - **Mountain, garden, veranda.** The conditions stay close in every window. In the mountain scene the man crosses the view during both bird calls, equally fast in both conditions (2.9 and 3.7 degrees per second).

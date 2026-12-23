@@ -1,5 +1,26 @@
 # Changes
 
+## 0.15 (December 2026)
+
+Builds on 0.14 and contains it. Scripts, conditions, the six events and their times, 10 Hz sampling and the original scoring are unchanged.
+
+**Decisions of the investigator, now in the page**
+- **Primary orienting** counts the two bird calls and the chimes; the butterfly is exploratory. New JSON key `primaryOrienting` and column `orientingRole`. The earlier count is still exported under its old name.
+- **The bench is the main Gentleness scene**; "your own hands" is listed last, as an embodiment pilot. `meta.sceneRole` records it.
+
+**Hidden random condition with your own recordings**
+- Load two recordings and their two cue sheets at once. Each sheet must belong to its recording, script and condition. The condition is drawn for every session with equal probability, as before, but before the start, so that only one recording has to be kept in memory.
+- After a hidden session the results name the condition only on request.
+
+**Picture** (the same in both conditions of every scene)
+- Eyes move: small quick looks at fixed moments, down to the hands or the work, lids follow.
+- Hair has strands and a broken outline. The gardener's hair no longer comes through his hat.
+- Bench: the face can be read in the shade.
+- River: the hands lie on the water and stir it instead of standing up out of it.
+- Backpack: cloth folds.
+
+**New check:** `pair.py`.
+
 ## 0.14 (December 2026)
 
 Builds on 0.13. Scripts, conditions, randomisation, the six events and their times, 10 Hz sampling, outcome definitions and scoring are unchanged. All existing fields of the exports keep their names and meaning.

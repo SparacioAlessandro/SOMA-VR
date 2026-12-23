@@ -1,6 +1,6 @@
 // node tools/test/measures.mjs   Provisional measures and the "what may still be presented" rule, on made-up recordings.
 import assert from 'node:assert/strict';
-import { due, completion, adjusted, eventMeasures, pursuit, dirOf, provisional } from '../../source/measures.js';
+import { due, completion, adjusted, eventMeasures, pursuit, dirOf, provisional, primaryOrienting } from '../../source/measures.js';
 const F = [.17, .29, .41, .53, .65, .79], ID = ['bird_left', 'breeze', 'butterfly', 'light', 'chimes', 'bird_right'], ev = d => F.map((f, i) => ({ id: ID[i], t: f * d }));
 let n = 0; const ok = (name, f) => { f(); n++; console.log('PASS', name); };
 // a session with the page frozen from `from` for `len` seconds, at 72 frames per second
@@ -24,4 +24,6 @@ ok('butterfly, head down at 55 degrees: never entered', () => { const p = P(mk((
 ok('butterfly, turning away: recorded as moving away', () => { const p = P(mk(t => t < 50 ? 0 : t < 53 ? -(t - 50) * 25 : -75)); assert.equal(p.movedAway, true); assert.equal(p.following, false); });
 ok('butterfly, turning to it and following: active, following', () => { const p = P(mk(t => t < 49.6 ? 0 : t < 50.8 ? (t - 49.6) / 1.2 * 55 : 68 - 98 * Math.min(1, (t - on) / 12))); assert.match(p.entry, /^active/); assert.equal(p.following, true); assert(p.followGain > .8); assert(p.alignedS > p.alignedIfStillS + 3); });
 ok('the block reports with and without the butterfly', () => { const r = provisional(mk(() => 0), { bird_left: { ...D6, spatial: true }, butterfly: B }, d => d.id === 'butterfly' ? bf : left, [{ id: 'bird_left', spatial: true, eligible: true, oriented: false }, { id: 'butterfly', spatial: true, eligible: true, oriented: true }]); assert.equal(r.orienting.originalRuleWithButterfly.oriented, 1); assert.equal(r.orienting.originalRuleWithoutButterfly.oriented, 0); assert.equal(r.orienting.withButterfly.oriented, 0); assert.equal(r.orienting.withButterfly.passiveEntry, 1); });
+ok('primary orienting: bird calls and chimes only, the butterfly never counts', () => { const E = (b, x, r) => [{ id: 'bird_left', eligible: true, oriented: x, quality: 'complete' }, { id: 'breeze', eligible: undefined }, { id: 'butterfly', eligible: true, oriented: b, quality: 'complete' }, { id: 'chimes', eligible: true, oriented: true, quality: 'interrupted' }, { id: 'bird_right', eligible: r, oriented: r ? false : null, quality: 'complete' }];
+  let p = primaryOrienting(E(true, false, true)); assert.equal(p.oriented, 1); assert.equal(p.eligible, 3); assert.equal(p.orientedInCompleteWindows, 0); assert.equal(p.eligibleCompleteWindows, 2); assert.deepEqual(primaryOrienting(E(false, false, true)), p); p = primaryOrienting(E(true, true, false)); assert.equal(p.oriented, 2); assert.equal(p.eligible, 2); assert.equal(primaryOrienting([]).presented, 0); });
 console.log(`ALL PASSED ${n}`);

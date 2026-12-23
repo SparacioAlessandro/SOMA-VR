@@ -3,7 +3,7 @@
 Seated VR scenes for short mindfulness sessions and their matched controls, built on scripts from the SOMA library. The
 page runs in a browser: on a screen by dragging the view, or in a headset through WebXR. It logs head direction at 10 Hz.
 
-**Status: prototype 0.14.** For checking the design and the data pipeline, not yet for data collection.
+**Status: prototype 0.15.** For checking the design and the data pipeline, not yet for data collection.
 
 ## Run it
 
@@ -27,6 +27,8 @@ A recording needs a cue sheet, or the figures will not follow the voice:
 ```
 
 The easiest way: load the recording, choose the condition, press **Download an empty cue sheet for this recording**, fill in `t` for every line and load it. That sheet carries the recording's identifier, so it cannot be used with another file by mistake.
+**Hidden random condition with your own recordings:** choose the scene, then load both recordings and both cue sheets together. The page checks that each sheet belongs to its recording, script and condition, draws the condition for every session, and names it only after **Show the hidden condition**. The downloaded files do contain it. Make both recordings equally long: the length and the event times would otherwise give the condition away.
+
 For data collection tick **Research mode** (or add `?strict=1`): a session then starts only with a recording, a complete cue sheet for it and no contradictions.
 
 `line` counts the caption lines from 1, `text` gives the first words of a line instead, `t` is the second at which the line starts. Lines left out are placed between their neighbours.
@@ -49,7 +51,9 @@ Both arms of a scene share the place, the path, the timing and the six sensory e
 
 ## Measures
 
-The original measures and scores have not changed since the first version. Next to them stand provisional ones (JSON key `provisional`, separate CSV): they leave out everything that was not observed and tell a turn of the head from a butterfly that flies into view. They are not outcomes until you fix their rules (`RULES` in `source/measures.js`). Only head direction is measured, not gaze or attention.
+**Primary orienting** (JSON key `primaryOrienting`, column `orientingRole` in the event CSV) counts the two bird calls and the chimes. The butterfly flies towards the viewer by itself and is exploratory. This was decided on 23 December 2026.
+
+The original measures and scores have not changed since the first version (`orientedCount` still includes the butterfly, so older data stay comparable). Next to them stand provisional ones (JSON key `provisional`, separate CSV): they leave out everything that was not observed and tell a turn of the head from a butterfly that flies into view. They are not outcomes until you fix their rules (`RULES` in `source/measures.js`). Only head direction is measured, not gaze or attention.
 
 The event CSV and JSON `eventAudit` include all six scheduled events, even after an early stop. Times are seconds relative to session start. Dispatch measures software timing only. Sample offsets are relative to dispatch. The maximum gap includes both edges of the nominal window. Inspect quality and truncation before interpreting orientation. Speech timestamps separate planned cues, queue entry and browser callbacks.
 
@@ -88,6 +92,7 @@ node tools/test/session-audit.mjs                   # timing, coverage, CSV and 
 python3 tools/test/river.py /tmp/dev                # river: boulder fixed, hands on it, drift with the water, arms on one path
 python3 tools/test/sync.py /tmp/dev                 # garden: the tippers fall into step; light pack only in Orientation
 python3 tools/test/timing.py /tmp/dev               # movement against narration at all lengths and with cue sheets
+python3 tools/test/pair.py /tmp/dev                 # two recordings, hidden random condition
 python3 tools/test/ui.py /tmp/dev                   # recording, cue sheet, warnings, diagnostics
 python3 tools/test/compare.py /tmp/dev              # distance, size, contrast, movement; what following the figure does to the measures
 python3 tools/test/match.py /tmp/dev                # how much the two arms of each theme differ in the picture
