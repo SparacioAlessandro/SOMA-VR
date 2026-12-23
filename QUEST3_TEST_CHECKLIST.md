@@ -26,6 +26,7 @@ Diagnostic sessions are marked in the results: do not use them as study data.
 
 ## Picture and comfort
 
+- [ ] Veranda: the furrows in the raked gravel neither shimmer nor feel uncomfortable.
 - [ ] The horizon stands still when the head turns; nothing swims or follows the head.
 - [ ] Eye height feels like sitting; the lap and hands are where your own would be.
 - [ ] No shimmering in grass, water or tree edges. Note the scene and direction.

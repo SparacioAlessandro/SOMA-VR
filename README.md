@@ -3,7 +3,7 @@
 Seated VR scenes for short mindfulness sessions and their matched controls, built on scripts from the SOMA library. The
 page runs in a browser: on a screen by dragging the view, or in a headset through WebXR. It logs head direction at 10 Hz.
 
-**Status: prototype 0.16.** For checking the design and the data pipeline, not yet for data collection.
+**Status: prototype 0.17.** For checking the design and the data pipeline, not yet for data collection.
 
 ## Run it
 

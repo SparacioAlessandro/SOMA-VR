@@ -7,11 +7,10 @@ export function rockHook(A, mat, { scale = 0.42, bump = 0.9, gain = 1.75 } = {})
     sh.uniforms.uRock = { value: A.rock }; sh.uniforms.uRockN = { value: A.rock_n };
     sh.vertexShader = WORLD_V(sh.vertexShader);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRW; varying vec3 vRN; uniform sampler2D uRock, uRockN;')
-      .replace('#include <map_fragment>', `vec3 rN = normalize( vRN ), rW = pow( abs( rN ), vec3( 4.0 ) ); bool rX = rW.x > rW.z; float rH = rX ? rW.x : rW.z; rW /= rH + rW.y; rH = 1.0 - rW.y; vec3 rP = vRW * ${scale.toFixed(3)};
-        vec2 rS = rX ? rP.zy : rP.xy + 0.67, rDx = rX ? dFdx( rP.zy ) : dFdx( rP.xy ), rDy = rX ? dFdy( rP.zy ) : dFdy( rP.xy );
-        diffuseColor.rgb *= ( textureGrad( uRock, rS, rDx, rDy ).rgb * rH + texture2D( uRock, rP.xz + 0.31 ).rgb * rW.y ) * ${gain.toFixed(2)};`)
-      .replace('#include <normal_fragment_maps>', `vec2 ry = texture2D( uRockN, rP.xz + 0.31 ).xy * 2.0 - 1.0, rs = textureGrad( uRockN, rS, rDx, rDy ).xy * 2.0 - 1.0;
-        vec3 rB = rH * ( rX ? vec3( 0.0, rs.y, rs.x ) : vec3( rs.x, rs.y, 0.0 ) ) + rW.y * vec3( ry.x, 0.0, ry.y );
+      .replace('#include <map_fragment>', `vec3 rG = normalize( cross( dFdx( vRW ), dFdy( vRW ) ) ), rN = normalize( vRN ), rW = pow( abs( normalize( rN + rG * sign( dot( rG, rN ) ) ) ), vec3( 5.0 ) ); rW /= rW.x + rW.y + rW.z; vec3 rP = vRW * ${scale.toFixed(3)};
+        diffuseColor.rgb *= ( texture2D( uRock, rP.zy ).rgb * rW.x + texture2D( uRock, rP.xy + 0.67 ).rgb * rW.z + texture2D( uRock, rP.xz + 0.31 ).rgb * rW.y ) * ${gain.toFixed(2)};`)
+      .replace('#include <normal_fragment_maps>', `vec2 ry = texture2D( uRockN, rP.xz + 0.31 ).xy * 2.0 - 1.0, rx = texture2D( uRockN, rP.zy ).xy * 2.0 - 1.0, rz = texture2D( uRockN, rP.xy + 0.67 ).xy * 2.0 - 1.0;
+        vec3 rB = rW.x * vec3( 0.0, rx.y, rx.x ) + rW.z * vec3( rz.x, rz.y, 0.0 ) + rW.y * vec3( ry.x, 0.0, ry.y );
         normal = normalize( ( viewMatrix * vec4( normalize( rN + rB * ${bump.toFixed(2)} ), 0.0 ) ).xyz );`);
   });
 }

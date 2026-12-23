@@ -170,7 +170,7 @@ code{font-family:var(--font-mono);font-size:.85em}
 <header class="top">
   <div class="wrap">
     <span class="mark">SOMA-VR</span>
-    <span class="tag">Prototype 0.16 · themes</span>
+    <span class="tag">Prototype 0.17 · themes</span>
     <p class="sub">Seated scenes for short SOMA sessions. Both conditions share the same place; the narration and one key action differ. Head direction is logged at 10 Hz.</p>
   </div>
 </header>
@@ -320,7 +320,7 @@ code{font-family:var(--font-mono);font-size:.85em}
 
   <section class="notes" aria-label="About this prototype">
     <h2>About this prototype</h2>
-    <p>Version 0.16. The people in the scenes are new and look much more natural. Orienting is now scored from the two bird calls and the chimes; the butterfly is reported separately. The bench is the main Gentleness scene. Two recordings with their cue sheets allow a hidden random condition. Add <code>?headsettest=1</code> to the address for a 3-minute headset test and <code>?strict=1</code> for research mode. It is a prototype for checking the design and the data pipeline, not yet for data collection. People: Microsoft Rocketbox avatars, Copyright (c) 2020 Microsoft, MIT licence (full text in CREDITS.md).</p>
+    <p>Version 0.17. The people in the scenes are natural-looking avatars, and the kitchen garden and the veranda garden have been rebuilt in detail. Orienting is now scored from the two bird calls and the chimes; the butterfly is reported separately. The bench is the main Gentleness scene. Two recordings with their cue sheets allow a hidden random condition. Add <code>?headsettest=1</code> to the address for a 3-minute headset test and <code>?strict=1</code> for research mode. It is a prototype for checking the design and the data pipeline, not yet for data collection. People: Microsoft Rocketbox avatars, Copyright (c) 2020 Microsoft, MIT licence (full text in CREDITS.md).</p>
     <p>For every theme except Opening the Senses, start with the two-minute introduction. Longer settings stretch the same choreography and captions. Check the sound status before starting.</p>
     <h3>New themes</h3>
     <ul>
@@ -411,7 +411,7 @@ const QUALITY = {
 const qLow = new URLSearchParams(location.search).get('q') === 'low';
 const Q = qLow ? QUALITY.low : QUALITY.high;
 const HTEST = new URLSearchParams(location.search).get('headsettest') === '1', DIAG = HTEST || new URLSearchParams(location.search).get('diag') === '1';
-const VERSION = '0.16' + (qLow ? ' (low graphics)' : '');
+const VERSION = '0.17' + (qLow ? ' (low graphics)' : '');
 const $ = s => document.querySelector(s);
 const R2D = 180 / Math.PI, D2R = Math.PI / 180;
 const V3 = THREE.Vector3;

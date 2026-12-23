@@ -1,5 +1,14 @@
 # Changes
 
+## 0.17 (December 2026)
+
+Picture only, the same in both conditions of every scene. Scripts, events, timing, sampling and scoring are unchanged.
+
+- **People:** rounder outlines of head, shoulders and knees (also the participant's own lap); quieter shoes and a collar with room for the bent head on the bench; the backpack straps lie on top of the hoodie.
+- **Kitchen garden:** a closed dry-stone wall with rounded stones and cap stones (before: loose blocks with gaps), lettuces and cabbages with veined, frilled leaves.
+- **Veranda:** pale raked gravel with clear but soft furrows and rings around the stones, moss in cushions.
+- **Rocks:** no more stretched streaks on slanted sides.
+
 ## 0.16 (December 2026)
 
 - **New people in all scenes.** The figures now come from the Microsoft Rocketbox library: artist-made avatars released for research and virtual reality (MIT licence). Faces, hair, clothes and hands are modelled and textured as one piece. Blink, lids that follow the eyes, effort and ease use the avatars' own face shapes. They replace the MakeHuman figures of 0.15.
