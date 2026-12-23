@@ -392,6 +392,7 @@ export default {
         pelvis.position.y = pelvisY;
         root.position.copy(ROOTP); root.rotation.y = YAW;
 
+        let propRest = 0;
         // ---------- hand targets per arm (defaults: palms on the thighs) ----------
         applyPose(pose); root.updateMatrixWorld(true);
         updateLegRest(pose, ROOTP);
@@ -461,10 +462,13 @@ export default {
           {
             const P = M ? packet : rule, k = seg(u, 0.372, 0.386);
             if (u > 0.366) {
-              _a2.copy(legRest.L); _a2.y -= 0.035;                                  // the prop lies on the thigh under the palm
+              // the packet lies on the sloping thigh, the cane across both; the open hand rests on it
+              const sT = Math.sin(th), cT = Math.cos(th), nT = _nT.set(-F.x * cT, sT, -F.z * cT); if (nT.y < 0) nT.negate();
+              _a2.copy(legRest.L); if (!M) _a2.lerp(legRest.R, 0.5); _a2.addScaledVector(nT, M ? -0.03 : -0.022);
+              const xT = _xT.set(-F.x * sT, -cT, -F.z * sT); if (M) _qT.setFromRotationMatrix(_mT.makeBasis(_zT.crossVectors(nT, xT), nT, xT)); else _qT.setFromRotationMatrix(_mT.makeBasis(_zT.set(F.z, 0, -F.x).normalize(), nT, _yT.crossVectors(_zT, nT)));
               P.position.copy(M ? PACKET_REST : RULE_REST).lerp(_a2, k); P.position.y += 0.08 * 4 * k * (1 - k);
-              P.quaternion.copy(M ? Q_PACKET : Q_FLAT).slerp(M ? Q_PK_THIGH : Q_RULE_THIGH, k);
-              _a3.copy(P.position); _a3.y += 0.03; if (!M) _a3.addScaledVector(_a6.set(1, 0, 0).applyQuaternion(P.quaternion), -0.22 * (1 - k));   // C: takes the rule by its end
+              P.quaternion.copy(M ? Q_PACKET : Q_FLAT).slerp(_qT, k);
+              _a3.copy(P.position); _a3.y += 0.03; if (!M) { _a4.copy(legRest.L).addScaledVector(nT, 0.004); _a3.addScaledVector(_a6.set(1, 0, 0).applyQuaternion(P.quaternion), -0.22 * (1 - k)).lerp(_a4, k); } propRest = k;   // C: takes the rule by its end
               tL.lerp(_a3, seg(u, 0.366, 0.372));
             }
           }
@@ -500,7 +504,7 @@ export default {
           hy = Math.max(-1, Math.min(1, hy)); hx = Math.max(-0.4, Math.min(0.75, hx));   // the torso does the rest of a steep look down (no sideways roll)
           head.rotation.set(hx + pose.br * 0.45, hy, 0);
         }
-        fingers.L.visible = fingers.R.visible = false; ext.L = vis && tipL; ext.R = vis && tipR; hk.person.grip.L = tipL ? 0.18 : 0.62; hk.person.grip.R = tipR ? 0.18 : 0.62; hk.person.blink(rt); hk.person.face(0, 0.55);
+        fingers.L.visible = fingers.R.visible = false; ext.L = vis && tipL; ext.R = vis && tipR; hk.person.grip.L = tipL ? 0.18 : 0.62 - 0.36 * propRest; hk.person.grip.R = tipR ? 0.18 : 0.62; hk.person.blink(rt); hk.person.face(0, 0.55);
         lastGap.L = tipL ? reachTip('L', tL, 1, POLE_TIP) : reach('L', tL, 1, canHeld > 0 ? CAN_POLE : POLE_REST);
         lastGap.R = tipR ? reachTip('R', tR, 1, POLE_TIP) : reach('R', tR, 1, POLE_REST);
         root.updateMatrixWorld(true);
@@ -512,6 +516,7 @@ export default {
         // contact shadow
         blob.position.set(K.x - F.x * 0.12, 0.028, K.z - F.z * 0.12); blob.rotation.y = YAW; blob.scale.set(0.75, 1, 0.95);
       }
+      const _nT = new V3(), _xT = new V3(), _yT = new V3(), _zT = new V3(), _qT = new THREE.Quaternion(), _mT = new THREE.Matrix4();
       const CAN_POLE = [0.35, -1, 0.1], POLE_TIP = [0.6, -0.6, -0.3], POLE_REST = [0.7, -0.5, -0.4], _hd = new V3(), _tL = new V3(), _tR = new V3(), _canP = new V3(), _a1 = new V3(), _a2 = new V3(), _a3 = new V3(), _a4 = new V3(), _a5 = new V3(), _a6 = new V3();
       // packet: lifted from the soil (0.074-0.082), tipped to let one seed out (0.084-0.097), put back (0.138-0.148)
       function packetPose(u) {
