@@ -84,6 +84,6 @@ export default {
       }
       actors.update(st, tl, cond);
     }
-    return { group, ownPlace: true, update, ambience: { water: null }, focus: o => o.set(0, 0.72, -0.42), dev: () => ({ root: actors.R.mesh, actors, place, bfly: ctx.bflyCurve, SUN_DIR: ctx.SUN_DIR }) };
+    return { group, ownPlace: true, update, ambience: { water: null }, focus: o => (actors.rec.group.visible ? actors.rec.group : actors.stone.mesh).getWorldPosition(o), dev: () => ({ root: actors.R.mesh, actors, place, bfly: ctx.bflyCurve, SUN_DIR: ctx.SUN_DIR }) };
   },
 };

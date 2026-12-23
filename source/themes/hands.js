@@ -192,7 +192,7 @@ export function tubePart(rings, seg, colourFn, boneFn, ringFn) {
 /* ------------------------------------------------------------------ colours ------------------------------------------------------------------ */
 const lin = hex => { const c = new THREE.Color().setHex(hex); return [c.r, c.g, c.b]; };
 const mixc = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-export const SKIN = { dorsal: 0xc68f6c, palm: 0xdca58b, nail: 0xe6b7a6, nailTip: 0xf0dccf, crease: 0xa86f55, knuckle: 0xbf8166 };
+export const SKIN = { dorsal: 0xc68f6c, palm: 0xdca58b, nail: 0xe6b7a6, nailTip: 0xe9cfc0, crease: 0xa86f55, knuckle: 0xbf8166 };
 export const CLOTH = { sleeve: 0x8f9a86, cuff: 0x7d8875, inner: 0x3c4236, trousers: 0x6a6760, trousersDk: 0x55524c, shoe: 0x5b4636, sole: 0xd8d2c6 };
 
 /* ------------------------------------------------------------------ the hand ------------------------------------------------------------------ */
@@ -310,14 +310,14 @@ export function createHand(ctx, o = {}) {
       if (n.y < -0.3) { const t = new V3().subVectors(p, F.j1).dot(F.d); if (Math.abs(t) < 0.005) c = mixc(c, C.knuckle, 0.35 * (1 - Math.abs(t) / 0.005)); }
       if (fm[2] === '2') {
         const rel = new V3().subVectors(p, F.j2), t = rel.dot(F.d) / F.L, lat = Math.abs(rel.x * F.d.z - rel.z * F.d.x);
-        if (t > 0.38 && n.y < -0.1 && lat < F.r * 0.8) { const e = smooth((F.r * 0.8 - lat) / 0.0015) * smooth((t - 0.38) / 0.06); c = mixc(c, t > 0.9 ? C.nailTip : C.nail, e); }
+        if (t > 0.38 && n.y < -0.3 && lat < F.r * 0.8) { const e = smooth((F.r * 0.8 - lat) / 0.0015) * smooth((t - 0.38) / 0.06); c = mixc(c, t > 0.93 ? C.nailTip : C.nail, e); }
         c = mixc(c, C.palm, 0.25 * smooth((t - 0.6) / 0.4) * smooth(n.y + 0.5));   // pinker tips
       }
     }
     if (tag === 'th2') {
       const F = thumbFrame, rel = new V3().subVectors(p, F.j2), t = rel.dot(F.d) / F.L, nd = -n.dot(F.pad);
       const lat = rel.clone().addScaledVector(F.d, -rel.dot(F.d)).addScaledVector(F.pad, -rel.dot(F.pad)).length();
-      if (t > 0.3 && nd > 0.15 && lat < F.r * 0.85) c = mixc(c, t > 0.88 ? C.nailTip : C.nail, smooth((F.r * 0.85 - lat) / 0.0016) * smooth((t - 0.3) / 0.07));
+      if (t > 0.3 && nd > 0.32 && lat < F.r * 0.85) c = mixc(c, t > 0.92 ? C.nailTip : C.nail, smooth((F.r * 0.85 - lat) / 0.0016) * smooth((t - 0.3) / 0.07));
     }
     if (tag === 'knuckle' && n.y < -0.4) c = mixc(c, C.knuckle, 0.25);
     return c;
@@ -396,11 +396,13 @@ export function createHand(ctx, o = {}) {
 
 /* ------------------------------------------------------------------ skin and cloth material ------------------------------------------------------------------ */
 // A soft skin look: a warm wrap term and a faint rim (light scattering through the skin edge). Works with skinning.
-export function skinDetail(sh) {
+// hold: { value: Vector4 }: centre (world) and radius of what lies in the hand; the skin next to it is in its shade (radius 0: nothing)
+export function skinDetail(sh, hold = { value: new THREE.Vector4() }) {
+    sh.uniforms.uHold = hold;
     // lines of the palm, faint tendons on the back, and the uneven red of real skin; drawn per pixel in the unposed hand
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aHand; varying vec4 vHand; varying float vUp;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vHand = aHand; vUp = normal.y;');
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aHand; varying vec4 vHand; varying float vUp; varying vec3 vHW;').replace('#include <project_vertex>', '#include <project_vertex>\n vHW = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vHand = aHand; vUp = normal.y;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec4 vHand; varying float vUp;
+      varying vec4 vHand; varying float vUp; varying vec3 vHW; uniform vec4 uHold;
       float hN( vec3 p ) { vec3 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); vec2 e = vec2( 0.0, 1.0 );
         #define hH( q ) fract( sin( dot( i + q, vec3( 127.1, 311.7, 74.7 ) ) ) * 43758.5453 )
         return mix( mix( mix( hH( e.xxx ), hH( e.yxx ), f.x ), mix( hH( e.xyx ), hH( e.yyx ), f.x ), f.y ), mix( mix( hH( e.xxy ), hH( e.yxy ), f.x ), mix( hH( e.xyy ), hH( e.yyy ), f.x ), f.y ), f.z ); }
@@ -414,24 +416,24 @@ export function skinDetail(sh) {
         float life = hLine( length( h.xz - vec2( 0.036, -0.026 ) ) - 0.036 + wob, 0.0018 ) * step( h.x, 0.034 ) * smoothstep( 0.0, -0.014, h.z );
         float wristL = max( hLine( h.z - 0.002 + wob, 0.0015 ), 0.6 * hLine( h.z - 0.008 - wob, 0.0014 ) );
         float cre = up * max( max( heart, head ), max( life, wristL ) );
-        diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.70, 0.55, 0.50 ), 0.62 * cre );
+        diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.70, 0.55, 0.50 ), 0.46 * cre );
         float te = 0.0; if ( h.z > -0.084 && h.z < -0.022 ) { float q = ( -h.z - 0.022 ) / 0.062; for ( int i = 0; i < 4; i++ ) { float fx = 0.0255 - 0.0197 * float( i ); te = max( te, hLine( h.x - mix( fx * 0.35, fx, q ), 0.0032 ) * smoothstep( 0.0, 0.4, q ) ); } }
         diffuseColor.rgb *= 1.0 + dn * ( 0.10 * te - 0.03 );
         float mo = hN( h * 95.0 ) * 0.6 + hN( h * 260.0 ) * 0.4; diffuseColor.rgb *= mix( vec3( 1.05, 1.03, 1.02 ), vec3( 0.96, 0.88, 0.86 ), mo );
-        diffuseColor.rgb *= 0.97 + 0.06 * hN( h * 1500.0 );   // pores
+        if ( uHold.w > 0.0 ) diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.42, 0.33, 0.31 ), 0.85 * exp( - max( 0.0, distance( vHW, uHold.xyz ) - uHold.w ) * 75.0 ) );
       }`);
 }
 export function skinMaterial(stdMat, o = {}) {
-  const m = stdMat({ vertexColors: true, roughness: o.roughness ?? 0.62, metalness: 0, envMapIntensity: 0.6 });
+  const m = stdMat({ vertexColors: true, roughness: o.roughness ?? 0.62, metalness: 0, envMapIntensity: 0.6 }); m.userData.hold = { value: new THREE.Vector4() };
   m.onBeforeCompile = sh => {
-    skinDetail(sh);
+    skinDetail(sh, m.userData.hold);
     sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `
       { float rim = 1.0 - clamp(dot(normalize(geometryNormal), geometryViewDir), 0.0, 1.0);
         outgoingLight += diffuseColor.rgb * vec3(0.55, 0.22, 0.14) * pow(rim, 2.5) * 0.22;
         outgoingLight += diffuseColor.rgb * vec3(0.08, 0.025, 0.012); }
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'gentle-skin2';
+  m.customProgramCacheKey = () => 'gentle-skin3';
   clothHook(m); return m;
 }
 
