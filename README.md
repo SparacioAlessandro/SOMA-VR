@@ -3,7 +3,7 @@
 Seated VR scenes for short mindfulness sessions and their matched controls, built on scripts from the SOMA library. The
 page runs in a browser: on a screen by dragging the view, or in a headset through WebXR. It logs head direction at 10 Hz.
 
-**Status: prototype 0.12.** For checking the design and the data pipeline, not yet for data collection.
+**Status: prototype 0.13.** For checking the design and the data pipeline, not yet for data collection.
 
 ## Run it
 
@@ -14,6 +14,20 @@ page runs in a browser: on a screen by dragging the view, or in a headset throug
 - **Screen:** open `index.html`, also by double-clicking. It is one self-contained file (about 12 MB) and makes no
   network requests.
 - **If it stutters:** add `?q=low` to the address (`?q=high` draws at the headset's full resolution). The setting is saved with each session.
+
+## Recordings and cue sheets
+
+The captions are the introduction and bridge of each script, so 2, 3 and 12 minutes are the same short text with longer pauses, not a full practice.
+A recording needs a cue sheet, or the figures will not follow the voice:
+
+```json
+{ "script": "SOMA-M-T05B",
+  "cues": [ { "line": 1, "t": 3.2 }, { "text": "Now, imagine you let go", "t": 71.8 } ],
+  "actions": { "release": 72.4 } }
+```
+
+`line` counts the caption lines from 1, `text` gives the first words of a line instead, `t` is the second at which the line starts. Lines left out are placed between their neighbours.
+`actions` is optional and moves single actions (names in `acts` of each theme). A sheet for the other condition is refused. The six events keep their fixed fractions of the session.
 
 ## Themes
 
@@ -60,6 +74,9 @@ python3 tools/test/scrub.py /tmp/dev                # poses depend only on sessi
 node tools/test/session-audit.mjs                   # timing, coverage, CSV and speech callbacks
 python3 tools/test/river.py /tmp/dev                # river: boulder fixed, hands on it, drift with the water, arms on one path
 python3 tools/test/sync.py /tmp/dev                 # garden: the tippers fall into step; light pack only in Orientation
+python3 tools/test/timing.py /tmp/dev               # movement against narration at all lengths and with cue sheets
+python3 tools/test/ui.py /tmp/dev                   # recording, cue sheet, warnings, diagnostics
+python3 tools/test/compare.py /tmp/dev              # distance, size, contrast, movement; what following the figure does to the measures
 python3 tools/test/match.py /tmp/dev                # how much the two arms of each theme differ in the picture
 python3 tools/test/quality.py /tmp/dev              # observation-quality rules on made-up recordings
 python3 tools/test/speed.py /tmp/dev /tmp/dev-old   # relative drawing cost of two builds on this computer
@@ -68,6 +85,6 @@ python3 tools/test/cost.py /tmp/dev                 # draw calls and triangles
 npm i iwer && python3 tools/test/vr.py . node_modules/iwer/build/iwer.min.js   # the VR path in a simulated Quest 3
 ```
 
-These run on a computer. They say nothing about frame rate, comfort or sharpness in a headset; those need a real one.
+These run on a computer. They say nothing about frame rate, comfort or sharpness in a headset; those need a real one: see [QUEST3_TEST_CHECKLIST.md](QUEST3_TEST_CHECKLIST.md).
 
 Sources and licences: [CREDITS.md](CREDITS.md). Changes: [CHANGELOG.md](CHANGELOG.md).

@@ -90,8 +90,14 @@ pixelTexture, canvasToTex, clamp255, smooth, envTrap, mergeGeos, KEEP_NORMAL, sw
 
 ## Added in 0.12 (river)
 
-- `letting_go_river_place.js` owns the river: `FLOW_V` (m/s) is the one speed for foam, ripples and everything that floats; `pathAt(s)` is the streamline through the actor;
+- `letting_go_river_place.js` owns the river: `flowSpeed(s)` is the one speed (by place, never by time) for foam, ripples and everything that floats; `pathAt(s)` is the streamline through the actor;
   `BOULDER` is part of the merged rocks and is never animated; `boulderAt(x, z)` gives its real surface, used once to place the hands.
-- Beats are written in seconds of a 120 s session. Other lengths start each beat at the same fraction; longer sessions do not play the acts in slow motion.
 - Pose key `sh` raises both shoulders (m). `clothHook` (realism/materials.js) adds folds and knit to vertex-coloured clothes.
 - Do not make the water calmer, brighter or slower at the release: that the river stays the same is the point of the scene.
+
+## Added in 0.13 (timeline)
+
+- `update(st, dur, cond, t, tl)`: write choreography in base seconds (`tl.base(st)`, 0 to 120) and breathing, blinking and idle movement in session time (`st`). `tl.at(f)` turns a fraction of the 120 s session into session time.
+- A theme lists its `acts` per condition: `{ id, line, from, to }`, in order, in base seconds; `line` is the 0-based caption line the act belongs to. Everything outside the acts must look natural when it lasts for minutes.
+- `focus(out)` returns the world position of the main figure or object, for the gaze diagnostics only.
+- Run `tools/test/timing.py` after any change of timing.

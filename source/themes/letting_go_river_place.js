@@ -494,7 +494,7 @@ export function buildPlace(ctx, group) {
           vec2 ua = vec2( ( vFlow.x - uTime * uV ) * 0.12, vFlow.y * 0.42 );
           vec2 ub = vec2( ( vFlow.x - uTime * uV * 1.12 ) * 0.15 + 0.37, vFlow.y * 0.48 + 0.21 );
           vec3 n1 = texture2D( uNrm, ua ).xyz * 2.0 - 1.0, n2 = texture2D( uNrm, ub ).xyz * 2.0 - 1.0;
-          vec2 sl = ( n1.xy * vec2( 0.16, 0.3 ) + n2.xy * vec2( 0.1, 0.2 ) ) * ( 0.35 + 0.65 * smoothstep( 0.05, 0.5, vDepth ) ) * mix( 1.0, 0.4, smoothstep( 4.0, 12.0, length( vViewPosition ) ) ) ; float qk = smoothstep( 0.16, 0.6, length( vDir ) ); sl *= 0.4 + 0.75 * qk; sl += ( 1.0 - qk ) * 0.022 * vec2( sin( vWP.x * 4.1 + vWP.z * 2.3 + uTime * 0.9 ), sin( vWP.z * 4.7 - vWP.x * 1.9 - uTime * 0.7 ) ); sl += gSlope;   // calmer far away: less crawl at grazing angles
+          vec2 sl = ( n1.xy * vec2( 0.16, 0.3 ) + n2.xy * vec2( 0.1, 0.2 ) ) * ( 0.35 + 0.65 * smoothstep( 0.05, 0.5, vDepth ) ) * mix( 1.0, 0.4, smoothstep( 4.0, 12.0, length( vViewPosition ) ) ) ; float qk = smoothstep( 0.16, 0.6, length( vDir ) ); sl *= 0.4 + 0.75 * qk; vec2 q3 = texture2D( uNrm, vWP.xz * vec2( 0.17, 0.23 ) + uTime * vec2( 0.011, 0.007 ) ).xy + texture2D( uNrm, vWP.zx * vec2( 0.29, 0.21 ) - uTime * vec2( 0.006, 0.013 ) ).xy - 1.0; sl += ( 1.0 - qk ) * 0.11 * q3; sl += gSlope;   // calmer far away: less crawl at grazing angles
           vec2 Fw = normalize( vDir ), Pw = vec2( -Fw.y, Fw.x );
           vec3 nW = normalize( vec3( sl.x * Fw.x + sl.y * Pw.x, 1.0, sl.x * Fw.y + sl.y * Pw.y ) );
           normal = normalize( ( viewMatrix * vec4( nW, 0.0 ) ).xyz );`);
