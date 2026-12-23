@@ -355,13 +355,22 @@ export function createHiker(ctx, group, opts = {}) {
     { const hl = curvePts([[-0.035, 0.27, 0.15], [-0.03, 0.31, 0.162], [0, 0.325, 0.165], [0.03, 0.31, 0.162], [0.035, 0.27, 0.15]], 8);   // haul loop
       part(pk, band(hl, hl.map(p => new V3(0, 0, 1)), 0.022, 0.008), COL.strap); }
     for (const sd of [-1, 1]) {
-      const s1 = curvePts([[0.07, 0.26, 0.14], [0.08, 0.2, 0.155], [0.1, 0.06, 0.158], [0.12, -0.08, 0.15], [0.14, -0.16, 0.14]].map(([x, y, z]) => [x * sd, y, z]), 10);
-      part(pk, band(s1, s1.map(() => new V3(0, 0, 1)), 0.055, 0.016), COL.strap);
       const w1 = curvePts([[0.12, -0.235, 0.125], [0.17, -0.24, 0.2], [0.185, -0.245, 0.27], [0.183, -0.25, 0.31]].map(([x, y, z]) => [x * sd, y, z]), 6);
       part(pk, band(w1, w1.map(() => new V3(sd, 0, 0)), 0.075, 0.022), COL.strap);
     }
   }
   const bigPack = finish(pack);
+  // The two shoulder straps hang from the top of the back panel and are free to swing once they are off the shoulders.
+  const loose = {};
+  for (const sd of [-1, 1]) {
+    const g = grp(pack, 0.07 * sd, 0.26, 0.14); loose[sd > 0 ? 'L' : 'R'] = g;
+    const s1 = curvePts([[0, 0, 0], [0.01, -0.06, 0.02], [0.03, -0.2, 0.026], [0.05, -0.34, 0.016], [0.07, -0.42, 0.002]].map(([x, y, z]) => [x * sd, y, z]), 10);
+    part(g, band(s1, s1.map(() => new V3(0, 0, 1)), 0.055, 0.016), COL.strap);
+    const w = curvePts([[0.07, -0.42, 0.002], [0.085, -0.5, 0.012], [0.08, -0.56, 0.004]].map(([x, y, z]) => [x * sd, y, z]), 5);   // its webbing end
+    part(g, band(w, w.map(() => new V3(0, 0, 1)), 0.022, 0.005), COL.strap); finish(g, bodyMat, false);
+  }
+  // swing (radians away from the bag) and slack (0 = pulled flat, 1 = bowed out) of each strap
+  const strapSwing = (side, swing, slack) => { const g = loose[side]; g.rotation.set(-swing, 0, 0); g.scale.set(1, 1 - 0.05 * slack, 1 + 2.4 * slack); };
   // a light day pack for scenes in which the load has no meaning: same colours and place, about a third of the volume
   const dayPack = new THREE.Group(); dayPack.visible = false; pack.add(dayPack);
   {
@@ -372,7 +381,7 @@ export function createHiker(ctx, group, opts = {}) {
     { const hl = curvePts([[-0.03, 0.2, 0.135], [-0.025, 0.235, 0.145], [0.025, 0.235, 0.145], [0.03, 0.2, 0.135]], 6); part(dayPack, band(hl, hl.map(() => new V3(0, 0, 1)), 0.016, 0.006), COL.strap); }
     finish(dayPack);
   }
-  const setPack = light => { bigPack.visible = !light; dayPack.visible = light; };
+  const setPack = light => { bigPack.visible = loose.L.visible = loose.R.visible = !light; dayPack.visible = light; };
 
   // ---------- map and compass (control arm), held in front of the chest ----------
   const mc = document.createElement('canvas'); mc.width = 256; mc.height = 188; const mg = mc.getContext('2d');
@@ -518,5 +527,5 @@ export function createHiker(ctx, group, opts = {}) {
     reach(side, _tg, 1, pole);
     return gripPoint(side, _gp).distanceTo(target);
   }
-  return { person, root, pelvis, chest, straps, setPack, dayPack, harness: { L: harnessL, R: harnessR, sternum, belt: hipBelt }, packAnchor, pack, map, blob, packBlob, applyPose, reach: reach2, packet, mapEdges, head, hands: { L: aL.wr, R: aR.wr }, feet: { L: lL.an, R: lR.an }, gripPoint, HAUL, stats };
+  return { person, root, pelvis, chest, straps, setPack, dayPack, strapSwing, harness: { L: harnessL, R: harnessR, sternum, belt: hipBelt }, packAnchor, pack, map, blob, packBlob, applyPose, reach: reach2, packet, mapEdges, head, hands: { L: aL.wr, R: aR.wr }, feet: { L: lL.an, R: lR.an }, gripPoint, HAUL, stats };
 }

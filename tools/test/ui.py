@@ -18,7 +18,7 @@ with sync_playwright() as p:
     pg.select_option('#theme', 'acceptance_stone'); pg.select_option('#cond', 'mindfulness'); pg.set_input_files('#audioFile', {'name': 'a.wav', 'mimeType': 'audio/wav', 'buffer': wav(14)}); pg.wait_for_function("document.querySelector('#voice').value === 'audio'")
     ck('recording without cue sheet is explained', 'word count' in pg.locator('#cueNote').inner_text())
     M = pg.evaluate("({ id: __dev.THEME_MODS.acceptance_stone.scriptIds, n: __dev.THEME_MODS.acceptance_stone.lines.mindfulness.length })")
-    pg.set_input_files('#cueFile', js({'script': M['id']['control'], 'cues': [{'line': 1, 't': 1}]})); pg.wait_for_timeout(200); ck('sheet of the other arm is refused', 'not used' in pg.locator('#cueNote').inner_text(), pg.locator('#cueNote').inner_text())
+    pg.set_input_files('#cueFile', js({'script': M['id']['control'], 'cues': [{'line': 1, 't': 1}]})); pg.wait_for_function("document.querySelector('#cueNote').textContent.includes('not used')", timeout=5000); ck('sheet of the other arm is refused', 'not used' in pg.locator('#cueNote').inner_text(), pg.locator('#cueNote').inner_text())
     pg.set_input_files('#cueFile', js({'script': M['id']['mindfulness'], 'cues': [{'line': 1, 't': .5}, {'line': 9, 't': 9}]})); pg.wait_for_function("document.querySelector('#cueNote').textContent.includes('in use')", timeout=5000); ck('matching sheet is used', 'in use' in pg.locator('#cueNote').inner_text(), pg.locator('#cueNote').inner_text())
     pg.click('#startBtn'); pg.wait_for_timeout(500); ck('stop button is there', pg.locator('#stopBtn').is_visible())
     pg.wait_for_function("document.querySelector('#resFlag').hidden", timeout=60000)

@@ -301,7 +301,8 @@ export default {
       }
     }
     // Rocks: the crag that hides the start of the trail, the marker, the rest rock and boulders around the meadow
-    const MARK = DP.clone().addScaledVector(lD, 0.98).addScaledVector(fD, 0.55);
+    const LAND = DP.clone().addScaledVector(lD, 0.98).addScaledVector(fD, 0.55);        // the bag is set down on the open trail edge, short of this point
+    const MARK = DP.clone().addScaledVector(lD, 0.95).addScaledVector(fD, 1.5);         // the painted marker stone stands further along, clear of the landing
     const paintDir = new V3(-MARK.x, 0, -MARK.z).normalize().lerp(fD.clone().negate(), 0.2).normalize();   // towards the viewer and the arriving hiker
     rockList.push({ x: MARK.x, z: MARK.z, sx: 0.42, sy: 0.62, sz: 0.4, rot: 0.4, sink: 0.12, seed: 71, detail: 3, paint: paintDir });
     const ROCK_SEAT = SEAT.clone().addScaledVector(fRest, -0.12);
@@ -473,12 +474,12 @@ export default {
 
     /* ---------- The traveller ---------- */
     // One hiker follows the same path and timing in both arms. Mindfulness (SOMA-M-T05A): at the trail marker he takes
-    // the backpack off, sets it down against the marker stone, stretches, walks on light and sits on the rock to rest,
+    // the backpack off, sets it down beside the trail, stretches, walks on light and sits on the rock to rest,
     // looking out over the valley. Control (SOMA-C-T05A, Orientation): he stops at the same moment to check map and
     // compass against the marker, corrects course and sits on the same rock with the pack still on, studying the map.
     // The pose is a pure function of session time, so it never drifts and can be scrubbed.
     const TRAV = (() => {
-      const { person, setPack, dayPack, root, pelvis, chest, straps, harness, packAnchor, pack, map, blob, packBlob, applyPose, reach, gripPoint, HAUL, feet, hands, packet, mapEdges } = createHiker(ctx, group, { person: 'traveller' });
+      const { person, setPack, strapSwing, dayPack, root, pelvis, chest, straps, harness, packAnchor, pack, map, blob, packBlob, applyPose, reach, gripPoint, HAUL, feet, hands, packet, mapEdges } = createHiker(ctx, group, { person: 'traveller' });
       const g0 = (p, k) => p[k] || 0;
       const mir = p => ({ ...p, ty: -g0(p, 'ty'), tz: -g0(p, 'tz'), hy: -g0(p, 'hy'), px: -g0(p, 'px'), py: -g0(p, 'py'), pz: -g0(p, 'pz'), sLx: p.sRx, sRx: p.sLx, sLz: -p.sRz, sRz: -p.sLz, eL: p.eR, eR: p.eL, thL: p.thR, thR: p.thL, kL: p.kR, kR: p.kL, aL: g0(p, 'aR'), aR: g0(p, 'aL'), wL: g0(p, 'wR'), wR: g0(p, 'wL') });
       const HEAVY = P({ tx: 0.42, hx: -0.24, sh: -0.022, sLx: -0.25, sLz: 0.2, sRx: -0.25, sRz: -0.2, eL: -2.3, eR: -2.3, kL: 0.1, kR: 0.1 });   // fists on the shoulder straps
@@ -487,7 +488,7 @@ export default {
       const UPR = P({ tx: -0.01, sh: 0.006, sLx: 0.05, sLz: 0.08, sRx: 0.05, sRz: -0.08, eL: -0.18, eR: -0.18, kL: 0.03, kR: 0.03 });
       const UPB = P({ ...UPR, tx: 0.06 });
       const LIGHT = P({ tx: 0.01, sh: 0.004, sLx: 0.05, sLz: 0.08, sRx: 0.05, sRz: -0.08, eL: -0.35, eR: -0.35, kL: 0.05, kR: 0.05 });
-      // mindfulness: a careful set-down of a heavy object, against the marker stone on his left (towards the viewer).
+      // mindfulness: a careful set-down of a heavy object, on his left (towards the viewer).
       // u = progress through the removal window (54-67.2 s at 120 s). Arms are posed here and then pulled onto the
       // buckles, straps and haul loop by arm IK (see handTargets below); legs are re-solved so the boots stay planted.
       const SETTLE = P({ ...HEAVY, tx: 0.31, hx: -0.02, px: -0.035, pz: -0.04, tz: 0.035, kL: 0.05, kR: 0.13 });   // weight onto the right leg, a settling breath
@@ -538,11 +539,11 @@ export default {
       };
       const lerpAng = (a, b, s) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * s;
       const D_START = ARC.start, D_HITCH = ARC.hitch - STEP_IN, D_KEY = ARC.key, D_REST = ARC.rest;
-      // The pack: held at the left side, then leaning against the marker stone
-      const toMark = new V3().subVectors(MARK, DP); toMark.y = 0; toMark.normalize();
+      // The pack: held at the left side, then standing on its base, sagging a little
+      const toMark = new V3().subVectors(LAND, DP); toMark.y = 0; toMark.normalize();
       const yawIn = Math.atan2(-lD.x, -lD.z);
       const SIDE_Q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yawIn, 0, 'YXZ'));
-      const GROUND_P = MARK.clone().addScaledVector(toMark, -0.5); GROUND_P.y = H(GROUND_P.x, GROUND_P.z) + 0.34;
+      const GROUND_P = LAND.clone().addScaledVector(toMark, -0.5); GROUND_P.y = H(GROUND_P.x, GROUND_P.z) + 0.34;
       const GROUND_Q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.26, Math.atan2(toMark.x, toMark.z), 0, 'YXZ'));
       const _g = new V3(), _h = new V3(), _hp = new V3(), _p = new V3(), _pa = new V3(), _qa = new THREE.Quaternion(), _qw = new THREE.Quaternion(), _ew = new THREE.Euler(), _n = new V3(), _up = new V3(0, 1, 0);
       const gradeAt = (x, z, h) => { const fx = Math.sin(h), fz = Math.cos(h); return (H(x + fx * 0.35, z + fz * 0.35) - H(x - fx * 0.35, z - fz * 0.35)) / 0.7; };
@@ -554,16 +555,16 @@ export default {
       for (const x of [-0.155, 0.155]) for (const z of [-0.125, 0.125]) PROBES.push(new V3(x, -0.25, z));
       for (const x of [-0.175, 0.175]) for (const z of [-0.07, 0.07]) PROBES.push(new V3(x, -0.185, z));
       PROBES.push(new V3(-0.19, -0.2, 0), new V3(0.135, -0.2, 0.143), new V3(-0.135, -0.2, 0.143));
-      const _pr = new V3();
+      const _pr = new V3(), SAG = [1.02, 0.955, 1.03];   // a full, soft bag standing on the ground: a little lower and wider than on the back
       // lowest clearance of the bag above the terrain for a pose (and which probe is lowest)
       const clearance = (pos, q) => {
         let best = 1e9, bi = 0;
         PROBES.forEach((pp, i) => { _pr.copy(pp).applyQuaternion(q).add(pos); const c = _pr.y - H(_pr.x, _pr.z); if (c < best) { best = c; bi = i; } });
         return { c: best, i: bi };
       };
-      // final resting pose: leaning on the stone, lowest probe 4 mm above the ground
-      // the bag keeps its back panel towards him (as he carried it) and leans its front against the stone
-      const REST_Q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.24, Math.atan2(toMark.x, toMark.z) + Math.PI, 0, 'YXZ')), REST_P = GROUND_P.clone();
+      // final resting pose: standing on its padded roll, lowest probe 4 mm above the ground
+      // the bag keeps its back panel towards him (as he carried it) and sits back a little on its load
+      const REST_Q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.07, Math.atan2(toMark.x, toMark.z) + Math.PI, 0, 'YXZ')), REST_P = GROUND_P.clone();
       { const k = clearance(REST_P, REST_Q); REST_P.y -= k.c - 0.004; }
       const CONTACT_L = PROBES[clearance(REST_P, REST_Q).i].clone();                    // the edge that meets the ground first
       const CONTACT_W = CONTACT_L.clone().applyQuaternion(REST_Q).add(REST_P);
@@ -748,6 +749,11 @@ export default {
         packAnchor.position.y = 0.29 + 0.03 * heave + (gaitPh ? (Mi ? 0.009 : 0.004) * Math.sin(gaitPh - 0.9) : 0); packAnchor.rotation.z = gaitPh ? (Mi ? 0.022 : 0.01) * Math.sin(gaitPh / 2 - 0.6) : 0;
         pack.scale.set(1, 1, 1);
         const rm = packMode === 'remove';
+        // the straps: taut on the shoulders, then loose, swinging out and coming to rest (right first, then left)
+        for (const [L, u0] of [['R', 0.31], ['L', 0.47]]) {
+          const v = packMode === 'ground' ? 9 : rm ? Math.max(0, packU - u0) / 0.12 : 0, on = smooth(v / 0.5), land = rm ? Math.max(0, packU - 0.78) / 0.12 : 9;
+          strapSwing(L, on * (0.05 + 0.3 * Math.exp(-0.9 * v) * Math.sin(2.6 * v + 0.5)) + (land > 0 && land < 8 ? 0.12 * Math.exp(-1.3 * land) * Math.sin(3.4 * land) : 0), on);
+        }
         straps.visible = packMode === 'worn' || (rm && packU < 0.47);
         harness.sternum.visible = !rm || packU < 0.13;                  // sternum clip opens
         harness.belt.visible = Mi && (!rm || packU < 0.22);                     // hip buckle opens
@@ -759,7 +765,7 @@ export default {
         let handL = 0, handR = 0;
         if (!rm) {
           if (packMode === 'worn') { pack.position.copy(_pa); pack.quaternion.copy(_qa); }
-          else { pack.position.copy(REST_P); pack.quaternion.copy(REST_Q); }
+          else { pack.scale.set(...SAG); pack.quaternion.copy(REST_Q); pack.position.copy(CONTACT_W).sub(_m.copy(CONTACT_L).multiply(pack.scale).applyQuaternion(REST_Q)); }
           if (ctl) controlHands(ctl); else strapHands(strapW);
           if (seat > 0 && Mi) {   // leaning back on both hands, palms on the rock behind the hips
             for (const [sd, x] of [['L', 0.25], ['R', -0.25]]) { RW(x, 0, -0.17, _c); _c.y = surfaceAt(_c.x, _c.z) + 0.035; reach(sd, _c, seat, [0.8, 0.2, -1]); }
@@ -792,12 +798,12 @@ export default {
             if (u < 0.78) {
               pack.position.copy(_c).sub(_m.copy(HAUL).applyQuaternion(pack.quaternion));
               const k = clearance(pack.position, pack.quaternion); if (k.c < 0.004) pack.position.y += 0.004 - k.c;   // never into the ground
-            } else {                           // one edge has met the ground: pivot onto it and lean against the stone
+            } else {                           // one edge has met the ground: pivot onto it and settle
               const s4 = seq(u, 0.78, 0.87);
               pack.quaternion.copy(TOUCH_Q).slerp(REST_Q, s4);
               const w = clamp01((u - 0.86) / 0.1);   // a small damped settle about the contact edge
               if (w > 0 && w < 1) { _ax.set(1, 0, 0).applyQuaternion(REST_Q); pack.quaternion.premultiply(_q2.setFromAxisAngle(_ax, 0.018 * Math.sin(w * Math.PI * 2.2) * Math.exp(-3.5 * w) * (1 - w))); }
-              { const q = clamp01((u - 0.775) / 0.13), sq = Math.sin(Math.PI * Math.sqrt(q)) * (1 - q); pack.scale.set(1 + 0.03 * sq, 1 - 0.075 * sq, 1 + 0.045 * sq); }   // a full bag gives when the ground takes it
+              { const q = clamp01((u - 0.775) / 0.13), sq = Math.sin(Math.PI * Math.sqrt(q)) * (1 - q); const r = smooth((q - 0.1) / 0.9); pack.scale.set(1 + 0.03 * sq + (SAG[0] - 1) * r, 1 - 0.075 * sq + (SAG[1] - 1) * r, 1 + 0.045 * sq + (SAG[2] - 1) * r); }   // a full bag gives when the ground takes it
               pack.position.copy(CONTACT_W).sub(_m.copy(CONTACT_L).multiply(pack.scale).applyQuaternion(pack.quaternion));
             }
           }

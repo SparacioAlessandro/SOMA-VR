@@ -35,7 +35,8 @@ header.top .wrap{padding-block:18px;display:flex;flex-wrap:wrap;align-items:cent
 .sub{margin:0;color:var(--muted);font-size:.9rem;flex-basis:100%}
 main.wrap{padding-block:20px 56px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr) 320px;grid-template-areas:"stage panel" "results results" "notes notes"}
 @media (max-width:920px){main.wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "panel" "results" "notes"}}
-.stage{grid-area:stage;min-width:0}
+.stage{grid-area:stage;min-width:0;align-self:start}
+@media (min-width:921px){.stage{position:sticky;top:12px}}
 .panel{grid-area:panel;min-width:0}
 .results{grid-area:results;min-width:0}
 .notes{grid-area:notes;min-width:0}
