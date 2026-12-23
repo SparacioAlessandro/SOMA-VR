@@ -14,6 +14,7 @@ Builds on 0.12. Scripts, conditions, randomisation, the six events and their tim
 - **Page.** Study set-up, participant and headset are separate steps; optional 20 s to look around first; honest names for the session lengths; a list of what may compromise a recording.
 - **Gaze diagnostics** (separate CSV): head direction relative to the main figure and to the active event. Not an outcome.
 - **`?diag=1`** measures frame times, draw calls, triangles and memory. `QUEST3_TEST_CHECKLIST.md` says how to use it.
+- **Cost.** On a computer without a graphics card, drawing takes about 8% longer than 0.12 (mean 976 ms, SD 182 between scenes, against 907 ms, SD 165). This says nothing about frame rate in a headset.
 - **New checks:** `timing.py`, `ui.py`, `compare.py`.
 - **Do not pool head-movement data from the river, mountain or garden scenes with earlier versions.**
 
