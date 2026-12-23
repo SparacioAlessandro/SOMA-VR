@@ -3,7 +3,7 @@
 Seated VR scenes for short mindfulness sessions and their matched controls, built on scripts from the SOMA library. The
 page runs in a browser: on a screen by dragging the view, or in a headset through WebXR. It logs head direction at 10 Hz.
 
-**Status: prototype 0.15.** For checking the design and the data pipeline, not yet for data collection.
+**Status: prototype 0.16.** For checking the design and the data pipeline, not yet for data collection.
 
 ## Run it
 
@@ -69,7 +69,7 @@ The event CSV and JSON `eventAudit` include all six scheduled events, even after
 | `sounds/`, `vendor/` | recorded sounds; three.js r160 |
 | `tools/bundle.mjs` | builds `index.html` from the source: `node tools/bundle.mjs` |
 | `tools/bake/` | programs that made the images in `source/assets/` |
-| `tools/people/` | turns MakeHuman's public-domain assets into the figures |
+| `tools/people/` | turns Microsoft Rocketbox avatars (MIT) into the figures |
 | `source/measures.js` | provisional measures and the rule for overdue events |
 | `evidence/` | pictures, clips and the list of visual defects per version |
 | `tools/test/` | automated checks (Python with Playwright) |

@@ -6,7 +6,7 @@
 | 3D library (`vendor/three.module.js`) | three.js r160 | MIT, `vendor/THREE-LICENSE.txt` |
 | Leaf and needle sprigs (`leaf_oak`, `leaf_small`, `bough`, `hedge`, `conifer_far`) | arranged from the leaf textures of [EZ-Tree](https://github.com/dgreenheck/ez-tree) 1.1.0, © 2024 Daniel Greenheck | MIT, below |
 | Bark (`bark_*`) | bundled with EZ-Tree, which credits oak to Poly Haven and birch and pine to TextureCan | as distributed in EZ-Tree (MIT); Poly Haven: CC0 |
-| People (`person_*`) | bodies, clothes, shoes, hair, eyes and skins from the [MakeHuman system assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) (author: makehuman_system), fetched through the MakeHuman repository and the npm package makehuman-data 0.0.2; dressed, simplified and re-bound by `tools/people/`. The full-size head skins, hair, lashes and head shapes are the same MakeHuman assets, taken from the npm package ara3d-data 1.4.0; eyebrow hairs, stubble and irises are drawn by our own code | CC0 |
+| People (`person_*`) | avatars Male_Adult_20, Male_Adult_08, Gardener_Male_01 and Male_Adult_10 from the [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox) (Gonzalez-Franco et al., 2020, Frontiers in Virtual Reality 1:561558), with the blend shapes by Volonte and Ma; textures reduced, some clothes recoloured, re-bound by `tools/people/rocketbox.py` | MIT, text below |
 | Soil and turf (`soil`, `soil_n`, `turf`) | EZ-Tree demo application | as distributed in EZ-Tree (MIT) |
 | Sky, clouds, mountains, hills, rock, forest canopy, grass tufts | made for SOMA-VR with the programs in `tools/bake/` | part of this project, no separate licence |
 
@@ -35,3 +35,27 @@ EZ-Tree licence:
 > LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 > OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 > SOFTWARE.
+
+## Licence of the people (Microsoft Rocketbox)
+
+MIT License
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

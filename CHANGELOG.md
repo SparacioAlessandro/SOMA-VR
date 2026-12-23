@@ -1,5 +1,12 @@
 # Changes
 
+## 0.16 (December 2026)
+
+- **New people in all scenes.** The figures now come from the Microsoft Rocketbox library: artist-made avatars released for research and virtual reality (MIT licence). Faces, hair, clothes and hands are modelled and textured as one piece. Blink, lids that follow the eyes, effort and ease use the avatars' own face shapes. They replace the MakeHuman figures of 0.15.
+- The gardener is bearded and wears work clothes and gloves, without a hat. The person on the bench wears a muted blue jacket, so that the bird stays the most colourful thing. Each scene uses the same person in both conditions.
+- Lighter: about 7,000 triangles per person (before: 20,000).
+- Poses, contacts, timing, scripts, events, sampling and scoring are unchanged.
+
 ## 0.15 (December 2026)
 
 Builds on 0.14 and contains it. Scripts, conditions, the six events and their times, 10 Hz sampling and the original scoring are unchanged.

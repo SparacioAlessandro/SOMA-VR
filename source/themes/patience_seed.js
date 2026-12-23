@@ -140,7 +140,7 @@ export default {
       const hk = createHiker(ctx, group, { person: 'gardener' });
       const { root, pelvis, chest, straps, blob, applyPose, reach, gripPoint, hands, feet, head } = hk;
       straps.visible = false;
-      // recolour the hiker into a gardener: a faded work jacket, canvas trousers, a straw hat
+      // the simple figure as a gardener (not used while a person from tools/people is worn): a faded work jacket, canvas trousers, a straw hat
       {
         const swap = [[0x3e6b70, 0x6d7f8a], [0x2c4a4e, 0x55646c], [0x5a5444, 0x6b5d48], [0x46412f, 0x56493a], [0xa89a70, 0xc9b98a], [0x5b4a30, 0x6e5a3a], [0xb8863a, 0x9c8f78]];
         const a = new THREE.Color(), b = new THREE.Color();

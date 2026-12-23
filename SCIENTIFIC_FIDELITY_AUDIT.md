@@ -1,4 +1,4 @@
-# Scientific fidelity audit, SOMA-VR 0.15
+# Scientific fidelity audit, SOMA-VR 0.16
 
 For the principal investigator. Every script that the prototype plays was read next to the moments it is played with (120 s
 sessions; line times are planned caption times). Scripts, events, scoring, randomisation and session lengths were not changed.
