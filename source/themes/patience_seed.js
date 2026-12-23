@@ -103,6 +103,11 @@ export default {
   condLabels: { mindfulness: 'Mindfulness (Patience, M-T03A)', control: 'Control (Synchronization, C-T03A)' },
   durationS: 120,
   lines: LINES,
+  // what happens when: base seconds (120 s session), each act tied to a line of its own script (see timeline.js)
+  acts: {
+    mindfulness: [{ id: 'plant and water', line: 1, from: 1.2, to: 17.6 }, { id: 'leave alone', line: 4, from: 22, to: 28.4 }, { id: 'sit back', line: 7, from: 42.8, to: 48.6 }, { id: 'open hand', line: 12, from: 74.2, to: 77.2 }, { id: 'look up', line: 14, from: 85.6, to: 93.2 }, { id: 'touch soil', line: 16, from: 103, to: 107 }],
+    control: [{ id: 'set up and water', line: 1, from: 1.2, to: 17.6 }, { id: 'open the line', line: 3, from: 22, to: 28.4 }, { id: 'sit back', line: 6, from: 42.8, to: 48.6 }, { id: 'adjust', line: 11, from: 74.2, to: 77.2 }, { id: 'look up', line: 13, from: 85.6, to: 93.2 }, { id: 'last touch', line: 15, from: 103, to: 107 }],
+  },
   build(ctx) {
     const { stdMat, T, Q, scene } = ctx, { fbm, nA, nB, canvasToTex } = ctx.helpers;
     const group = new THREE.Group(); scene.add(group);
@@ -272,11 +277,20 @@ export default {
       // careful adjustments until the timing clicks into place", 73.0); then they draw together ("things that were slightly
       // off begin to align", 82.0) and stay together. No tip falls in the window of an event that has a place.
       const TIP_AT = [[29.4, 36.6, 43.8, 62.6, 69.8, 84.5, 92.6, 101.1, 109.4, 117.5], [31.9, 39.4, 45.4, 65.2, 72.2, 84.95, 92.75, 101.1, 109.4, 117.5], [33.4, 41.6, 46.8, 67.6, 73.6, 85.45, 92.9, 101.1, 109.4, 117.5]];
-      const tipAngle = (i, st, dur) => { let a = 0.24; for (const t0 of TIP_AT[i]) { const t = st - t0 * dur / 120; if (t > -2.5 && t <= 0) a = 0.24 - 0.05 * smooth((t + 2.5) / 2.5); else if (t > 0 && t < 2.2) { const dn = smooth(t / 0.3), up = smooth((t - 0.62) / 0.5); a = lerp(lerp(0.19, -0.5, dn), 0.24, up) + (t > 1.12 ? 0.05 * Math.sin((t - 1.12) * 13) * Math.exp(-(t - 1.12) * 4) : 0); } } return a; };
+      // In longer sessions the tips keep their natural pace: the planned ones move with the narration, and the waits are filled
+      // with more of the same (each arm in its own time before the adjustment, all three together afterwards).
+      const tipCache = new Map(), tipTimes = tl => {
+        let T = tipCache.get(tl.key + tl.dur); if (T) return T; const own = [7.2, 7.5, 8.2], adj = tl.at(75.6 / 120), W = tl.busy || [];
+        T = TIP_AT.map(L => L.map(t => tl.at(t / 120)));
+        if (tl.dur > 130) { const ok = t => !W.some(([a, b]) => t > a - 2.3 && t < b), first = tl.at(29.4 / 120);
+          T = T.map((L, i) => { const out = [...L]; for (let t = first + i * 2.4 + own[i]; t < adj - 3; t += own[i]) if (ok(t) && !out.some(x => Math.abs(x - t) < 4.5)) out.push(t); return out; });
+          const together = []; for (let t = tl.at(92.9 / 120) + 8.2; t < tl.dur - 2.5; t += 8.2) if (ok(t) && !T.some(L => L.some(x => x > adj && Math.abs(x - t) < 5))) together.push(t); T.forEach(L => { L.push(...together); L.sort((a, b) => a - b); }); }
+        if (tipCache.size > 8) tipCache.clear(); tipCache.set(tl.key + tl.dur, T); return T; };
+      const tipAngle = (i, st, tl) => { let a = 0.24; for (const t0 of tipTimes(tl)[i]) { const t = st - t0; if (t > -2.5 && t <= 0) a = 0.24 - 0.05 * smooth((t + 2.5) / 2.5); else if (t > 0 && t < 2.2) { const dn = smooth(t / 0.3), up = smooth((t - 0.62) / 0.5); a = lerp(lerp(0.19, -0.5, dn), 0.24, up) + (t > 1.12 ? 0.05 * Math.sin((t - 1.12) * 13) * Math.exp(-(t - 1.12) * 4) : 0); } } return a; };
       const TAP_P = PEG_B.map(b => W(STAKE_AB[0][0], b, LINE_Y)), _tm = new THREE.Matrix4(), _tq = new THREE.Quaternion(), _tp = new V3(), X_AXIS = new V3(1, 0, 0);
       TAP_P.forEach((p, i) => taps.setMatrixAt(i, _tm.compose(p, Q_FLAT, ONE)));
-      const placeArms = (st, dur, u, on) => { for (let i = 0; i < 3; i++) { pegs.getMatrixAt(i, _tm); _tm.decompose(_tp, _tq, _a1); const open = on ? smooth((u - PT[i] - 0.004) / 0.006) : 0;
-        _tp.add(_a1.set(open ? 0 : 0.0, ARM_Y - 0.03 * (1 - open), 0).applyQuaternion(_tq)); _tq.multiply(_q2.setFromAxisAngle(X_AXIS, lerp(-Math.PI / 2, on ? tipAngle(i, st, dur) : 0, open)));
+      const placeArms = (st, tl, u, on) => { for (let i = 0; i < 3; i++) { pegs.getMatrixAt(i, _tm); _tm.decompose(_tp, _tq, _a1); const open = on ? smooth((u - PT[i] - 0.004) / 0.006) : 0;
+        _tp.add(_a1.set(open ? 0 : 0.0, ARM_Y - 0.03 * (1 - open), 0).applyQuaternion(_tq)); _tq.multiply(_q2.setFromAxisAngle(X_AXIS, lerp(-Math.PI / 2, on ? tipAngle(i, st, tl) : 0, open)));
         tips.setMatrixAt(i, _tm.compose(_tp, _tq, ONE)); } tips.instanceMatrix.needsUpdate = true; };
       const KEYS_C_CHECK = [[0.185, restL], [0.198, HOV_STAKE], [0.204, TOUCH_STAKE], [0.218, TOUCH_STAKE], [0.224, HOV_STAKE], [0.235, restL]];
 
@@ -338,13 +352,16 @@ export default {
       const lastGap = { L: 0, R: 0, can: 0, packet: 0, rule: 0, peg: 0, tipL: 0, tipR: 0 };
       const POSE = P({}), ROOTP = new V3();
       // ----- the frame -----
-      function update(st, dur, cond) {
-        const vis = st !== null && st !== undefined;
+      function update(rt, tl, cond) {   // rt: session time (breath, blinks, tippers); st: base time (the choreography)
+        const vis = rt !== null && rt !== undefined, dur = 120, st = vis ? tl.base(rt) : 0;
         root.visible = blob.visible = vis;
-        const u = vis ? st / dur : 0, M = cond !== 'control';
-        // the water beat runs at 0.238-0.286 (28.6-34.3 s: after the check, before the breeze onset at 34.8 s); uw maps it
+        // The planting (M) or setting up (C) was drawn at u 0.05-0.15; it now runs at 1.5-10.7 s, 1.3 times as brisk, so that the
+        // seed goes in on "planting a seed" (6.9 s) and the watering follows on its own line (9.9 s), before the first bird call.
+        const u0 = vis ? st / dur : 0, M = cond !== 'control';
+        const u = u0 < 0.0125 ? u0 * 4 : u0 < 0.0892 ? 0.05 + (u0 - 0.0125) * 1.3037 : u0 < 0.17 ? Math.min(0.17, 0.15 + (u0 - 0.0892)) : u0;
+        // the water beat runs at 0.0905-0.1385 (10.9-16.6 s: on its line, before the bird call at 20.4 s); uw maps it
         // onto the original 0.298-0.366 choreography (compressed by 0.706, the same in both arms)
-        const uw = 0.298 + (u - 0.238) / 0.7059;
+        const uw = 0.298 + (u0 - 0.0905) / 0.7059;
         // ---------- body ----------
         const lean = Math.min(1, seg(u, B.lean[0], B.lean[1]) * (1 - seg(u, 0.15, 0.165)) + env(u, 0.18, 0.19, 0.235, 0.245) + env(uw, 0.295, 0.305, 0.357, 0.366) + env(u, 0.358, 0.366, 0.378, 0.386));
         // two short rest beats (same timing both arms): he rises from the heels and leans in, then sits back
@@ -361,7 +378,7 @@ export default {
         pose.ty -= 0.35 * (env(uw, 0.296, 0.305, 0.312, 0.32) + env(uw, 0.346, 0.354, 0.362, 0.37));
         pose.tx += 0.4 * (env(uw, 0.296, 0.305, 0.312, 0.32) + env(uw, 0.346, 0.354, 0.362, 0.37));
         // breathing: continuous, slower and deeper once he sits back
-        const br = vis ? st : 0, rate = lerp(0.25, 0.19, sit);
+        const br = vis ? rt : 0, rate = lerp(0.25, 0.19, sit);
         pose.br = (0.012 + 0.012 * sit) * Math.sin(br * 2 * Math.PI * rate + 0.4 * Math.sin(br * 0.37));
         // head: looks at the work; lifts to the hills once (both arms)
         const look = env(u, B.look[0], B.look[0] + 0.02, B.look[1] - 0.02, B.look[1]);
@@ -464,7 +481,7 @@ export default {
           // wet patch: grows while the water lands, then stays (both arms)
           if (uw > 0.322) { const k = seg(uw, 0.322, 0.345); wet.visible = true; wet.position.copy(S).setY(SOIL + 0.0025); wet.scale.setScalar(0.03 + 0.07 * k); wet.material.opacity = 0.55 * Math.min(1, k * 3); }
         }
-        pegs.instanceMatrix.needsUpdate = true; placeArms(st, dur, u, vis && !M);
+        pegs.instanceMatrix.needsUpdate = true; placeArms(rt, tl, u, vis && !M);
         // can pose
         can.position.copy(canPos);
         can.quaternion.setFromEuler(_e.set(0, CAN_YAW, -canTilt, 'YXZ'));
@@ -480,7 +497,7 @@ export default {
           hy = Math.max(-1, Math.min(1, hy)); hx = Math.max(-0.4, Math.min(0.75, hx));   // the torso does the rest of a steep look down (no sideways roll)
           head.rotation.set(hx + pose.br * 0.45, hy, 0);
         }
-        fingers.L.visible = fingers.R.visible = false; ext.L = vis && tipL; ext.R = vis && tipR; hk.person.grip.L = tipL ? 0.18 : 0.62; hk.person.grip.R = tipR ? 0.18 : 0.62; hk.person.blink(st);
+        fingers.L.visible = fingers.R.visible = false; ext.L = vis && tipL; ext.R = vis && tipR; hk.person.grip.L = tipL ? 0.18 : 0.62; hk.person.grip.R = tipR ? 0.18 : 0.62; hk.person.blink(rt);
         lastGap.L = tipL ? reachTip('L', tL, 1, POLE_TIP) : reach('L', tL, 1, canHeld > 0 ? CAN_POLE : POLE_REST);
         lastGap.R = tipR ? reachTip('R', tR, 1, POLE_TIP) : reach('R', tR, 1, POLE_REST);
         root.updateMatrixWorld(true);
@@ -552,15 +569,15 @@ export default {
 
     /* ---------- Per frame ---------- */
     let fogOn = false, savedFog = null;
-    function update(st, dur, cond, t) {
+    function update(st, dur, cond, t, tl) {
       const on = group.visible;
       if (on !== fogOn && scene.fog) {
         if (on) { savedFog = { c: scene.fog.color.clone(), n: scene.fog.near, f: scene.fog.far }; scene.fog.color.copy(MFOG.color); scene.fog.near = MFOG.near; scene.fog.far = MFOG.far; }
         else if (savedFog) { scene.fog.color.copy(savedFog.c); scene.fog.near = savedFog.n; scene.fog.far = savedFog.f; }
         fogOn = on;
       }
-      ACT.update(st, dur, cond);
+      ACT.update(st, tl, cond);
     }
-    return { group, ownPlace: true, backdrop: { map: 'hills', haze: 0.2, hazeColor: [0.80, 0.70, 0.55] }, update, ambience: { water: null }, dev: () => ({ ...ACT.dev(), place, H }) };
+    return { group, ownPlace: true, backdrop: { map: 'hills', haze: 0.2, hazeColor: [0.80, 0.70, 0.55] }, update, ambience: { water: null }, focus: o => ACT.dev().head.getWorldPosition(o), dev: () => ({ ...ACT.dev(), place, H }) };
   },
 };

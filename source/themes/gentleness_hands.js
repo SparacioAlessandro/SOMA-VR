@@ -9,7 +9,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { createHand, skinMaterial, createSeatedBody, HB, FINGERS, THUMB } from './hands.js';
 import { createBird } from './gentleness_bird.js';
-import { LINES, createScaleProp, createGentleActors, measureRefs } from './gentleness_common.js';
+import { ACTS, LINES, createScaleProp, createGentleActors, measureRefs } from './gentleness_common.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion;
 
 export default {
@@ -20,6 +20,7 @@ export default {
   condLabels: { mindfulness: 'Mindfulness (Gentleness, M-T06B)', control: 'Control (Calibration, C-T06B)' },
   durationS: 120,
   lines: LINES,
+  acts: ACTS,
   build(ctx) {
     const { scene, Q } = ctx, low = !!(Q && Q.grass && Q.grass < 50000);
     const group = new THREE.Group(); scene.add(group);
@@ -41,11 +42,11 @@ export default {
       caseWorld: () => CASE, frame: () => FRAME, refOffsets,
       place: (nm, W, q) => hands[nm].placeArm(shoulders[nm], W, q, poles[nm]),
     });
-    function update(st, dur, cond) {
+    function update(st, dur, cond, t, tl) {
       body.mesh.visible = st != null;
-      actors.update(st, dur, cond);
+      actors.update(st, tl, cond);
     }
     if (typeof window !== 'undefined') window.__GH = { hands, bird, prop, FRAME, body, refOffsets, actors };
-    return { group, ownPlace: false, update };
+    return { group, ownPlace: false, update, focus: o => (bird.mesh.visible ? bird.mesh : prop.group).getWorldPosition(o) };
   },
 };

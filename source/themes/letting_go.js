@@ -1,6 +1,7 @@
 // Letting Go theme (SOMA-M-T05A / SOMA-C-T05A intro): an alpine viewpoint of its own, and a hiker who acts out the script.
 // Contract with the core page: see themes/README.md.
 import * as THREE from '../../vendor/three.module.js';
+import { phaseTable } from './timeline.js';
 const V3 = THREE.Vector3;
 import { P, mixP, kf, walk, legH, footFwd, hipFor, createHiker } from './hiker.js';
 const smooth = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
@@ -88,6 +89,11 @@ export default {
   condLabels: { mindfulness: 'Mindfulness (Letting Go, M-T05A)', control: 'Control (Orientation, C-T05A)' },
   durationS: 120,
   lines: LINES,
+  // what happens when: base seconds (120 s session), each act tied to a line of its own script (see timeline.js)
+  acts: {
+    mindfulness: [{ id: 'climb', line: 0, from: 2.4, to: 32 }, { id: 'climb2', line: 5, from: 36, to: 51.2 }, { id: 'setdown', line: 8, from: 54, to: 89.4 }, { id: 'onward', line: 13, from: 90, to: 100.6 }],
+    control: [{ id: 'climb', line: 0, from: 2.4, to: 32 }, { id: 'climb2', line: 4, from: 36, to: 51.2 }, { id: 'map', line: 7, from: 54, to: 89.4 }, { id: 'onward', line: 12, from: 90, to: 105 }],
+  },
   build(ctx) {
     const { stdMat, T, Q, M, scene } = ctx, { mulberry32, fbm, nA, nB, nC, swayHook, KEEP_NORMAL, mergeGeos, canvasToTex } = ctx.helpers;
     const group = new THREE.Group(); scene.add(group);
@@ -658,15 +664,13 @@ export default {
       };
       const brAt = (K, f, j) => { for (let i = 1; i < K.length; i++) if (f <= K[i][0]) return lerp(K[i - 1][j], K[i][j], smooth((f - K[i - 1][0]) / (K[i][0] - K[i - 1][0]))); return K[K.length - 1][j]; };
       const brCache = new Map(), BR_DT = 0.05;
-      function breath(st, dur, Mi) {
-        const key = dur + (Mi ? 'm' : 'c'), K = BREATH[Mi ? 'm' : 'c'];
-        let tab = brCache.get(key);
-        if (!tab) { const n = Math.ceil(dur / BR_DT) + 2; tab = new Float64Array(n); for (let i = 1; i < n; i++) tab[i] = tab[i - 1] + 2 * Math.PI * BR_DT / brAt(K, Math.min(1, (i - 0.5) * BR_DT / dur), 1); brCache.set(key, tab); }
-        const x = Math.max(0, st) / BR_DT, i = Math.min(tab.length - 2, Math.floor(x)), ph = tab[i] + (tab[i + 1] - tab[i]) * (x - i);
-        return brAt(K, Math.min(1, st / dur), 2) * Math.sin(ph);
+      function breath(st, tl, Mi) {
+        const key = tl.dur + tl.key + (Mi ? 'm' : 'c'), K = BREATH[Mi ? 'm' : 'c'];
+        let ph = brCache.get(key); if (!ph) { if (brCache.size > 8) brCache.clear(); brCache.set(key, ph = phaseTable(tl, b => brAt(K, Math.min(1, b / 120), 1), BR_DT)); }
+        return brAt(K, Math.min(1, tl.base(st) / 120), 2) * Math.sin(ph(st));
       }
-      function update(st, dur, cond) {
-        const vis = st != null;
+      function update(rt, tl, cond) {   // rt: session time (breath, blinks); st: base time (the choreography)
+        const vis = rt != null, dur = 120, st = vis ? tl.base(rt) : null;
         root.visible = pack.visible = blob.visible = vis; packBlob.visible = false;
         if (!vis) return;
         const T_ = f => f * dur, Mi = cond !== 'control', LOAD = Mi ? HEAVY : DAY; setPack(!Mi);
@@ -718,10 +722,10 @@ export default {
         _p.copy(trailPt(d));
         const grade = seat > 0 ? 0 : gradeAt(_p.x, _p.z, heading);
         if (walking && packMode === 'worn') pose.tx += (Mi ? 0.45 : 0.25) * Math.max(0, grade);   // lean into the climb under the load
-        pose.br += breath(st, dur, Mi);
+        pose.br += breath(rt, tl, Mi);
         if (seat === 0) { const ta = Math.atan(grade); pose.aL = (pose.aL || 0) + ta; pose.aR = (pose.aR || 0) + ta; }   // soles follow the slope
         if (heave) { pose.tx -= 0.12 * heave; pose.kL += 0.25 * heave; pose.kR += 0.25 * heave; pose.sLz += 0.08 * heave; pose.sRz -= 0.08 * heave; }
-        person.blink(st);
+        person.blink(rt);
         { const ff = st / dur; person.face(Mi ? 0.6 * (1 - smooth((ff - 0.5) / 0.05)) + 0.3 * smooth((ff - 0.505) / 0.01) * (1 - smooth((ff - 0.545) / 0.02)) : 0, Mi ? 0.8 * smooth((ff - 0.575) / 0.05) : 0); }   // the load shows in his face until it is down
         applyPose(pose);
         if (sitA >= 0) { _p.lerp(STAND_S, sitA); _p.lerp(SEAT, seat); }
@@ -844,16 +848,16 @@ export default {
 
     /* ---------- Per-frame: fog for the mountain air while this place is shown ---------- */
     let fogOn = false, savedFog = null;
-    function update(st, dur, cond, t) {
+    function update(st, dur, cond, t, tl) {
       const on = group.visible;
       if (on !== fogOn && scene.fog) {
         if (on) { savedFog = { c: scene.fog.color.clone(), n: scene.fog.near, f: scene.fog.far }; scene.fog.color.copy(MFOG.color); scene.fog.near = MFOG.near; scene.fog.far = MFOG.far; }
         else if (savedFog) { scene.fog.color.copy(savedFog.c); scene.fog.near = savedFog.n; scene.fog.far = savedFog.f; }
         fogOn = on;
       }
-      TRAV.update(st, dur, cond);
+      TRAV.update(st, tl, cond);
     }
 
-    return { group, ownPlace: true, backdrop: 'alpine', update, ambience: { water: null }, dev: TRAV.dev };   // dev: diagnostics only (not used by the page)
+    return { group, ownPlace: true, backdrop: 'alpine', update, ambience: { water: null }, focus: o => TRAV.dev().root.localToWorld(o.set(0, 1.4, 0)), dev: TRAV.dev };   // dev: diagnostics only (not used by the page)
   },
 };

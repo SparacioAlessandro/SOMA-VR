@@ -17,7 +17,7 @@ export function createPerson(ctx, name, J, parent, opts = {}) {
   const uFace = {}; for (const [k, s, a] of FACES) { g.setAttribute('aF_' + k, new THREE.BufferAttribute(a, 3, true)); uFace[k] = { value: 0, s }; }
   // ---- extra joints ----
   const inv = h.inv.map(a => new THREE.Matrix4().fromArray(a)), bind = inv.map(m => m.clone().invert()), at = Object.fromEntries(h.bones.map((b, i) => [b, i]));
-  const grip = { L: 0.3, R: 0.3, thumbL: 0.25, thumbR: 0.25 }, joints = Object.assign({}, J), Z = new THREE.Vector3(0, 0, 1);
+  const grip = { L: 0.3, R: 0.3, thumbL: 0.25, thumbR: 0.25, peelL: 0, peelR: 0 }, joints = Object.assign({}, J), Z = new THREE.Vector3(0, 0, 1);
   for (const [s, sd] of [['L', 1], ['R', -1]]) {
     const tw = new THREE.Object3D(), wr = J['wr' + s]; J['el' + s].add(tw); joints['tw' + s] = tw;
     tw.updateMatrix = function () { const w = wr.quaternion, l = Math.hypot(w.y, w.w) || 1, half = Math.atan2(w.y / l, w.w / l) / 1; this.quaternion.set(0, Math.sin(half / 2), 0, Math.cos(half / 2)); this.matrix.compose(this.position, this.quaternion, this.scale); this.matrixWorldNeedsUpdate = true; };
@@ -25,7 +25,8 @@ export function createPerson(ctx, name, J, parent, opts = {}) {
       const f = new THREE.Object3D(), k = `f${i}${j}${s}`, pk = j === 1 ? 'wr' + s : `f${i}${j - 1}${s}`, rest = inv[at[pk]].clone().multiply(bind[at[k]]); joints[pk].add(f); joints[k] = f;
       const rp = new THREE.Vector3(), rq = new THREE.Quaternion(), rs = new THREE.Vector3(), t = new THREE.Quaternion(); rest.decompose(rp, rq, rs); f.position.copy(rp);
       const amt = i === 1 ? [0.35, 0.55, 0.6][j - 1] : [1.05, 1.25, 0.8][j - 1] * (0.92 + 0.05 * i);
-      f.updateMatrix = function () { const c = i === 1 ? grip['thumb' + s] : grip[s]; this.quaternion.copy(rq).multiply(t.setFromAxisAngle(Z, -sd * amt * c)); this.matrix.compose(this.position, this.quaternion, this.scale); this.matrixWorldNeedsUpdate = true; };
+      f.updateMatrix = function () { let c = i === 1 ? grip['thumb' + s] : grip[s]; const pe = grip['peel' + s]; if (pe > 0 && i > 1) { const u = Math.min(1, Math.max(0, pe * 2.2 - (5 - i) * 0.4)); c *= 1 - 0.85 * u * u * (3 - 2 * u); }   // peel: the fingers open one after the other, the little finger first
+         this.quaternion.copy(rq).multiply(t.setFromAxisAngle(Z, -sd * amt * c)); this.matrix.compose(this.position, this.quaternion, this.scale); this.matrixWorldNeedsUpdate = true; };
     }
   }
   const uBlink = { value: 0 };

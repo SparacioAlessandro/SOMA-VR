@@ -64,7 +64,15 @@ h3{font-family:var(--font-display);font-weight:600;font-size:.95rem;margin:0}
 
 /* Panel */
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:16px;align-self:start}
-form{display:flex;flex-direction:column;gap:12px;margin:0}
+form{display:flex;flex-direction:column;gap:14px;margin:0}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:12px 0 0;display:grid;gap:12px;min-width:0}
+legend{font-family:var(--font-display);font-weight:600;font-size:.92rem;color:var(--ink);padding:0 8px 0 0}
+legend span{font-family:var(--font-body,inherit);font-weight:400;font-size:.76rem;color:var(--muted);margin-left:4px}
+.review{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px;display:grid;gap:6px}
+.review.warn{border-left-color:var(--warn)}
+.review ul{margin:0;padding-left:1.2em;font-size:.86rem;display:grid;gap:4px}
+.review p{margin:0;font-size:.86rem;color:var(--muted)}
+.diag{position:absolute;left:12px;top:40px;margin:0;font:500 .72rem/1.5 var(--font-mono);color:var(--scene-text);background:var(--scene-scrim);padding:6px 10px;border-radius:5px;white-space:pre;pointer-events:none}
 .field{display:grid;gap:4px;font-size:.8rem;color:var(--muted);font-weight:500}
 input,select{font:inherit;font-size:.9rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%}
 input[type=file]{padding:6px;font-size:.8rem}
@@ -130,7 +138,7 @@ code{font-family:var(--font-mono);font-size:.85em}
 <header class="top">
   <div class="wrap">
     <span class="mark">SOMA-VR</span>
-    <span class="tag">Prototype 0.12 · themes</span>
+    <span class="tag">Prototype 0.13 · themes</span>
     <p class="sub">Seated scenes for short SOMA sessions. Both conditions share the same place; the narration and one key action differ. Head direction is logged at 10 Hz.</p>
   </div>
 </header>
@@ -156,53 +164,71 @@ code{font-family:var(--font-mono);font-size:.85em}
   <aside class="panel" aria-label="Session setup">
     <h2>Session</h2>
     <form id="setup">
-      <label class="field">Participant ID
-        <input id="pid" type="text" value="P001" autocomplete="off" maxlength="24">
-      </label>
-      <label class="field">Theme
+      <fieldset><legend>1. Study set-up <span>researcher</span></legend>
+        <label class="field">Theme
         <select id="theme">
           <option value="opening" selected>Opening the Senses (placeholder narration)</option>
         </select>
       </label>
-      <label class="field">Condition
+        <label class="field">Condition
         <select id="cond">
           <option value="random">Random, hidden from screen</option>
           <option value="mindfulness" selected>Mindfulness (open noticing)</option>
           <option value="control">Control (count and estimate)</option>
         </select>
       </label>
-      <label class="field">Length
-        <select id="dur">
-          <option value="45">45 s pipeline check</option>
-          <option value="120">2 min (theme intro)</option>
-          <option value="180" selected>3 min demo</option>
-          <option value="720">12 min full session</option>
-          <option value="audio" id="optAudioDur" disabled>Length of uploaded audio</option>
-        </select>
-      </label>
-      <label class="field">In the headset, start
-        <select id="vrGo">
-          <option value="trigger" selected>When the trigger is pressed</option>
-          <option value="now">Immediately</option>
-        </select>
-      </label>
-      <label class="field">Narration
+        <label class="field">Length
+          <select id="dur">
+            <option value="45">45 s technical check</option>
+            <option value="120">2 min theme introduction</option>
+            <option value="180" selected>3 min theme introduction, slower</option>
+            <option value="720">12 min, the same introduction with long pauses</option>
+            <option value="audio" id="optAudioDur" disabled>Length of uploaded audio</option>
+          </select>
+        </label>
+        <p class="note" id="lenNote"></p>
+        <label class="field">Narration
         <select id="voice">
           <option value="tts" selected>Synthesised voice with captions</option>
           <option value="captions">Captions only, no voice</option>
           <option value="audio" id="optVoiceAudio" disabled>Uploaded audio file</option>
         </select>
       </label>
-      <label class="field">Your narration audio (optional)
+        <label class="field">Your narration audio (optional)
         <input id="audioFile" type="file" accept="audio/*">
       </label>
+        <label class="field">Cue sheet for the recording (JSON, optional)
+          <input id="cueFile" type="file" accept=".json,application/json" disabled>
+        </label>
+        <p class="note" id="cueNote" role="status" hidden></p>
+      </fieldset>
+      <fieldset><legend>2. Participant <span>before the headset goes on</span></legend>
+        <label class="field">Participant ID
+        <input id="pid" type="text" value="P001" autocomplete="off" maxlength="24">
+      </label>
+        <button class="btn quiet" id="soundCheck" type="button">Sound check: bird left, then right</button>
+        <p class="note">Seated, both feet on the floor, headset sound on. Tell the participant that they can stop at any time by saying so or by taking the headset off.</p>
+      </fieldset>
+      <fieldset><legend>3. Headset <span>fit and start</span></legend>
+        <label class="field">Before the session
+          <select id="famil">
+            <option value="none" selected>Start directly</option>
+            <option value="look">20 s to look around (no narration, not recorded)</option>
+          </select>
+        </label>
+        <label class="field">In the headset, start
+        <select id="vrGo">
+          <option value="trigger" selected>When the trigger is pressed</option>
+          <option value="now">Immediately</option>
+        </select>
+      </label>
+        <p class="note" id="xrNote">Checking for a VR headset…</p>
+      </fieldset>
       <div class="btns">
         <button class="btn primary" disabled id="startBtn" type="submit">Start on screen</button>
         <button class="btn secondary" id="vrBtn" type="button" disabled>Start in VR</button>
       </div>
-      <button class="btn quiet" id="soundCheck" type="button">Sound check: bird left, then right</button>
       <div id="startupHelp" role="alert" hidden><p id="startupMessage"></p><a href="?q=low">Retry with low graphics</a> · <a href="?">Reload</a></div>
-      <p class="note" id="xrNote">Checking for a VR headset…</p>
     </form>
     <button class="btn stop" id="stopBtn" type="button" hidden>Stop session</button>
     <dl class="status">
@@ -226,8 +252,9 @@ code{font-family:var(--font-mono);font-size:.85em}
       <canvas id="trace" aria-label="Head yaw over time"></canvas>
       <figcaption>Head yaw over the session (right is up). Shaded bands are event windows, numbered as in the table; dashed lines show where each sound or the butterfly was.</figcaption>
     </figure>
-    <p id="reviewFlags" role="status" class="note"></p>
-    <button class="small-btn dl" type="button" data-dl="events" hidden>Download event audit (CSV)</button>
+    <div class="review" id="review"><h3 id="reviewHead">Recording check</h3><ul id="reviewList"></ul><p id="reviewFlags" role="status"></p></div>
+    <div class="btns-row"><button class="small-btn dl" type="button" data-dl="events" hidden>Download event audit (CSV)</button> <button class="small-btn dl" type="button" data-dl="diag" hidden>Download gaze diagnostics (CSV)</button></div>
+    <p class="note" id="diagNote"></p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>#</th><th>Event</th><th>Onset</th><th>Source direction</th><th>Angle at onset</th><th>Oriented</th><th>Latency</th></tr></thead>
@@ -319,6 +346,7 @@ import { createSky } from './realism/sky.js';
 import { rockHook, terrainHook } from './realism/materials.js';
 import { createTufts } from './realism/grass.js';
 import { createConifers, LEAF_LIGHT } from './realism/foliage.js';
+import { makeTimeline, readCueSheet } from './themes/timeline.js';
 import lettingGo from './themes/letting_go.js';
 import gentlenessHands from './themes/gentleness_hands.js';
 import gentlenessFigure from './themes/gentleness_figure.js';
@@ -336,7 +364,8 @@ const QUALITY = {
 };
 const qLow = new URLSearchParams(location.search).get('q') === 'low';
 const Q = qLow ? QUALITY.low : QUALITY.high;
-const VERSION = '0.12' + (qLow ? ' (low graphics)' : '');
+const DIAG = new URLSearchParams(location.search).get('diag') === '1';
+const VERSION = '0.13' + (qLow ? ' (low graphics)' : '');
 const $ = s => document.querySelector(s);
 const R2D = 180 / Math.PI, D2R = Math.PI / 180;
 const V3 = THREE.Vector3;
@@ -1174,9 +1203,17 @@ themeCtx.grove = createConifers(themeCtx, A); themeCtx.tufts = createTufts(theme
 themeCtx.tufts(garden, gardenGrass, { every: 3, height: 1.2 }); gardenGrass = null;
 const themeInst = {};
 function cuesForTheme(id, cond) { const m = THEME_MODS[id]; return m ? cuesFromLines(m.lines[cond]) : CUES[cond]; }
+// The clock that ties each scene's movements to its narration (themes/timeline.js); one per theme, condition and length
+const tlCache = new Map();
+function timelineFor(id, cond, dur) {
+  const m = THEME_MODS[id], sh = S.theme === id && S.cond === cond && S.dur === dur ? S.sheet : null, key = [id, cond, dur, sh ? sh.uid : ''].join('|');
+  let tl = tlCache.get(key);
+  if (!tl) { if (tlCache.size > 12) tlCache.clear(); tl = makeTimeline({ lines: m.lines[cond], acts: m.acts[cond], dur, times: sh && sh.times, starts: sh && sh.starts }); tl.busy = EVENTS.filter(e => e.spatial).map(e => [e.f * dur, e.f * dur + e.win]); tlCache.set(key, tl); }
+  return tl;
+}
 function activateTheme(id) {
   const m = THEME_MODS[id];
-  if (m && !themeInst[id]) themeInst[id] = m.build(themeCtx);
+  if (m && !themeInst[id]) { const inst = m.build(themeCtx), raw = inst.update; inst.update = (st, dur, cond, t) => raw(st, dur, cond, t, st == null ? null : timelineFor(id, cond, dur)); themeInst[id] = inst; }
   for (const [k, inst] of Object.entries(themeInst)) { if (inst.group) inst.group.visible = k === id; if (k !== id) inst.update(null, 0, 'mindfulness', 0); }
   garden.visible = pollen.visible = !(m && themeInst[id].ownPlace);
   skyDome.setBackdrop((m && themeInst[id].backdrop) || 'hills');
@@ -1237,6 +1274,10 @@ function startAmbience() {
   if (!fp) {}
   else if (SND.fountain_water) { const a = playBuf(SND.fountain_water, fp, 0, true); fade(a, amb.waterGain || 1.3); loops.push(a); }
   else { const s = noise(), bp = actx.createBiquadFilter(), g = actx.createGain(); bp.type = 'bandpass'; bp.frequency.value = 2400; bp.Q.value = 0.6; s.connect(bp).connect(g).connect(fp); s.start(); const a = { s, g }; fade(a, 0.22); loops.push(a); }
+  moreWater(amb, fade);
+}
+function moreWater(amb, fade) {   // further water sources of a scene, each from its own place; another speed and start, so that they never run in step
+  if (SND.fountain_water) for (const w of amb.more || []) { const p = panner(w.pos.x, w.pos.y, w.pos.z, w.ref || 2.5), a = playBuf(SND.fountain_water, p, 0, true); p.connect(master); a.s.playbackRate.value = w.rate || 1; fade(a, w.gain); loops.push(a); }
 }
 function stopAmbience(sec = 2.5) {
   if (!actx) return; const t = actx.currentTime;
@@ -1327,6 +1368,19 @@ const els = {
   hudState: $('#hudState'), hudTime: $('#hudTime'), caption: $('#caption'), bar: $('#bar'), track: $('#track'),
   stState: $('#stState'), stTime: $('#stTime'), stCond: $('#stCond'), stSamples: $('#stSamples'), stEvent: $('#stEvent'),
 };
+let cueSheet = null, cueRaw = null;   // the cue sheet that belongs to the uploaded recording, checked against theme and condition
+function checkCueSheet() {
+  const n = $('#cueNote'), id = $('#theme').value, cond = $('#cond').value, m = THEME_MODS[id]; cueSheet = null; $('#cueFile').disabled = !narrationBuf || S.state === 'running';
+  $('#lenNote').textContent = $('#dur').value === 'audio' ? '' : ($('#dur').value === '720' ? 'Not a full SOMA practice: only the introduction is spoken, with long quiet stretches. ' : '') + (m ? 'The captions are the introduction and bridge of the SOMA script. A full practice needs its own recording.' : 'This theme has placeholder narration.');
+  if (!narrationBuf) { n.hidden = true; return; }
+  n.hidden = false;
+  if (!m) { n.textContent = 'This theme has no figure to synchronise, so no cue sheet is needed.'; return; }
+  if (!cueRaw) { n.textContent = 'Without a cue sheet the movements are timed by word count, which will not follow the pauses of a real recording.'; return; }
+  if (cond === 'random') { n.textContent = 'Choose the condition that matches the recording to check the cue sheet.'; return; }
+  const q = readCueSheet(cueRaw.text, { lines: m.lines[cond], script: m.scriptIds[cond], dur: narrationBuf.duration, acts: m.acts[cond] });
+  if (q.ok) { cueSheet = { ...q, theme: id, cond, name: cueRaw.name, uid: cueRaw.name + '#' + cueRaw.n }; n.textContent = `Cue sheet "${cueRaw.name}" in use: ${q.given} of ${m.lines[cond].length} lines timed. ` + q.warnings.join(' '); }
+  else n.textContent = 'Cue sheet not used. ' + q.errors.slice(0, 3).join(' ');
+}
 function plannedDuration() {
   const v = $('#dur').value;
   if (v === 'audio') return narrationBuf ? narrationBuf.duration : 180;
@@ -1339,9 +1393,9 @@ function drawTicks() {
 }
 let xrOK = false;
 function setRunningUI(on) {
-  ['#pid', '#theme', '#cond', '#dur', '#voice', '#audioFile', '#startBtn', '#soundCheck'].forEach(s => { $(s).disabled = on; });
+  ['#pid', '#theme', '#cond', '#dur', '#voice', '#audioFile', '#famil', '#vrGo', '#startBtn', '#soundCheck'].forEach(s => { $(s).disabled = on; });
   $('#vrBtn').disabled = on || !xrOK;
-  $('#stopBtn').hidden = !on;
+  $('#stopBtn').hidden = !on; $('#cueFile').disabled = on || !narrationBuf;
 }
 function showCaption(text, st) {
   S.capUntil = st + Math.max(5, Math.min(9, text.split(' ').length * 0.5));
@@ -1364,8 +1418,10 @@ function startSession(mode) {
     state: 'running', mode, cond, blinded: choice === 'random', voice,
     pid: ($('#pid').value || 'P000').replace(/[^\w.-]/g, '_').slice(0, 24),
     dur: plannedDuration(), t0: performance.now() / 1000, samples: [], events: [], cueIdx: 0, evIdx: 0, nextSample: 0,
-    theme: $('#theme').value, fx: {}, cues: cuesForTheme($('#theme').value, cond), startedAt: new Date().toISOString(), capUntil: 0, speech: [],
+    theme: $('#theme').value, fx: {}, cues: cuesForTheme($('#theme').value, cond), startedAt: new Date().toISOString(), capUntil: 0, speech: [], diag: [],
+    sheet: voice === 'audio' && cueSheet && cueSheet.theme === $('#theme').value && cueSheet.cond === cond ? cueSheet : null,
   };
+  if (S.sheet) S.cues = S.cues.map((c, i) => [S.sheet.times[i] / S.dur, c[1]]);
   // The voice speeds up just enough for the script to fit the session (a normal voice says about 2.5 words a second)
   S.rate = Math.min(1.25, Math.max(0.88, S.cues.reduce((n, c) => n + c[1].split(' ').length, 0) / (0.9 * S.dur) / 2.5 * 1.12));
   try { speechSynthesis.cancel(); } catch (e) {}
@@ -1385,9 +1441,15 @@ function fireEvent(ev, st) {
   else if (ev.id === 'light') S.fx.light = st;
   else if (ev.id === 'chimes') { chimeSound(ev.pos); S.fx.chimes = st; }
 }
-const _d = new V3();
+const _d = new V3(), _dc = new V3(), _de = new V3(), _dq = new V3();
 function sample(st) {
   camera.getWorldDirection(_d);
+  {   // diagnostics only (see diagSummary): never read by analyse()
+    const i = activeInst(), at = v => v.sub(camera.getWorldPosition(_dq)), q = { t: +st.toFixed(3), y: +(Math.atan2(_d.x, -_d.z) * R2D).toFixed(1), p: +(Math.asin(Math.min(1, Math.max(-1, _d.y))) * R2D).toFixed(1), cy: null, cp: null, cd: null, ch: null, ev: null }; let c = null;
+    if (i && i.focus) { c = at(i.focus(_dc)); q.cd = +c.length().toFixed(2); c.normalize(); q.cy = +(Math.atan2(c.x, -c.z) * R2D).toFixed(1); q.cp = +(Math.asin(c.y) * R2D).toFixed(1); q.ch = +(Math.acos(Math.min(1, Math.max(-1, c.dot(_d)))) * R2D).toFixed(1); }
+    for (const e of S.events) { const def = EV[e.id]; if (def.spatial && st >= e.t && st <= e.t + def.win) { const v = at(_de.copy(e.id === 'butterfly' ? bflyCurve.getPointAt(Math.min(1, (st - e.t) / def.win)) : def.pos)).normalize(); q.ev = [e.id, +(Math.acos(Math.min(1, Math.max(-1, v.dot(_d)))) * R2D).toFixed(1), c ? +(Math.acos(Math.min(1, Math.max(-1, v.dot(c)))) * R2D).toFixed(1) : null]; } }
+    S.diag.push(q);
+  }
   S.samples.push({ t: +st.toFixed(3), yaw: +(Math.atan2(_d.x, -_d.z) * R2D).toFixed(2), pitch: +(Math.asin(Math.min(1, Math.max(-1, _d.y))) * R2D).toFixed(2) });
 }
 function endSession(reason) {
@@ -1406,10 +1468,10 @@ function endSession(reason) {
       plannedDurationS: +S.dur.toFixed(1), actualDurationS: +st.toFixed(1), completed: reason === 'completed', endReason: reason,
       theme: THEME_MODS[S.theme] ? THEME_MODS[S.theme].metaLabel : 'Opening the Senses',
       startedAt: S.startedAt, narration: S.voice === 'audio' ? 'uploaded audio: ' + narrationName : (THEME_MODS[S.theme] ? THEME_MODS[S.theme].scriptIds[S.cond] + ' intro and bridge' : 'placeholder') + (S.voice === 'tts' ? ', synthesised voice' : ', captions only'),
-      sounds: $('#stSounds').textContent, sampleRateHz: 10, version: VERSION, ...(S.voice === 'tts' ? { speech: speechMeta(S) } : {}),
+      sounds: $('#stSounds').textContent, sampleRateHz: 10, version: VERSION, ...(S.voice === 'audio' ? { narrationSync: S.sheet ? 'cue sheet: ' + S.sheet.name + ' (' + S.sheet.given + ' cues)' : 'no cue sheet' } : {}), ...(S.famil ? { familiarisationS: S.famil } : {}), ...(DIAG ? { diagnosticMode: true } : {}), ...(S.voice === 'tts' ? { speech: speechMeta(S) } : {}),
       ...(S.mode === 'vr' ? { display: perfMeta(), headsetInterruptions: S.breaks || [] } : {}),
     },
-    samples: S.samples, events: S.events,
+    samples: S.samples, events: S.events, diag: S.diag,
   };
   lastRun = run; renderResults(run, false);
   els.stState.textContent = reason === 'completed' ? 'Finished' : 'Stopped early';
@@ -1519,6 +1581,34 @@ function eventCsv(audit, m) {
   return ['participant,startedAt,theme,condition,mode,version,' + Object.keys(audit[0]).join(','),
     ...audit.map(row => [m.participant,m.startedAt,m.theme,m.condition,m.mode,m.version,...Object.values(row)].map(quote).join(','))].join('\n');
 }
+// Plain statements about what may compromise a recording. They are shown to the researcher only; no score depends on them.
+function recordingChecks(run, A) {
+  const m = run.meta, o = [];
+  if (!m.completed) o.push(`The session ended early (${fmt(m.actualDurationS)} of ${fmt(m.plannedDurationS)}, ${m.endReason}).`);
+  const off = (m.headsetInterruptions || []).reduce((a, b) => a + Math.max(0, (b.to ?? m.actualDurationS) - b.from), 0);
+  if (off > 0) o.push(`The headset was off or in a menu for ${off.toFixed(0)} s in total.`);
+  let gap = 0, last = 0; for (const x of run.samples) { gap = Math.max(gap, x.t - last); last = x.t; } if (gap > 1) o.push(`Head samples stop for up to ${gap.toFixed(1)} s.`);
+  const want = m.actualDurationS * 10; if (want > 20 && run.samples.length < 0.9 * want) o.push(`Only ${Math.round(100 * run.samples.length / want)}% of the expected head samples were recorded.`);
+  if (m.speech && m.speech.linesFinished < m.speech.linesPlanned) o.push(`The synthesised voice finished ${m.speech.linesFinished} of ${m.speech.linesPlanned} lines.`);
+  if (m.display && m.display.lateFramesPct > 5) o.push(`${m.display.lateFramesPct}% of the frames came late: the picture may have stuttered.`);
+  if (m.narrationSync === 'no cue sheet') o.push('The recording had no cue sheet, so the movements were timed by word count and may not match the voice.');
+  if (/^placeholder/.test(m.narration)) o.push('The narration was a placeholder, not a SOMA script.');
+  if (/Synthesised|synthesised [^v]/.test(m.sounds || '') || m.sounds === 'Unavailable') o.push('Not all event sounds were the recorded ones: ' + m.sounds + '.');
+  if (m.mode !== 'headset') o.push('This was a screen session: head direction comes from dragging the view.');
+  if (m.diagnosticMode) o.push('Performance diagnostics were on: do not use this session as study data.');
+  return o;
+}
+// Where the head pointed relative to the scene's main character, next to where it pointed relative to the events. Diagnostics,
+// kept apart from the outcomes: they show whether following the character could be mistaken for (or mask) orienting.
+function diagSummary(run) {
+  const d = run.diag.filter(x => x.ch != null), mean = a => a.reduce((x, y) => x + y, 0) / a.length; if (!d.length) return '';
+  const w = run.diag.filter(x => x.ev), near = a => 100 * a.filter(x => x <= 15).length / a.length, ch = d.map(x => x.ch), cm = mean(ch), sd = Math.sqrt(mean(ch.map(x => (x - cm) ** 2)));
+  return `Diagnostics, not outcomes: the head pointed on average ${cm.toFixed(0)}° (SD ${sd.toFixed(0)}°) away from the main figure or object and was within 15° of it for ${near(ch).toFixed(0)}% of the time` + (w.length ? `; during the spatial events it was within 15° of the event for ${near(w.map(x => x.ev[1])).toFixed(0)}% of the time.` : '.');
+}
+function diagCsv(run) {
+  const m = run.meta, n = x => x == null ? '' : x;
+  return 'participant,theme,condition,mode,t_s,head_yaw_deg,head_pitch_deg,character_yaw_deg,character_pitch_deg,character_distance_m,head_to_character_deg,event,head_to_event_deg,character_to_event_deg\n' + run.diag.map(d => [m.participant, '"' + m.theme + '"', m.condition, m.mode, d.t, d.y, d.p, n(d.cy), n(d.cp), n(d.cd), n(d.ch), d.ev ? d.ev[0] : '', d.ev ? d.ev[1] : '', d.ev ? n(d.ev[2]) : ''].join(',')).join('\n');
+}
 function renderResults(run, example) {
   const A = analyse(run), m = run.meta;
   $('#resFlag').hidden = !example;
@@ -1555,6 +1645,10 @@ function renderResults(run, example) {
   summary.eventAudit = eventAudit(A.events, m);
   const flagged = summary.eventAudit.filter(r => r.quality !== 'complete').length;
   const warnings = [];
+  const checks = example ? ['This is example data.'] : recordingChecks(run, A);
+  $('#reviewHead').textContent = example ? 'Recording check' : checks.length ? 'Recording check: please review' : 'Recording check: complete, nothing to review';
+  $('#review').classList.toggle('warn', !example && checks.length > 0); $('#reviewList').replaceChildren(...checks.map(c => { const li = document.createElement('li'); li.textContent = c; return li; }));
+  $('#diagNote').textContent = example || !run.diag || !run.diag.length ? '' : diagSummary(run);
   if (flagged) warnings.push(flagged + ' of 6 event windows need review. Raw scores are retained.');
   if (m.speech && m.speech.linesFinished < m.speech.linesPlanned) warnings.push('Narration incomplete. ' + m.speech.linesFinished + ' of ' + m.speech.linesPlanned + ' lines finished.');
   $('#reviewFlags').textContent = warnings.join(' ');
@@ -1647,12 +1741,18 @@ function perfMeta() {
 // seat position, eye height (1.2 m in the scene) and forward direction are taken from the head pose, and the session
 // clock, events and head samples start on the next frame.
 let vrStart = null, vrReady = false;   // vrReady: the wearer pressed the trigger (or immediate start is chosen)
+let familFrom = 0, familDone = 0;
+const FAMIL_TEXT = ['Take a moment to get used to the headset. Turn your head slowly to the left.', 'Now slowly to the right.', 'Look up, then down.', 'Look straight ahead. The session is about to begin.'];
 const READY_TEXT = 'Sit comfortably and look straight ahead. Press the trigger to begin.';
 function recentreThenStart(xf) {
   if (!vrReady) {   // instruction a comfortable distance ahead, until the trigger is pressed
     if (S.capText !== READY_TEXT) { drawCapTexture(READY_TEXT); S.capText = READY_TEXT; } return;
   }
-  if (vrStart === 'ready') { vrStart = null; renderer.xr.updateCamera(camera); startSession('vr'); return; }
+  if ($('#famil').value === 'look' && familDone < 20) {   // optional: the same few neutral words for everyone, nothing recorded, then straight on
+    const now = performance.now() / 1000; if (!familFrom) familFrom = now; familDone = now - familFrom;
+    const txt = FAMIL_TEXT[Math.min(FAMIL_TEXT.length - 1, Math.floor(familDone / 5))]; if (S.capText !== txt) { drawCapTexture(txt); S.capText = txt; } if (familDone < 20) return; hideCaption();
+  }
+  if (vrStart === 'ready') { vrStart = null; renderer.xr.updateCamera(camera); { const fd = familFrom ? 20 : 0; familFrom = familDone = 0; startSession('vr'); if (fd) S.famil = fd; } return; }
   const base = renderer.xr.getReferenceSpace(), pose = xf && base && xf.getViewerPose(base); if (!pose) return;
   const p = pose.transform.position, q = pose.transform.orientation, fx = -2 * (q.x * q.z + q.w * q.y), fz = -(1 - 2 * (q.x * q.x + q.y * q.y)), half = Math.atan2(-fx, -fz) / 2;
   renderer.xr.setReferenceSpace(base.getOffsetReferenceSpace(new XRRigidTransform({ x: p.x, y: p.y, z: p.z }, { x: 0, y: Math.sin(half), z: 0, w: Math.cos(half) })));
@@ -1669,6 +1769,21 @@ function adaptScreen(now) {
   const ms = scaleT / scaleN * 1000; scaleN = scaleT = 0; if (scaleHold-- > 0) return;
   if (ms > 24 && scaleAt > 0) { scaleCap = scaleAt - 1; scaleAt--; } else if (ms < 17.5 && scaleAt < scaleSteps.length - 1 && scaleAt < scaleCap && scaleSteps[scaleAt + 1] <= maxRatio) scaleAt++; else return;
   scaleHold = 2; renderer.setPixelRatio(scaleSteps[scaleAt]); resize();
+}
+// Performance diagnostics (?diag=1): measures and shows frame times, draw calls, triangles, memory; one row every 5 s for a CSV.
+// In the headset nothing is drawn: read the panel or download the table afterwards.
+const DG = { rows: [], ms: [], last: 0, from: 0, loadS: 0 };
+function diagFrame(now) {
+  if (!DG.loadS) DG.loadS = performance.now() / 1000; if (DG.last && now - DG.last < 1) DG.ms.push((now - DG.last) * 1000); DG.last = now; if (!DG.from) DG.from = now;
+  if (now - DG.from < 5 || DG.ms.length < 2) return; DG.from = now;
+  const a = DG.ms.sort((x, y) => x - y), m = a.reduce((x, y) => x + y, 0) / a.length, sd = Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / (a.length - 1)), I = renderer.info;
+  const row = { t_s: +(now - T0).toFixed(0), view: renderer.xr.isPresenting ? 'headset' : 'screen', theme: $('#theme').value, state: S.state, frames: a.length, frame_ms_mean: +m.toFixed(2), frame_ms_sd: +sd.toFixed(2), frame_ms_p95: +a[Math.floor(a.length * 0.95)].toFixed(2), draw_calls: I.render.calls, triangles: I.render.triangles, textures: I.memory.textures, geometries: I.memory.geometries, programs: I.programs.length, heap_mb: performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(0) : '', ready_s: +DG.loadS.toFixed(1) };
+  DG.ms = []; DG.rows.push(row); if (DG.rows.length > 2000) DG.rows.shift(); $('#diagPanel').textContent = Object.entries(row).map(([k, v]) => k.padEnd(14) + v).join('\n');
+}
+if (DIAG) {
+  const p = document.createElement('pre'); p.className = 'diag'; p.id = 'diagPanel'; p.textContent = 'Measuring…'; viewport.appendChild(p);
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn quiet'; b.id = 'diagDl'; b.textContent = 'Download performance table (CSV)'; $('#setup').appendChild(b);
+  b.addEventListener('click', () => { if (!DG.rows.length) return; const u = URL.createObjectURL(new Blob([Object.keys(DG.rows[0]).join(',') + '\n' + DG.rows.map(r => Object.values(r).join(',')).join('\n')], { type: 'text/csv' })), a = document.createElement('a'); a.href = u; a.download = 'somavr_performance.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); });
 }
 function frame(_time, xf) {
   const now = performance.now() / 1000, t = now - T0;
@@ -1724,7 +1839,7 @@ function frame(_time, xf) {
     capMesh.lookAt(_cp); capMesh.visible = true;
   } else capMesh.visible = false;
   renderer.shadowMap.autoUpdate = false; if (++shadowTick >= (qLow ? 4 : 3)) { shadowTick = 0; renderer.shadowMap.needsUpdate = true; }   // slow scene: every third frame is enough
-  renderer.render(scene, camera);
+  renderer.render(scene, camera); if (DIAG) diagFrame(now);
   if (now - uiTick > 0.25) {
     uiTick = now;
     if (S.state === 'running') {
@@ -1789,6 +1904,8 @@ $('#soundCheck').addEventListener('click', () => {
   const left = HEAD.clone().addScaledVector(right, -4), rightP = HEAD.clone().addScaledVector(right, 4);
   updateListener(); birdCall(left, 'bird_left'); setTimeout(() => birdCall(rightP, 'bird_right'), 3200);
 });
+$('#cueFile').addEventListener('change', async e => { const f = e.target.files && e.target.files[0]; cueRaw = f ? { name: f.name.replace(/["\\\r\n]/g, '').slice(0, 80), text: await f.text(), n: Date.now() } : null; checkCueSheet(); });
+for (const q of ['#theme', '#cond', '#dur']) $(q).addEventListener('change', checkCueSheet);
 $('#audioFile').addEventListener('change', async e => {
   const f = e.target.files && e.target.files[0]; if (!f) return;
   const note = $('#xrNote');
@@ -1798,12 +1915,13 @@ $('#audioFile').addEventListener('change', async e => {
     const o1 = $('#optAudioDur'), o2 = $('#optVoiceAudio');
     o1.disabled = false; o1.textContent = 'Length of uploaded audio (' + fmt(narrationBuf.duration) + ')'; o2.disabled = false;
     $('#dur').value = 'audio'; $('#voice').value = 'audio'; drawTicks();
-    note.textContent = 'Loaded "' + f.name + '". The session will run for the length of the file, with captions off.';
+    note.textContent = 'Loaded "' + f.name + '". The session will run for the length of the file, with captions off.'; checkCueSheet();
   } catch (err) {
-    narrationBuf = null; note.textContent = 'That file could not be read as audio. Try an MP3, M4A or WAV file.';
+    narrationBuf = null; note.textContent = 'That file could not be read as audio. Try an MP3, M4A or WAV file.'; checkCueSheet();
   }
 });
 
+checkCueSheet();
 clearTimeout(window.sceneTimeout);
 $('#startupHelp').hidden = true;
 $('#startBtn').disabled = false;
@@ -1835,7 +1953,7 @@ $('#vrBtn').addEventListener('click', async () => {
       if (S.state !== 'running') return; const at = +(performance.now() / 1000 - S.t0).toFixed(1), b = S.breaks || (S.breaks = []);
       if (session.visibilityState !== 'visible') { if (!b.length || b[b.length - 1].to != null) b.push({ from: at, to: null, state: session.visibilityState }); } else if (b.length && b[b.length - 1].to == null) b[b.length - 1].to = at;
     });
-    vrReady = $('#vrGo').value === 'now'; vrStart = 'recentre';   // frame() starts the session
+    familFrom = familDone = 0; vrReady = $('#vrGo').value === 'now'; vrStart = 'recentre';   // frame() starts the session
     S.capText = null; session.addEventListener('select', () => { if (vrStart && !vrReady) { vrReady = true; hideCaption(); } });
   } catch (err) {
     $('#xrNote').textContent = 'The headset session could not start (' + (err && err.message ? err.message : 'unknown error') + ').';
@@ -1852,10 +1970,11 @@ document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click'
 }));
 document.querySelectorAll('.dl').forEach(b => b.addEventListener('click', () => {
   if (framed) return;
-  const isJson = b.dataset.dl === 'json', audit = b.dataset.dl === 'events';
-  const text = audit ? eventCsv(JSON.parse($('#outJson').value).eventAudit, lastRun.meta) : isJson ? $('#outJson').value : $('#outCsv').value;
+  const isJson = b.dataset.dl === 'json', gaze = b.dataset.dl === 'diag', audit = b.dataset.dl === 'events';
+  if (gaze && !(lastRun && lastRun.diag && lastRun.diag.length)) { $('#diagNote').textContent = 'Run a session first: the example has no diagnostics.'; return; }
+  const text = gaze ? diagCsv(lastRun) : audit ? eventCsv(JSON.parse($('#outJson').value).eventAudit, lastRun.meta) : isJson ? $('#outJson').value : $('#outCsv').value;
   const m = lastRun ? lastRun.meta : { participant: 'run' };
-  const name = `somavr_${m.participant}_${(m.startedAt || 'example').replace(/[:.]/g, '-')}.${isJson ? 'json' : audit ? 'events.csv' : 'csv'}`;
+  const name = `somavr_${m.participant}_${(m.startedAt || 'example').replace(/[:.]/g, '-')}.${isJson ? 'json' : audit ? 'events.csv' : gaze ? 'gaze-diagnostics.csv' : 'csv'}`;
   const url = URL.createObjectURL(new Blob([text], { type: isJson ? 'application/json' : 'text/csv' }));
   const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);

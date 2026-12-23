@@ -451,7 +451,7 @@ export function createHiker(ctx, group, opts = {}) {
 
   const _rel = new THREE.Matrix4();
   function applyPose(o) {
-    if (person) { const hold = map.visible || packet.visible ? 0.85 : 0.5; for (const s of ['L', 'R']) { person.grip[s] = o['g' + s] ?? hold; person.grip['thumb' + s] = o['t' + s] ?? 0.35 + 0.4 * (person.grip[s] - 0.3); } }
+    if (person) { const hold = map.visible || packet.visible ? 0.85 : 0.5; for (const s of ['L', 'R']) { person.grip[s] = o['g' + s] ?? hold; person.grip['peel' + s] = o['p' + s] ?? 0; person.grip['thumb' + s] = o['t' + s] ?? 0.35 + 0.4 * (person.grip[s] - 0.3); } }
     const g = k => o[k] || 0, br = g('br'), py = g('py'), pz = g('pz'), px = g('px'), tx = g('tx'), ty = g('ty'), tz = g('tz');
     pelvis.position.x = px; pelvis.rotation.set(0, py, pz);
     // the spine bends mostly low (load over the hips) and a little in the upper back

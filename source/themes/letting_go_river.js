@@ -8,8 +8,9 @@
 // same speed, checking the instrument and steering back when the current sets him off his line.
 // Every pose is a pure function of session time (st, dur, cond). Contract: themes/README.md.
 import * as THREE from '../../vendor/three.module.js';
+import { phaseTable } from './timeline.js';
 import { P, mixP, walk, legH, footFwd, createHiker } from './hiker.js';
-import { buildPlace, WL, ACTOR, BOULDER, FLOW_V, flowDir, pathAt } from './letting_go_river_place.js';
+import { buildPlace, WL, ACTOR, BOULDER, flowSpeed, sAfter, flowDir, pathAt } from './letting_go_river_place.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion;
 const smooth = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 const clamp01 = x => Math.min(1, Math.max(0, x));
@@ -71,7 +72,7 @@ const LINES = {
    All of it falls in the cloud event (63.6 - 73.6), which has no place in space and is not scored for orienting.
    In sessions of another length each beat starts at the same fraction; longer sessions do not play it in slow motion. */
 const GUSTS = [7, 14, 26, 38], REGRIP = [[10.6, 11.8, 'L'], [28.8, 30.0, 'R'], [41.4, 42.5, 'L']], STEP = [[16.4, 17.5, 'R'], [31.6, 32.7, 'L']];
-const T_GO = 68.0, S_FREE = 26, S_TAIL = 5;   // S_FREE: metres at the river's speed; only longer sessions reach the slack margin after it
+const T_GO = 68.0;
 
 export default {
   id: 'letting_go_river',
@@ -81,6 +82,11 @@ export default {
   condLabels: { mindfulness: 'Mindfulness (Letting Go, M-T05B)', control: 'Control (Orientation, C-T05B)' },
   durationS: 120,
   lines: LINES,
+  // what happens when: base seconds (120 s session), each act tied to a line of its own script (see timeline.js)
+  acts: {
+    mindfulness: [{ id: 'notice', line: 6, from: 44.6, to: 48.8 }, { id: 'release', line: 8, from: 61.4, to: 113 }],
+    control: [{ id: 'read', line: 7, from: 44.6, to: 48.8 }, { id: 'set off', line: 9, from: 61.4, to: 113 }],
+  },
   build(ctx) {
     const { stdMat, scene } = ctx;
     const group = new THREE.Group(); scene.add(group);
@@ -146,8 +152,8 @@ export default {
       m.customProgramCacheKey = () => pkey + 'uw' + WL;
       m.needsUpdate = true;
     };
-    root.traverse(n => { if (n.isMesh) underwater(n.material); });
-    underwater(staff.material); underwater(staffHead.material);
+    root.traverse(n => { if (n.isMesh) { underwater(n.material); PL.refract(n.material); } });
+    underwater(staff.material); underwater(staffHead.material); PL.refract(staff.material); PL.refract(staffHead.material);
 
     /* ---------- Where the hands hold the boulder (found once on its real surface) ---------- */
     // From his side towards the crest: the first place, 0.2 m left and right of the middle, where the stone stands clear of
@@ -192,22 +198,19 @@ export default {
       c: [[0, 2.4, 0.05], [44, 2.2, 0.056], [49, 2.4, 0.05], [64, 2.5, 0.05], [70, 3.0, 0.05], [80, 3.6, 0.038], [120, 3.6, 0.034]],
     };
     const brAt = (Kb, t, j) => { for (let i = 1; i < Kb.length; i++) if (t <= Kb[i][0]) return lerp(Kb[i - 1][j], Kb[i][j], smooth((t - Kb[i - 1][0]) / (Kb[i][0] - Kb[i - 1][0]))); return Kb[Kb.length - 1][j]; };
-    const brCache = new Map(), BR_DT = 0.05;
-    function breath(t, Mi) {
-      const key = Mi ? 'm' : 'c', Kb = BREATH[key]; let tab = brCache.get(key);
-      if (!tab) { const n = 2600; tab = new Float64Array(n); for (let i = 1; i < n; i++) tab[i] = tab[i - 1] + 2 * Math.PI * BR_DT / brAt(Kb, (i - 0.5) * BR_DT, 1); brCache.set(key, tab); }
-      const x = Math.max(0, t) / BR_DT, i = Math.floor(x), last = tab.length - 1;
-      const ph = i < last ? tab[i] + (tab[i + 1] - tab[i]) * (x - i) : tab[last] + (x - last) * 2 * Math.PI * BR_DT / Kb[Kb.length - 1][1];
-      return brAt(Kb, t, 2) * Math.sin(ph);
+    const brCache = new Map();
+    function breath(st, tl, Mi) {
+      const key = tl.dur + tl.key + (Mi ? 'm' : 'c'), Kb = BREATH[Mi ? 'm' : 'c']; let ph = brCache.get(key);
+      if (!ph) { if (brCache.size > 8) brCache.clear(); brCache.set(key, ph = phaseTable(tl, b => brAt(Kb, b, 1))); }
+      return brAt(Kb, tl.base(st), 2) * Math.sin(ph(st));
     }
 
     /* ---------- The way downstream, the same in both arms ---------- */
     // Distance along the streamline: he is taken up by the water over 2.4 s, then moves exactly as fast as it does.
     const T_UP = 2.4;
     function travelled(t, k) {          // t in beat seconds, k real seconds per beat second
-      const u = Math.max(0, t - T_GO) * k, U = T_UP * k; let s = u < U ? FLOW_V * u * u / (2 * U) : FLOW_V * (u - U / 2);
-      if (s > S_FREE) s = S_FREE + S_TAIL * (1 - Math.exp(-(s - S_FREE) / S_TAIL));
-      return s;
+      const u = Math.max(0, t - T_GO) * k, U = T_UP * k;
+      return sAfter(u < U ? u * u / (2 * U) : u - U / 2);   // seconds spent at the water's own speed -> metres
     }
     // sideways set of the current and the return to the line (m, + to the near bank); C steers it, M just rides it
     const setOff = t => 0.32 * ramp(t, 71.6, 74.6) * (1 - ramp(t, 75.0, 79.5)) - 0.16 * bump(t, 84, 94) + 0.14 * bump(t, 98, 110);
@@ -225,24 +228,27 @@ export default {
       _sdir.subVectors(top, foot).normalize(); staff.position.copy(foot); staff.quaternion.setFromUnitVectors(_up, _sdir);
       _q2.setFromAxisAngle(_sdir, roll); staff.quaternion.premultiply(_q2); staff.updateMatrixWorld(true);
     }
-    // beat clock: fraction of the session x 120; in long sessions the acts run at their natural speed from their start
-    const ANCH = [0, 7, 10.6, 14, 16.4, 26, 28.8, 31.6, 38, 41.4, 44.6, 61.4];
-    function beat(st, dur) {
-      const k = dur / 120; if (k <= 1.0001) return [st / k, k];
-      let a = 0; for (const x of ANCH) if (st >= x * k) a = x;
-      const next = ANCH.find(x => x > a), t = a + (st - a * k); return [next !== undefined ? Math.min(t, next - 1e-6) : t, 1];
+    // While he waits for the narration in a longer session, the struggle goes on at its natural pace: the 44 s of pushes, small
+    // changes of grip and footing repeat (every other round the boots shift back again).
+    const ROUND = 43.9;
+    function struggle(st, tl) {
+      const t = tl.base(st), a = tl.at(44 / 120), b = tl.at(48.8 / 120), c = tl.at(61 / 120);
+      if (tl.dur <= 130) return { t, n: 0 };
+      if (st < a) return { t: st % ROUND, n: Math.floor(st / ROUND) };
+      const n0 = Math.floor(a / ROUND); if (st < b || c - b < 20) return { t: ROUND, n: n0 };
+      if (st < c) { const x = st - b, m = Math.floor((c - b) / ROUND); return m > 0 && x < m * ROUND ? { t: x % ROUND, n: n0 + 1 + Math.floor(x / ROUND) } : { t: ROUND, n: n0 + m }; }
+      return { t: ROUND, n: n0 + Math.max(0, Math.floor((c - b) / ROUND)) };
     }
-
-    function update(st, dur, cond) {
+    function update(st, tl, cond) {
       const vis = st != null;
       root.visible = blob.visible = vis; staff.visible = vis && cond === 'control'; packBlob.visible = false;
       straps.visible = false; pack.visible = false; map.visible = false; packet.visible = false;
       for (let i = 0; i < 5; i++) PL.setSource(i, 0, 0, 0, 0);
       if (!vis) return;
-      const Mi = cond !== 'control', [t, k] = beat(st, dur);
+      const Mi = cond !== 'control', t = tl.base(st), k = 1, G = struggle(st, tl), gt = G.t;
       // ---- shared time courses ----
-      let gust = 0; for (const g of GUSTS) gust = Math.max(gust, bump(t, g, g + 2.2));
-      let shove = 0; for (const g of GUSTS) shove += bump(t, g + 0.15, g + 1.1) - 0.45 * bump(t, g + 1.1, g + 2.6);
+      let gust = 0; for (const g of GUSTS) gust = Math.max(gust, bump(gt, g, g + 2.2));
+      let shove = 0; for (const g of GUSTS) shove += bump(gt, g + 0.15, g + 1.1) - 0.45 * bump(gt, g + 1.1, g + 2.6);
       const hands1 = ramp(t, 66.2, 67.4), hands2 = ramp(t, 67.6, 68.6), soft = ramp(t, 64.6, 66.4);
       const go = ramp(t, 68.2, 70.4), lift = ramp(t, 68.4, 70.4), lie = ramp(t, 68.6, 73.4);
       const lookH = ramp(t, 44.6, 45.8) * (1 - ramp(t, 47.6, 48.7)), lookW = ramp(t, 61.4, 62.6) * (1 - ramp(t, 63.6, 64.8));
@@ -274,7 +280,7 @@ export default {
         yaw = YAW_UP + (1.35 * ramp(t, 72.5, 92) + 0.12 * Math.sin((t - 72) * 0.19) * ramp(t, 74, 84)) * lie + (flowYaw - Math.atan2(F0.x, F0.z));
         roll = 0.045 * Math.sin(2 * Math.PI * st / 5.3 + 0.6) * lie;
       } else {
-        const w = ramp(t, 68.4, 70.6), stop = clamp01(diag.speed / FLOW_V);
+        const w = ramp(t, 68.4, 70.6), stop = clamp01(diag.speed / 0.12);
         pose = mixP(pose, WADE, go);
         hp = lerp(HP0, HP_WADE, go); py = BED + hp;
         yaw = YAW_UP + (flowYaw - YAW_UP) * ramp(t, 67.4, 70.8);          // turning by way of the participant's bank, so his face is seen
@@ -285,9 +291,9 @@ export default {
         roll = 0;
       }
       pose.tx += (0.02 * sw + 0.05 * shove) * hold; pose.tz = (pose.tz || 0) + 0.018 * sw * hold + 0.03 * shove * hold; pose.px = 0.01 * sw * hold;
-      pose.sh = (pose.sh || 0) + 0.012 * gust * hold; pose.br = (pose.br || 0) + breath(t, Mi);
+      pose.sh = (pose.sh || 0) + 0.012 * gust * hold; pose.br = (pose.br || 0) + breath(st, tl, Mi);
       // grip: hard while he holds on, softer, then open and loose
-      if (Mi) { const g1 = lerp(lerp(0.46 + 0.1 * gust, 0.26, soft), 0.2, hands1), g2 = lerp(lerp(0.46 + 0.1 * gust, 0.26, soft), 0.2, hands2); pose.gR = lerp(g1, 0.3, lie); pose.gL = lerp(g2, 0.27, lie); pose.tL = pose.tR = lerp(0.12, 0.2, lie); }
+      if (Mi) { const g1 = lerp(lerp(0.46 + 0.1 * gust, 0.26, soft), 0.2, hands1), g2 = lerp(lerp(0.46 + 0.1 * gust, 0.26, soft), 0.2, hands2); pose.gR = lerp(g1, 0.3, lie); pose.gL = lerp(g2, 0.27, lie); pose.tL = pose.tR = lerp(0.12, 0.2, lie); pose.pR = ramp(t, 64.9, 66.7) * (1 - lie); pose.pL = ramp(t, 66.2, 68.0) * (1 - lie); }
       else { pose.gL = pose.gR = 0.95; pose.tL = pose.tR = 0.8; }
       HK.person.blink(st, Mi ? 0.5 * ramp(t, 73.5, 76) : 0);   // floating: heavy, half-closed lids
       HK.person.face(Mi ? (0.75 + 0.25 * gust) * hold * (1 - 0.6 * soft) : 0.4 * hold, Mi ? ramp(t, 71, 76) : 0);   // effort while he holds on, ease on the water; Orientation: effort while braced, then neutral
@@ -306,8 +312,8 @@ export default {
       // ---- legs: planted while he stands, then carried by the pose ----
       const FT = FOOT(Mi), plant = Mi ? 1 - lift : 1 - ramp(t, 68.2, 69.4);
       if (plant > 0) for (const L of ['L', 'R']) {
-        let hop = 0; for (const [a, b, w] of STEP) if (w === L) hop = Math.max(hop, bump(t, a, b));
-        let shift = 0; for (const [a, b, w] of STEP) if (w === L) shift += ramp(t, a, b);
+        let hop = 0; for (const [a, b, w] of STEP) if (w === L) hop = Math.max(hop, bump(gt, a, b));
+        let shift = 0; for (const [a, b, w] of STEP) if (w === L) shift += ramp(gt, a, b); if (G.n % 2) shift = 1 - shift;
         const F = FT[L]; _c.copy(S0).addScaledVector(LEFT, F[0]).addScaledVector(FWD, F[1] + 0.05 * shift); _c.y = H(_c.x, _c.z) + 0.08 + 0.05 * hop;
         legTo(L, _c, LG[L]);
         pose['th' + L] = lerp(pose['th' + L], LG[L].th, plant); pose['k' + L] = lerp(pose['k' + L], LG[L].k, plant);
@@ -319,7 +325,7 @@ export default {
       // ---- hands ----
       if (Mi) {
         for (const [L, sd, off] of [['R', -1, hands1], ['L', 1, hands2]]) {
-          const G = GRIPS[L]; let adj = 0; for (const [a, b, w] of REGRIP) if (w === L) adj = Math.max(adj, bump(t, a, b));
+          const G = GRIPS[L]; let adj = 0; for (const [a, b, w] of REGRIP) if (w === L) adj = Math.max(adj, bump(gt, a, b));
           _a.copy(G.p).addScaledVector(G.n, 0.05 * adj + trem).addScaledVector(LEFT, 0.02 * adj * sd);
           // off the rock: a hand's breadth clear, then out to the side of the body, resting on the water
           _b.copy(G.p).addScaledVector(G.n, 0.09).addScaledVector(FWD, -0.1); _a.lerp(_b, ramp(off, 0, 0.45));
@@ -335,7 +341,7 @@ export default {
       } else {
         // the staff stands on the bed ahead of him and he leans on it; then it is carried across the body, its foot in the water
         _b.copy(S0).addScaledVector(FWD, 0.5).addScaledVector(LEFT, 0.02); _b.y = BED;
-        let adj = 0; for (const [a, b] of REGRIP) adj = Math.max(adj, bump(t, a, b));
+        let adj = 0; for (const [a, b] of REGRIP) adj = Math.max(adj, bump(gt, a, b));
         _b.y += 0.05 * adj; _staffFoot.copy(_b);
         _staffTop.copy(_b).addScaledVector(FWD, -0.12 + 0.02 * shove); _staffTop.y += STAFF_L; _sdir.subVectors(_staffTop, _staffFoot).setLength(STAFF_L); _staffTop.copy(_staffFoot).add(_sdir);
         const up = ramp(t, 65.0, 68.6), ph = s / 0.78;
@@ -361,16 +367,16 @@ export default {
     }
 
     let fogOn = false, savedFog = null;
-    function frame(st, dur, cond, t) {
+    function frame(st, dur, cond, t, tl) {
       const on = group.visible;
       if (on !== fogOn && scene.fog) {
         if (on) { savedFog = { c: scene.fog.color.clone(), n: scene.fog.near, f: scene.fog.far }; scene.fog.color.copy(MFOG.color); scene.fog.near = MFOG.near; scene.fog.far = MFOG.far; }
         else if (savedFog) { scene.fog.color.copy(savedFog.c); scene.fog.near = savedFog.n; scene.fog.far = savedFog.f; }
         fogOn = on;
       }
-      update(st, dur, cond);
+      update(st, tl, cond);
     }
-    const dev = () => ({ root, staff, feet, hands, head, pelvis, chest, gripPoint, H, diag, BED, WL, GRIPS, BOULDER, FLOW_V, flowDir, maxLeg: () => maxLeg, rock: PL.rockMesh, inside: PL.boulderInside, place: PL, group, stats: HK.stats });
-    return { group, ownPlace: true, backdrop: 'river', update: frame, ambience: PL.ambience, dev };
+    const dev = () => ({ root, staff, feet, hands, head, pelvis, chest, gripPoint, H, diag, BED, WL, GRIPS, BOULDER, flowSpeed, flowDir, maxLeg: () => maxLeg, rock: PL.rockMesh, inside: PL.boulderInside, place: PL, group, stats: HK.stats });
+    return { group, ownPlace: true, backdrop: 'river', update: frame, ambience: PL.ambience, focus: o => head.getWorldPosition(o), dev };
   },
 };
