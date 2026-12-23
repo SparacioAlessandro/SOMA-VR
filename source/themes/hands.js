@@ -322,7 +322,7 @@ export function createHand(ctx, o = {}) {
     if (tag === 'knuckle' && n.y < -0.4) c = mixc(c, C.knuckle, 0.25);
     return c;
   };
-  const lo = [-0.06, -0.03, -0.215], hi = [0.075, 0.04, withArm ? 0.07 : 0.05];
+  const lo = [-0.078, -0.03, -0.215], hi = [0.1, 0.045, withArm ? 0.07 : 0.05];
   const handPart = skinnedField(P, lo, hi, h, 0.0032, colour);
   const parts = [handPart];
   // ---- sleeve (knit) from the cuff to the shoulder ----
@@ -340,8 +340,10 @@ export function createHand(ctx, o = {}) {
     if (side < 0) mirrorX(sl);
     parts.push(sl);
   }
+  // where each vertex is in the unposed right hand (w = 2 marks skin): the shader draws the lines of the palm from it
+  for (const q of parts) { const n = q.pos.length / 3; q.aHand = new Float32Array(n * 4); if (q === handPart) for (let v = 0; v < n; v++) q.aHand.set([q.pos[v * 3], q.pos[v * 3 + 1], q.pos[v * 3 + 2], 2], v * 4); }
   if (side < 0) mirrorX(handPart);
-  const geo = mergeParts(parts);
+  const geo = mergeParts(parts, [['aHand', 4]]);
   const mat = o.mat;
   const mesh = new THREE.SkinnedMesh(geo, mat);
   mesh.add(root); mesh.updateMatrixWorld(true);
@@ -386,16 +388,42 @@ export function createHand(ctx, o = {}) {
 
 /* ------------------------------------------------------------------ skin and cloth material ------------------------------------------------------------------ */
 // A soft skin look: a warm wrap term and a faint rim (light scattering through the skin edge). Works with skinning.
+export function skinDetail(sh) {
+    // lines of the palm, faint tendons on the back, and the uneven red of real skin; drawn per pixel in the unposed hand
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aHand; varying vec4 vHand; varying float vUp;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vHand = aHand; vUp = normal.y;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec4 vHand; varying float vUp;
+      float hN( vec3 p ) { vec3 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); vec2 e = vec2( 0.0, 1.0 );
+        #define hH( q ) fract( sin( dot( i + q, vec3( 127.1, 311.7, 74.7 ) ) ) * 43758.5453 )
+        return mix( mix( mix( hH( e.xxx ), hH( e.yxx ), f.x ), mix( hH( e.xyx ), hH( e.yyx ), f.x ), f.y ), mix( mix( hH( e.xxy ), hH( e.yxy ), f.x ), mix( hH( e.xyy ), hH( e.yyy ), f.x ), f.y ), f.z ); }
+      float hLine( float d, float w ) { return 1.0 - smoothstep( 0.0, w, abs( d ) ); }`)
+    .replace('#include <color_fragment>', `#include <color_fragment>
+      if ( vHand.w > 1.5 ) {
+        vec3 h = vHand.xyz; float up = smoothstep( 0.25, 0.7, vUp ), dn = smoothstep( 0.2, 0.7, - vUp );
+        float wob = 0.0016 * ( hN( h * 160.0 ) - 0.5 ), u = clamp( ( h.x + 0.038 ) / 0.055, 0.0, 1.0 );
+        float heart = hLine( h.z + 0.067 + 0.017 * u * sqrt( u ) + wob, 0.0017 ) * step( h.x, 0.017 );
+        float head = hLine( h.z + 0.061 - 0.017 * smoothstep( 0.034, -0.026, h.x ) + wob, 0.0017 ) * smoothstep( -0.03, -0.014, h.x );
+        float life = hLine( length( h.xz - vec2( 0.036, -0.026 ) ) - 0.036 + wob, 0.0018 ) * step( h.x, 0.034 ) * smoothstep( 0.0, -0.014, h.z );
+        float wristL = max( hLine( h.z - 0.002 + wob, 0.0015 ), 0.6 * hLine( h.z - 0.008 - wob, 0.0014 ) );
+        float cre = up * max( max( heart, head ), max( life, wristL ) );
+        diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.70, 0.55, 0.50 ), 0.62 * cre );
+        float te = 0.0; if ( h.z > -0.084 && h.z < -0.022 ) { float q = ( -h.z - 0.022 ) / 0.062; for ( int i = 0; i < 4; i++ ) { float fx = 0.0255 - 0.0197 * float( i ); te = max( te, hLine( h.x - mix( fx * 0.35, fx, q ), 0.0032 ) * smoothstep( 0.0, 0.4, q ) ); } }
+        diffuseColor.rgb *= 1.0 + dn * ( 0.10 * te - 0.03 );
+        float mo = hN( h * 95.0 ) * 0.6 + hN( h * 260.0 ) * 0.4; diffuseColor.rgb *= mix( vec3( 1.05, 1.03, 1.02 ), vec3( 0.96, 0.88, 0.86 ), mo );
+        diffuseColor.rgb *= 0.97 + 0.06 * hN( h * 1500.0 );   // pores
+      }`);
+}
 export function skinMaterial(stdMat, o = {}) {
   const m = stdMat({ vertexColors: true, roughness: o.roughness ?? 0.62, metalness: 0, envMapIntensity: 0.6 });
   m.onBeforeCompile = sh => {
+    skinDetail(sh);
     sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `
       { float rim = 1.0 - clamp(dot(normalize(geometryNormal), geometryViewDir), 0.0, 1.0);
         outgoingLight += diffuseColor.rgb * vec3(0.55, 0.22, 0.14) * pow(rim, 2.5) * 0.22;
         outgoingLight += diffuseColor.rgb * vec3(0.08, 0.025, 0.012); }
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'gentle-skin';
+  m.customProgramCacheKey = () => 'gentle-skin2';
   clothHook(m); return m;
 }
 

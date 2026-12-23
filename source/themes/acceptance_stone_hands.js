@@ -6,7 +6,7 @@
 // signed-distance fields (the same fields that made their meshes) and measured on the skinned hand vertices.
 import * as THREE from '../../vendor/three.module.js';
 import { clothHook } from '../realism/materials.js';
-import { createHand, skinMaterial, createSeatedBody, HB, FINGERS, THUMB, HP, mixHP, addHP, smooth, lerp, clamp01 } from './hands.js';
+import { createHand, skinMaterial, skinDetail, createSeatedBody, HB, FINGERS, THUMB, HP, mixHP, addHP, smooth, lerp, clamp01 } from './hands.js';
 import { createStone, createRecorder, BTN, topAt, endAt } from './acceptance_stone_props.js';
 import { createSeatedBody as createSeatedBodyLocal } from './acceptance_stone_body.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4;
@@ -48,7 +48,7 @@ function skinTense(stdMat) {
   const m = stdMat({ vertexColors: true, roughness: 0.62, metalness: 0, envMapIntensity: 0.6 });
   const uW = { value: 0 };
   m.onBeforeCompile = sh => {
-    sh.uniforms.uWhite = uW;
+    skinDetail(sh); sh.uniforms.uWhite = uW;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aKnuck; varying float vKnuck;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n vKnuck = aKnuck;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uWhite; varying float vKnuck;')
@@ -59,7 +59,7 @@ function skinTense(stdMat) {
         outgoingLight += diffuseColor.rgb * vec3(0.08, 0.025, 0.012); }
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'accept-skin';
+  m.customProgramCacheKey = () => 'accept-skin2';
   clothHook(m);
   return { mat: m, uW };
 }
