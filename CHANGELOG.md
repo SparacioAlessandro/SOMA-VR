@@ -1,5 +1,34 @@
 # Changes
 
+## 0.14 (December 2026)
+
+Builds on 0.13. Scripts, conditions, randomisation, the six events and their times, 10 Hz sampling, outcome definitions and scoring are unchanged. All existing fields of the exports keep their names and meaning.
+
+**Measurement and timing**
+- **The deadline comes first.** A session that wakes up after its end presents nothing and records nothing more. Events and lines overdue by more than 2 s are listed as missed instead of being presented together. Before, a session frozen from 75 to 125 s played two events and a line at once and took a sample at 125 s.
+- **Completion** says whether an interruption affected the session (`meta.completion`); `completed` is unchanged.
+- **Provisional measures** next to the original ones (`source/measures.js`, JSON key `provisional`, separate CSV): nothing is counted across gaps or interruptions, an event can be "cannot tell", usable tracking time is reported.
+- **Butterfly:** the change of angle is split into what the head did and what the butterfly did: passive entry, active turn, following, moving away, time aligned against a still head. Orienting is summarised with and without it. The original score is unchanged.
+- **Recordings:** cue sheets are checked strictly (empty entries, lines piled up, contradictory actions, another recording, script, scene or condition). A new recording drops the old sheet. The page writes an empty sheet for a recording, with its identifier. The record holds planned and effective times of every action.
+- **Research mode** (`?strict=1`): starts only with a recording and a complete, matching cue sheet.
+- **Figures follow the audio clock** during recordings; the difference to the session clock is measured and saved.
+- **Fixed:** the diagnostics for the veranda pointed at a place beside the hand.
+- "Gaze diagnostics" are now called head-direction diagnostics. Columns are the same.
+
+**Headset**
+- **Guided headset test** (`?headsettest=1`): one press shows every scene in both conditions for 12 s and says which ones stutter.
+- The performance table keeps screen and headset, scenes, conditions and sessions apart and lists refresh rate, dropped frames, freezes and quality changes.
+
+**Picture**
+- Bench: wrists no longer break out of the sleeves, cuffs, a relaxed face, the lamp post no longer stands behind the head.
+- Mountain: padded straps that lie on the jacket, fists that hold them, clumps of grass out to 54 m.
+- River: wet cloth with an uneven waterline and shine, the surface gives way around the body and carries slow rings, he lies 4 cm deeper.
+- Garden: worked soil, water that breaks into drops and splashes, a larger wet patch; the packet and the cane rest on the thighs instead of floating or passing through a leg.
+- Hands: shade where an object touches the skin, natural nail edges.
+- All of these are the same in both conditions of a scene. `evidence/0.14/` has pictures, clips and the list of defects.
+
+**New checks:** `measures.mjs`, `cues.mjs`, `tour.py`, `windows.py`; `ui.py` covers a frozen session.
+
 ## 0.13 (December 2026)
 
 Builds on 0.12. Scripts, conditions, randomisation, the six events and their times, 10 Hz sampling, outcome definitions and scoring are unchanged.
