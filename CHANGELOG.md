@@ -1,5 +1,18 @@
 # Changes
 
+## 0.18 (draft, December 2026)
+
+Data safety only. Scenes, scripts, events, timing, sampling and scoring are unchanged.
+
+- **Sessions survive a crash or a closed page.** Every 10 s the new samples go into this browser's own storage, with a full copy at the end. When the page is opened again it lists sessions that were not fully downloaded, to open or delete. Before, closing the browser or starting the next participant lost everything that had not been downloaded.
+- A recovered session is marked: `meta.recoveredFromBrowser`, `completed: false`, end reason "the page closed during the session".
+- The list never names the condition, and a hidden condition stays hidden after recovery.
+- The copy is cleared once the summary (JSON) and the head samples (CSV) have both been downloaded and the next session starts or the page is reopened.
+- If the browser refuses storage, the session runs as before and the page says that no copy is kept.
+
+**New check:** `recover.py` (17 checks, including a real browser crash).
+**Not tested:** a physical headset.
+
 ## 0.17 (December 2026)
 
 Picture only, the same in both conditions of every scene. Scripts, events, timing, sampling and scoring are unchanged.
