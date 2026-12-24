@@ -34,6 +34,12 @@ For data collection tick **Research mode** (or add `?strict=1`): a session then 
 `line` counts the caption lines from 1, `text` gives the first words of a line instead, `t` is the second at which the line starts. Lines left out are placed between their neighbours.
 `actions` is optional and moves single actions (names in `acts` of each theme). A sheet for the other condition is refused. The six events keep their fixed fractions of the session.
 
+## If something goes wrong
+
+Each session is kept in the browser's own storage until its summary (JSON) and head samples (CSV) have both been downloaded. After a crash or a closed page, open the same address in the same browser: **Unsaved sessions in this browser** lists what is left. In a simulated crash at most the last 10 seconds were missing. A flat battery has not been tested.
+
+The copy stays on the device and is not encrypted. It holds the participant code, the condition and the head samples, so download the files and clear the copy before lending the headset. Private windows and clearing the browser's data remove it. Mention this storage in your data management plan.
+
 ## Themes
 
 The controls are themes of their own, not versions of the mindfulness themes.
@@ -70,6 +76,7 @@ The event CSV and JSON `eventAudit` include all six scheduled events, even after
 | `tools/bundle.mjs` | builds `index.html` from the source: `node tools/bundle.mjs` |
 | `tools/bake/` | programs that made the images in `source/assets/` |
 | `tools/people/` | turns Microsoft Rocketbox avatars (MIT) into the figures |
+| `source/recovery.js` | keeps sessions in the browser until they are downloaded |
 | `source/measures.js` | provisional measures and the rule for overdue events |
 | `evidence/` | pictures, clips and the list of visual defects per version |
 | `tools/test/` | automated checks (Python with Playwright) |
@@ -93,6 +100,7 @@ python3 tools/test/river.py /tmp/dev                # river: boulder fixed, hand
 python3 tools/test/sync.py /tmp/dev                 # garden: the tippers fall into step; light pack only in Orientation
 python3 tools/test/timing.py /tmp/dev               # movement against narration at all lengths and with cue sheets
 python3 tools/test/pair.py /tmp/dev                 # two recordings, hidden random condition
+python3 tools/test/recover.py .                     # crash, closed page, second tab, no storage: sessions are kept
 python3 tools/test/ui.py /tmp/dev                   # recording, cue sheet, warnings, diagnostics
 python3 tools/test/compare.py /tmp/dev              # distance, size, contrast, movement; what following the figure does to the measures
 python3 tools/test/match.py /tmp/dev                # how much the two arms of each theme differ in the picture

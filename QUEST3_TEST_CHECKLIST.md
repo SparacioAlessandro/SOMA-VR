@@ -46,6 +46,7 @@ Diagnostic sessions are marked in the results: do not use them as study data.
 - [ ] The trigger, and a pinch without controllers, starts the session.
 - [ ] The optional 20 s of looking around runs into the session without a break.
 - [ ] Taking the headset off and putting it on again is listed under "Recording check".
+- [ ] Start a session, wait 30 s and close the browser from the headset's menu. Reopen the page: the session is listed and opens with at least 20 s of data.
 - [ ] Leaving VR ends the session, and the files can be saved from the headset's browser.
 - [ ] With "Random, hidden" nothing on the page or in the headset names the condition before the results. The results do name it: the person who runs the session should not open them if they must stay blind.
 - [ ] Two recordings with "Random, hidden": the button changes from "Preparing the recording…" within a few seconds, also for 12-minute files, and the browser does not run out of memory.

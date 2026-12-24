@@ -57,10 +57,11 @@ header.top .wrap{padding-block:18px;display:flex;flex-wrap:wrap;align-items:cent
 .mark{font-family:var(--font-display);font-weight:600;font-size:1.55rem;letter-spacing:-.01em;line-height:1.1}
 .tag{font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.09em;color:var(--event);border:1px solid currentColor;padding:2px 9px;border-radius:999px}
 .sub{margin:0;color:var(--muted);font-size:.9rem;flex-basis:100%}
-main.wrap{padding-block:20px 56px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr) 320px;grid-template-areas:"stage panel" "results results" "notes notes"}
-@media (max-width:920px){main.wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "panel" "results" "notes"}}
+main.wrap{padding-block:20px 56px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr) 320px;grid-template-areas:"unsaved unsaved" "stage panel" "results results" "notes notes"}
+@media (max-width:920px){main.wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"unsaved" "stage" "panel" "results" "notes"}}
 .stage{grid-area:stage;min-width:0;align-self:start}
-@media (min-width:921px){.stage{position:sticky;top:12px}}
+#unsaved{grid-area:unsaved}#unsaved[hidden]{display:none}
+@media (min-width:921px){.stage{align-self:stretch}.stick{position:sticky;top:12px}}   /* the inner box sticks, so the scene stops at the end of the panel and never covers the results */
 .panel{grid-area:panel;min-width:0}
 .results{grid-area:results;min-width:0}
 .notes{grid-area:notes;min-width:0}
@@ -170,13 +171,20 @@ code{font-family:var(--font-mono);font-size:.85em}
 <header class="top">
   <div class="wrap">
     <span class="mark">SOMA-VR</span>
-    <span class="tag">Prototype 0.17 · themes</span>
+    <span class="tag">Prototype 0.18 · themes</span>
     <p class="sub">Seated scenes for short SOMA sessions. Both conditions share the same place; the narration and one key action differ. Head direction is logged at 10 Hz.</p>
   </div>
 </header>
 
 <main class="wrap">
+  <section class="review" id="unsaved" aria-label="Unsaved sessions" hidden>
+    <h3>Unsaved sessions in this browser</h3>
+    <ul id="unsavedList"></ul>
+    <p class="note">These were not fully downloaded. Open one to see its results and download its files. Everything stays on this device.</p>
+  </section>
+
   <section class="stage" aria-label="Scene">
+    <div class="stick">
     <div class="viewport" id="viewport" tabindex="0" aria-label="3D garden scene. Drag or use the arrow keys to look around.">
       <canvas id="scene"></canvas>
       <div class="hud"><span id="hudState">Building scene…</span><span id="hudTime">0:00 / 3:00</span></div>
@@ -190,6 +198,7 @@ code{font-family:var(--font-mono);font-size:.85em}
     <div class="legend-row" aria-label="Timeline key">
       <span><span class="swatch" style="background:var(--event)"></span><b>Gold ticks</b> on the timeline mark the six sensory events</span>
       <span><span class="swatch" style="background:var(--accent)"></span><b>Bar</b> shows session progress</span>
+    </div>
     </div>
   </section>
 
@@ -285,6 +294,7 @@ code{font-family:var(--font-mono);font-size:.85em}
       <h2>Results</h2>
       <span class="flag" id="resFlag">Example data</span>
       <p id="resMeta">Simulated 3-minute mindfulness session. Run a session to replace it.</p>
+      <p class="note" id="keepNote" role="status"></p>
       <button class="small-btn" id="revealBtn" type="button" hidden>Show the hidden condition</button>
     </div>
     <div class="metrics" id="metrics"></div>
@@ -320,7 +330,7 @@ code{font-family:var(--font-mono);font-size:.85em}
 
   <section class="notes" aria-label="About this prototype">
     <h2>About this prototype</h2>
-    <p>Version 0.17. The people in the scenes are natural-looking avatars, and the kitchen garden and the veranda garden have been rebuilt in detail. Orienting is now scored from the two bird calls and the chimes; the butterfly is reported separately. The bench is the main Gentleness scene. Two recordings with their cue sheets allow a hidden random condition. Add <code>?headsettest=1</code> to the address for a 3-minute headset test and <code>?strict=1</code> for research mode. It is a prototype for checking the design and the data pipeline, not yet for data collection. People: Microsoft Rocketbox avatars, Copyright (c) 2020 Microsoft, MIT licence (full text in CREDITS.md).</p>
+    <p>Version 0.18. Every session is now kept in this browser until its files have been downloaded, so a crash or a closed page no longer loses it. The people in the scenes are natural-looking avatars, and the kitchen garden and the veranda garden have been rebuilt in detail. Orienting is now scored from the two bird calls and the chimes; the butterfly is reported separately. The bench is the main Gentleness scene. Two recordings with their cue sheets allow a hidden random condition. Add <code>?headsettest=1</code> to the address for a 3-minute headset test and <code>?strict=1</code> for research mode. It is a prototype for checking the design and the data pipeline, not yet for data collection. People: Microsoft Rocketbox avatars, Copyright (c) 2020 Microsoft, MIT licence (full text in CREDITS.md).</p>
     <p>For every theme except Opening the Senses, start with the two-minute introduction. Longer settings stretch the same choreography and captions. Check the sound status before starting.</p>
     <h3>New themes</h3>
     <ul>
@@ -368,7 +378,7 @@ code{font-family:var(--font-mono);font-size:.85em}
     </ul>
     <p class="muted">All thresholds are provisional and should be set in the preregistration. Head direction is not gaze: the Quest 3 has no eye tracking, and WebXR does not expose it on headsets that do. Mouse dragging on a desktop is not comparable with head movement, so use the on-screen mode only to check the pipeline.</p>
     <h3>Credits</h3>
-    <p class="muted">Sounds: "Oculus Audio Pack 01" by Oculus VR, LLC (developers.meta.com/vr/downloads/package/oculus-audio-pack-1), licensed under CC BY 4.0. Files renamed to the UCS naming convention; OGG previews transcoded from the original WAVs. Downmixed to mono, trimmed and faded for SOMA-VR. Leaves, bark, soil and turf: textures distributed with EZ-Tree by Daniel Greenheck (MIT), which credits oak bark to Poly Haven (CC0) and birch and pine bark to TextureCan. People: made from MakeHuman's system assets (CC0). Sky, clouds, mountains, rock and grass: made for SOMA-VR. 3D library: three.js r160 (MIT). If the sound files cannot be loaded, the page falls back to synthesised sounds.</p>
+    <p class="muted">Sounds: "Oculus Audio Pack 01" by Oculus VR, LLC (developers.meta.com/vr/downloads/package/oculus-audio-pack-1), licensed under CC BY 4.0. Files renamed to the UCS naming convention; OGG previews transcoded from the original WAVs. Downmixed to mono, trimmed and faded for SOMA-VR. Leaves, bark, soil and turf: textures distributed with EZ-Tree by Daniel Greenheck (MIT), which credits oak bark to Poly Haven (CC0) and birch and pine bark to TextureCan. People: avatars from the Microsoft Rocketbox library (MIT). Sky, clouds, mountains, rock and grass: made for SOMA-VR. 3D library: three.js r160 (MIT). If the sound files cannot be loaded, the page falls back to synthesised sounds.</p>
   </section>
 </main>
 
@@ -393,6 +403,7 @@ import { createTufts } from './realism/grass.js';
 import { createConifers, LEAF_LIGHT } from './realism/foliage.js';
 import { makeTimeline, readCueSheet, cueTemplate, timingIssues } from './themes/timeline.js';
 import { due, completion, provisional, primaryOrienting, PRIMARY_ORIENTING } from './measures.js';
+import * as recovery from './recovery.js';
 import lettingGo from './themes/letting_go.js';
 import gentlenessHands from './themes/gentleness_hands.js';
 import gentlenessFigure from './themes/gentleness_figure.js';
@@ -411,7 +422,7 @@ const QUALITY = {
 const qLow = new URLSearchParams(location.search).get('q') === 'low';
 const Q = qLow ? QUALITY.low : QUALITY.high;
 const HTEST = new URLSearchParams(location.search).get('headsettest') === '1', DIAG = HTEST || new URLSearchParams(location.search).get('diag') === '1';
-const VERSION = '0.17' + (qLow ? ' (low graphics)' : '');
+const VERSION = '0.18' + (qLow ? ' (low graphics)' : '');
 const $ = s => document.querySelector(s);
 const R2D = 180 / Math.PI, D2R = Math.PI / 180;
 const V3 = THREE.Vector3;
@@ -1540,6 +1551,7 @@ function startSession(mode) {
     sheet: two ? pair[cond].sheet : voice === 'audio' && cueSheet && cueSheet.theme === $('#theme').value && cueSheet.cond === cond ? cueSheet : null,
   };
   S.strict = $('#strict').checked;
+  S.keepId = S.startedAt + '_' + Math.random().toString(36).slice(2, 8); S.keepSeq = 0; S.keptN = 0; S.nextKeep = KEEP_S; recovery.hold(S.keepId); clearDownloaded();
   if (two) pair.next = null;   // the next hidden session gets its own draw
   if (S.sheet) S.cues = S.cues.map((c, i) => [S.sheet.times[i] / S.dur, c[1]]);
   // The voice speeds up just enough for the script to fit the session (a normal voice says about 2.5 words a second)
@@ -1572,6 +1584,33 @@ function sample(st) {
   }
   S.samples.push({ t: +st.toFixed(3), yaw: +(Math.atan2(_d.x, -_d.z) * R2D).toFixed(2), pitch: +(Math.asin(Math.min(1, Math.max(-1, _d.y))) * R2D).toFixed(2) });
 }
+// The record of the session as it stands at st. It only reads the session, so it can also be made while the session runs.
+function makeRun(reason, st, breaks, extra) {
+  return {
+    meta: {
+      participant: S.pid, condition: S.cond, conditionHiddenOnScreen: S.blinded, mode: S.mode === 'vr' ? 'headset' : 'screen',
+      plannedDurationS: +S.dur.toFixed(1), actualDurationS: +st.toFixed(1), completed: reason === 'completed', endReason: reason,
+      theme: THEME_MODS[S.theme] ? THEME_MODS[S.theme].metaLabel : 'Opening the Senses',
+      startedAt: S.startedAt, narration: S.voice === 'audio' ? 'uploaded audio: ' + narrationName : (THEME_MODS[S.theme] ? THEME_MODS[S.theme].scriptIds[S.cond] + ' intro and bridge' : 'placeholder') + (S.voice === 'tts' ? ', synthesised voice' : ', captions only'),
+      completion: completion({ completed: reason === 'completed', plannedS: S.dur, breaks, frameGaps: S.frameGaps, missedEvents: S.missedEvents, missedLines: S.missedLines }),
+      missedEvents: S.missedEvents, missedLines: S.missedLines, pictureStoodStill: S.frameGaps.slice(0, 200), narrationTiming: timingRecord(S), researchMode: !!S.strict, sceneRole: (THEME_MODS[S.theme] || {}).role || 'main', assignment: S.blinded ? 'random, hidden during the session' : 'chosen by the researcher',
+      sounds: $('#stSounds').textContent, sampleRateHz: 10, version: VERSION, ...extra, ...(S.voice === 'audio' ? { narrationSync: S.sheet ? 'cue sheet: ' + S.sheet.name + ' (' + S.sheet.given + ' cues)' : 'no cue sheet' } : {}), ...(S.famil ? { familiarisationS: S.famil } : {}), ...(DIAG ? { diagnosticMode: true } : {}), ...(S.voice === 'tts' ? { speech: speechMeta(S) } : {}),
+      ...(S.mode === 'vr' ? { display: perfMeta(), headsetInterruptions: breaks || [] } : {}),
+    },
+    samples: S.samples, events: S.events, diag: S.diag,
+  };
+}
+// Every 10 s, and when the headset or the page is put aside, the new samples go into this browser's storage (recovery.js).
+const KEEP_S = 10;
+function keepSession(run, final) {
+  const s = S, from = s.keptN, n = s.samples.length, part = { samples: s.samples.slice(from, n), diag: s.diag.slice(from, n) }; s.keptN = n;
+  return recovery.keep(s.keepId, s.keepSeq++, run, part, final).then(ok => { if (!ok) s.keptN = Math.min(s.keptN, from); return ok; });   // a failed write is tried again with the next one
+}
+function checkpoint() {
+  if (S.state !== 'running' || !S.keepId) return; const st = Math.min(performance.now() / 1000 - S.t0, S.dur); S.nextKeep = st + KEEP_S;
+  const breaks = S.breaks && S.breaks.map(b => b.to == null ? { ...b, to: +st.toFixed(1) } : b);
+  keepSession(makeRun('the page closed during the session', st, breaks, { recoveredFromBrowser: true }), false);
+}
 function endSession(reason) {
   if (S.state !== 'running') return;
   const st = Math.min(performance.now() / 1000 - S.t0, S.dur);
@@ -1583,19 +1622,8 @@ function endSession(reason) {
   }
   for (const interval of S.breaks || []) if (interval.to == null) interval.to = st;
   stopNarration(); stopAmbience(); hideCaption(); setRunningUI(false);
-  const run = {
-    meta: {
-      participant: S.pid, condition: S.cond, conditionHiddenOnScreen: S.blinded, mode: S.mode === 'vr' ? 'headset' : 'screen',
-      plannedDurationS: +S.dur.toFixed(1), actualDurationS: +st.toFixed(1), completed: reason === 'completed', endReason: reason,
-      theme: THEME_MODS[S.theme] ? THEME_MODS[S.theme].metaLabel : 'Opening the Senses',
-      startedAt: S.startedAt, narration: S.voice === 'audio' ? 'uploaded audio: ' + narrationName : (THEME_MODS[S.theme] ? THEME_MODS[S.theme].scriptIds[S.cond] + ' intro and bridge' : 'placeholder') + (S.voice === 'tts' ? ', synthesised voice' : ', captions only'),
-      completion: completion({ completed: reason === 'completed', plannedS: S.dur, breaks: S.breaks, frameGaps: S.frameGaps, missedEvents: S.missedEvents, missedLines: S.missedLines }),
-      missedEvents: S.missedEvents, missedLines: S.missedLines, pictureStoodStill: S.frameGaps.slice(0, 200), narrationTiming: timingRecord(S), researchMode: !!S.strict, sceneRole: (THEME_MODS[S.theme] || {}).role || 'main', assignment: S.blinded ? 'random, hidden during the session' : 'chosen by the researcher',
-      sounds: $('#stSounds').textContent, sampleRateHz: 10, version: VERSION, ...(S.voice === 'audio' ? { narrationSync: S.sheet ? 'cue sheet: ' + S.sheet.name + ' (' + S.sheet.given + ' cues)' : 'no cue sheet' } : {}), ...(S.famil ? { familiarisationS: S.famil } : {}), ...(DIAG ? { diagnosticMode: true } : {}), ...(S.voice === 'tts' ? { speech: speechMeta(S) } : {}),
-      ...(S.mode === 'vr' ? { display: perfMeta(), headsetInterruptions: S.breaks || [] } : {}),
-    },
-    samples: S.samples, events: S.events, diag: S.diag,
-  };
+  const run = makeRun(reason, st, S.breaks, {}); run.keepId = S.keepId;
+  keepSession(run, true).then(() => keepNote(run));
   lastRun = run; renderResults(run, false);
   els.stState.textContent = reason === 'completed' ? 'Finished' : 'Stopped early';
   const xs = renderer.xr.getSession && renderer.xr.getSession();
@@ -1749,6 +1777,21 @@ function diagSummary(run) {
 function diagCsv(run) {
   const m = run.meta, n = x => x == null ? '' : x;
   return 'participant,theme,condition,mode,t_s,head_yaw_deg,head_pitch_deg,character_yaw_deg,character_pitch_deg,character_distance_m,head_to_character_deg,event,head_to_event_deg,character_to_event_deg\n' + run.diag.map(d => [m.participant, '"' + m.theme + '"', m.condition, m.mode, d.t, d.y, d.p, n(d.cy), n(d.cp), n(d.cd), n(d.ch), d.ev ? d.ev[0] : '', d.ev ? d.ev[1] : '', d.ev ? n(d.ev[2]) : ''].join(',')).join('\n');
+}
+const KEPT = 'Kept in this browser until you have downloaded the summary (JSON) and the head samples (CSV).';
+function keepNote(run) { if (run === lastRun) $('#keepNote').textContent = recovery.available() ? KEPT : 'This browser cannot keep a copy. Download the files before you close the page or start another session.'; }
+// Files of an earlier run that were downloaded are cleared when the next session starts, not at the moment of the click:
+// a click does not prove that the file arrived.
+const downloaded = new Set(); function clearDownloaded() { for (const id of downloaded) recovery.remove(id); downloaded.clear(); }
+async function listUnsaved() {
+  const rows = await recovery.unsaved(), ul = $('#unsavedList'); $('#unsaved').hidden = !rows.length;
+  ul.replaceChildren(...rows.map(r => {
+    const li = document.createElement('li'), m = r.meta, b = (t, f) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'small-btn'; x.textContent = t; x.setAttribute('aria-label', t + ' session ' + m.participant); x.addEventListener('click', f); return x; };
+    li.append(`${m.participant} · ${new Date(m.startedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })} · ${fmt(m.actualDurationS)} of ${fmt(m.plannedDurationS)}${r.final ? '' : ', cut off when the page closed'} `,
+      b('Open', async () => { if (S.state === 'running') return; const run = await recovery.load(r.id); if (!run) return; revealed = null; renderResults(run, false); $('#keepNote').textContent = KEPT; $('#results').scrollIntoView({ block: 'start' }); }), ' ',
+      b('Delete', async () => { if (confirm('Delete the session of ' + m.participant + ' from this browser? This cannot be undone.')) { await recovery.remove(r.id); listUnsaved(); $('#startBtn').focus(); } }));
+    return li;
+  }));
 }
 let revealed = null;   // the run whose hidden condition was shown on purpose
 function renderResults(run, example) {
@@ -1988,6 +2031,7 @@ function frame(_time, xf) {
     for (const i of de.missed) S.missedEvents.push(EVENTS[i].id);
     if (dc.present != null) { S.cueIdx = dc.present; showCaption(S.cues[dc.present][1], st); } S.cueIdx = dc.next;
     if (de.present != null) fireEvent(EVENTS[de.present], st); S.evIdx = de.next;
+    if (st >= S.nextKeep && st < S.dur) checkpoint();
     if (st < S.dur && st >= S.nextSample) { sample(st); S.nextSample += 0.1; if (S.nextSample < st) S.nextSample = st + 0.1; }
     if (S.capText && st > S.capUntil) hideCaption();
     if (S.fx.breeze != null) { const u = st - S.fx.breeze; if (u >= 0 && u < 9) wind = envTrap(u, 2.5, 3, 9); }
@@ -2154,7 +2198,7 @@ $('#vrBtn').addEventListener('click', async () => {
     });
     // Taking the headset off or opening the system menu hides the page while the session clock runs on: note when.
     session.addEventListener('visibilitychange', () => {
-      if (S.state !== 'running') return; const at = +(performance.now() / 1000 - S.t0).toFixed(1), b = S.breaks || (S.breaks = []);
+      if (S.state !== 'running') return; if (session.visibilityState !== 'visible') setTimeout(checkpoint, 0); const at = +(performance.now() / 1000 - S.t0).toFixed(1), b = S.breaks || (S.breaks = []);
       if (session.visibilityState !== 'visible') { if (!b.length || b[b.length - 1].to != null) b.push({ from: at, to: null, state: session.visibilityState }); } else if (b.length && b[b.length - 1].to == null) b[b.length - 1].to = at;
     });
     familFrom = familDone = 0; vrReady = wantTour || $('#vrGo').value === 'now'; vrStart = 'recentre';   // frame() starts the session
@@ -2182,12 +2226,17 @@ document.querySelectorAll('.dl').forEach(b => b.addEventListener('click', () => 
   const url = URL.createObjectURL(new Blob([text], { type: isJson ? 'application/json' : 'text/csv' }));
   const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const kind = isJson ? 'json' : b.dataset.dl === 'csv' ? 'csv' : null, id = lastRun && lastRun.keepId;
+  if (kind && id) recovery.markDownloaded(id, kind).then(d => { if (d.json && d.csv) { downloaded.add(id); $('#keepNote').textContent = 'Both files downloaded. The copy in this browser is cleared when the next session starts or the page is reopened.'; } });
 }));
 
 /* ---------- Boot ---------- */
 drawTicks();
 renderResults(simulateRun(), true);
 loadSounds();
+listUnsaved();
+addEventListener('pagehide', checkpoint); document.addEventListener('visibilitychange', () => { if (document.hidden) checkpoint(); });
+if (navigator.storage && navigator.storage.persist) $('#startBtn').addEventListener('click', () => navigator.storage.persist().catch(() => {}), { once: true });
 new ResizeObserver(() => lastRun && drawTrace(lastRun)).observe($('#trace'));
 const redraw = () => lastRun && drawTrace(lastRun);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
