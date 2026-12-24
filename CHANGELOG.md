@@ -11,7 +11,7 @@ Data safety only. Scenes, scripts, events, timing, sampling and scoring are unch
 - **Page:** the 3D view no longer slides over the results on a computer screen (before: up to 572 pixels were covered). The page now credits the people to Microsoft Rocketbox instead of MakeHuman.
 - If the browser refuses storage, the session runs as before and the page says that no copy is kept.
 
-**New check:** `recover.py` (17 checks, including a real browser crash).
+**New check:** `recover.py` (18 checks, including a real browser crash). 49 full sessions, 0 failed.
 **Not tested:** a physical headset.
 
 ## 0.17 (December 2026)
