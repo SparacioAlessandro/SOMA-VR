@@ -8,6 +8,7 @@ Data safety only. Scenes, scripts, events, timing, sampling and scoring are unch
 - A recovered session is marked: `meta.recoveredFromBrowser`, `completed: false`, end reason "the page closed during the session".
 - The list never names the condition, and a hidden condition stays hidden after recovery.
 - The copy is cleared once the summary (JSON) and the head samples (CSV) have both been downloaded and the next session starts or the page is reopened.
+- **Page:** the 3D view no longer slides over the results on a computer screen (before: up to 572 pixels were covered). The page now credits the people to Microsoft Rocketbox instead of MakeHuman.
 - If the browser refuses storage, the session runs as before and the page says that no copy is kept.
 
 **New check:** `recover.py` (17 checks, including a real browser crash).

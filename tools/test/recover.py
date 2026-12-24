@@ -19,6 +19,9 @@ with sync_playwright() as p:
     def start(g, pid, cond, dur='45', theme='letting_go_river'):
         g.fill('#pid', pid); g.select_option('#theme', theme); g.dispatch_event('#theme', 'change'); g.select_option('#cond', cond); g.select_option('#dur', dur); g.select_option('#voice', 'captions'); g.click('#startBtn')
     g = page(); t('a first visit shows nothing to recover', not items(g))
+    g.set_viewport_size({'width': 1200, 'height': 800}); g.wait_for_timeout(200)
+    ov = g.evaluate('''() => { let m = 0; const st = document.querySelector('.stick'), re = document.querySelector('.results'); for (let y = 0; y < document.body.scrollHeight; y += 100) { window.scrollTo({ top: y, behavior: 'instant' }); const a = st.getBoundingClientRect(), b = re.getBoundingClientRect(); m = Math.max(m, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)); } window.scrollTo(0, 0); return Math.round(m); }''')
+    t('the scene never covers the results on a computer screen', ov <= 0, f'{ov} px'); g.set_viewport_size({'width': 420, 'height': 420})
     start(g, 'R1', 'random', '120'); step(g, 34); g.wait_for_timeout(500)
     g2 = page(); t('a second tab does not offer the running session', not items(g2)); g2.close()
     at = (lambda x: int(x[0]) * 60 + int(x[1]))(g.inner_text('#hudTime').split('/')[0].strip().split(':'))
@@ -43,7 +46,10 @@ with sync_playwright() as p:
     t('starting the next participant does not lose the last one', len(L) == 2 and any('R2' in x for x in L) and any('R3' in x for x in L), str(L))
     g.click('#unsavedList li:has-text("R2") button:has-text("Open")'); g.wait_for_timeout(300)
     t('reopened files are identical to the originals', js(g) == a and g.input_value('#outCsv') == ac)
-    g.once('dialog', lambda x: x.accept()); g.click('#unsavedList li:has-text("R3") button:has-text("Delete")'); g.wait_for_timeout(300); t('delete removes one session only', len(items(g)) == 1 and 'R2' in items(g)[0]); g.close()
+    g.once('dialog', lambda x: x.accept()); g.click('#unsavedList li:has-text("R3") button:has-text("Delete")'); 
+    try: g.wait_for_function("document.querySelectorAll('#unsavedList li').length === 1", timeout=8000, polling=100)
+    except Exception: pass
+    t('delete removes one session only', len(items(g)) == 1 and 'R2' in items(g)[0], str(items(g))); g.close()
     c2 = b.new_context(viewport={'width': 420, 'height': 420}); c2.add_init_script("Object.defineProperty(window, 'indexedDB', { get() { throw new Error('refused'); } })")
     g = page(c2); start(g, 'R4', 'control'); step(g, 48); g.wait_for_timeout(300)
     t('without storage the session still completes and the page warns', js(g)['meta']['completed'] is True and 'cannot keep' in g.inner_text('#keepNote'))

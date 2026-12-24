@@ -57,10 +57,11 @@ header.top .wrap{padding-block:18px;display:flex;flex-wrap:wrap;align-items:cent
 .mark{font-family:var(--font-display);font-weight:600;font-size:1.55rem;letter-spacing:-.01em;line-height:1.1}
 .tag{font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.09em;color:var(--event);border:1px solid currentColor;padding:2px 9px;border-radius:999px}
 .sub{margin:0;color:var(--muted);font-size:.9rem;flex-basis:100%}
-main.wrap{padding-block:20px 56px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr) 320px;grid-template-areas:"stage panel" "results results" "notes notes"}
-@media (max-width:920px){main.wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "panel" "results" "notes"}}
+main.wrap{padding-block:20px 56px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr) 320px;grid-template-areas:"unsaved unsaved" "stage panel" "results results" "notes notes"}
+@media (max-width:920px){main.wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"unsaved" "stage" "panel" "results" "notes"}}
 .stage{grid-area:stage;min-width:0;align-self:start}
-@media (min-width:921px){.stage{position:sticky;top:12px}}
+#unsaved{grid-area:unsaved}#unsaved[hidden]{display:none}
+@media (min-width:921px){.stage{align-self:stretch}.stick{position:sticky;top:12px}}   /* the inner box sticks, so the scene stops at the end of the panel and never covers the results */
 .panel{grid-area:panel;min-width:0}
 .results{grid-area:results;min-width:0}
 .notes{grid-area:notes;min-width:0}
@@ -176,7 +177,14 @@ code{font-family:var(--font-mono);font-size:.85em}
 </header>
 
 <main class="wrap">
+  <section class="review" id="unsaved" aria-label="Unsaved sessions" hidden>
+    <h3>Unsaved sessions in this browser</h3>
+    <ul id="unsavedList"></ul>
+    <p class="note">These were not fully downloaded. Open one to see its results and download its files. Everything stays on this device.</p>
+  </section>
+
   <section class="stage" aria-label="Scene">
+    <div class="stick">
     <div class="viewport" id="viewport" tabindex="0" aria-label="3D garden scene. Drag or use the arrow keys to look around.">
       <canvas id="scene"></canvas>
       <div class="hud"><span id="hudState">Building scene…</span><span id="hudTime">0:00 / 3:00</span></div>
@@ -190,6 +198,7 @@ code{font-family:var(--font-mono);font-size:.85em}
     <div class="legend-row" aria-label="Timeline key">
       <span><span class="swatch" style="background:var(--event)"></span><b>Gold ticks</b> on the timeline mark the six sensory events</span>
       <span><span class="swatch" style="background:var(--accent)"></span><b>Bar</b> shows session progress</span>
+    </div>
     </div>
   </section>
 
@@ -280,12 +289,6 @@ code{font-family:var(--font-mono);font-size:.85em}
     </dl>
   </aside>
 
-  <section class="review" id="unsaved" aria-label="Unsaved sessions" hidden>
-    <h3>Unsaved sessions in this browser</h3>
-    <ul id="unsavedList"></ul>
-    <p class="note">These were not fully downloaded. Open one to see its results and download its files. Everything stays on this device.</p>
-  </section>
-
   <section class="results" id="results" aria-label="Results">
     <div class="res-head">
       <h2>Results</h2>
@@ -375,7 +378,7 @@ code{font-family:var(--font-mono);font-size:.85em}
     </ul>
     <p class="muted">All thresholds are provisional and should be set in the preregistration. Head direction is not gaze: the Quest 3 has no eye tracking, and WebXR does not expose it on headsets that do. Mouse dragging on a desktop is not comparable with head movement, so use the on-screen mode only to check the pipeline.</p>
     <h3>Credits</h3>
-    <p class="muted">Sounds: "Oculus Audio Pack 01" by Oculus VR, LLC (developers.meta.com/vr/downloads/package/oculus-audio-pack-1), licensed under CC BY 4.0. Files renamed to the UCS naming convention; OGG previews transcoded from the original WAVs. Downmixed to mono, trimmed and faded for SOMA-VR. Leaves, bark, soil and turf: textures distributed with EZ-Tree by Daniel Greenheck (MIT), which credits oak bark to Poly Haven (CC0) and birch and pine bark to TextureCan. People: made from MakeHuman's system assets (CC0). Sky, clouds, mountains, rock and grass: made for SOMA-VR. 3D library: three.js r160 (MIT). If the sound files cannot be loaded, the page falls back to synthesised sounds.</p>
+    <p class="muted">Sounds: "Oculus Audio Pack 01" by Oculus VR, LLC (developers.meta.com/vr/downloads/package/oculus-audio-pack-1), licensed under CC BY 4.0. Files renamed to the UCS naming convention; OGG previews transcoded from the original WAVs. Downmixed to mono, trimmed and faded for SOMA-VR. Leaves, bark, soil and turf: textures distributed with EZ-Tree by Daniel Greenheck (MIT), which credits oak bark to Poly Haven (CC0) and birch and pine bark to TextureCan. People: avatars from the Microsoft Rocketbox library (MIT). Sky, clouds, mountains, rock and grass: made for SOMA-VR. 3D library: three.js r160 (MIT). If the sound files cannot be loaded, the page falls back to synthesised sounds.</p>
   </section>
 </main>
 
@@ -1784,9 +1787,9 @@ async function listUnsaved() {
   const rows = await recovery.unsaved(), ul = $('#unsavedList'); $('#unsaved').hidden = !rows.length;
   ul.replaceChildren(...rows.map(r => {
     const li = document.createElement('li'), m = r.meta, b = (t, f) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'small-btn'; x.textContent = t; x.setAttribute('aria-label', t + ' session ' + m.participant); x.addEventListener('click', f); return x; };
-    li.append(`${m.participant} · ${new Date(m.startedAt).toLocaleString()} · ${fmt(m.actualDurationS)} of ${fmt(m.plannedDurationS)}${r.final ? '' : ', cut off when the page closed'} `,
+    li.append(`${m.participant} · ${new Date(m.startedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })} · ${fmt(m.actualDurationS)} of ${fmt(m.plannedDurationS)}${r.final ? '' : ', cut off when the page closed'} `,
       b('Open', async () => { if (S.state === 'running') return; const run = await recovery.load(r.id); if (!run) return; revealed = null; renderResults(run, false); $('#keepNote').textContent = KEPT; $('#results').scrollIntoView({ block: 'start' }); }), ' ',
-      b('Delete', async () => { if (confirm('Delete the session of ' + m.participant + ' from this browser? This cannot be undone.')) { await recovery.remove(r.id); listUnsaved(); } }));
+      b('Delete', async () => { if (confirm('Delete the session of ' + m.participant + ' from this browser? This cannot be undone.')) { await recovery.remove(r.id); listUnsaved(); $('#startBtn').focus(); } }));
     return li;
   }));
 }
