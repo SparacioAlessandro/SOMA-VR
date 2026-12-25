@@ -94,6 +94,13 @@ form{display:flex;flex-direction:column;gap:14px;margin:0}
 .check{display:flex;gap:8px;align-items:flex-start;font-size:.84rem}
 .check input{width:auto;margin-top:3px}
 .check span{flex:1}
+#ratings{grid-area:results;max-width:720px;width:100%;justify-self:center;margin:0 auto}
+#ratings[hidden],body.asking header.top,body.asking main>:not(#ratings){display:none}   /* only the questions: everything else can name the condition */
+.ratings{display:grid;gap:18px}.ratings h3{margin:0;font-size:1.15rem;outline:none}.ratings fieldset{gap:6px;padding-top:14px}.ratings legend{font-size:1rem;line-height:1.35;float:left;width:100%}
+.scale{clear:both;display:grid;grid-template-columns:repeat(11,1fr);gap:4px}.scale label{position:relative;cursor:pointer}.scale input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.scale span{display:grid;place-items:center;min-height:48px;border:1px solid var(--line);border-radius:8px;font-size:1rem;font-variant-numeric:tabular-nums}
+.scale input:hover+span{border-color:var(--accent)}.scale input:checked+span{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}.scale input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
+.ends{display:flex;justify-content:space-between;gap:12px;font-size:.84rem;color:var(--muted)}.care{margin:4px 0 0;padding:10px 12px;border-left:4px solid var(--warn);font-weight:600}
 fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:12px 0 0;display:grid;gap:12px;min-width:0}
 legend{font-family:var(--font-display);font-weight:600;font-size:.92rem;color:var(--ink);padding:0 8px 0 0}
 legend span{font-family:var(--font-body,inherit);font-weight:400;font-size:.76rem;color:var(--muted);margin-left:4px}
@@ -171,7 +178,7 @@ code{font-family:var(--font-mono);font-size:.85em}
 <header class="top">
   <div class="wrap">
     <span class="mark">SOMA-VR</span>
-    <span class="tag">Prototype 0.18 · themes</span>
+    <span class="tag">Prototype 0.19 · themes</span>
     <p class="sub">Seated scenes for short SOMA sessions. Both conditions share the same place; the narration and one key action differ. Head direction is logged at 10 Hz.</p>
   </div>
 </header>
@@ -254,6 +261,7 @@ code{font-family:var(--font-mono);font-size:.85em}
         <label class="field">Participant ID
         <input id="pid" type="text" value="P001" autocomplete="off" maxlength="24">
       </label>
+        <label class="check"><input id="askAfter" type="checkbox"> <span>Ask 8 short questions after the session (draft wording, not a validated scale)</span></label>
         <button class="btn quiet" id="soundCheck" type="button">Sound check: bird left, then right</button>
         <p class="note">Seated, both feet on the floor, headset sound on. Tell the participant that they can stop at any time by saying so or by taking the headset off.</p>
       </fieldset>
@@ -288,6 +296,8 @@ code{font-family:var(--font-mono);font-size:.85em}
       <dt>Sounds</dt><dd id="stSounds">Loading…</dd>
     </dl>
   </aside>
+
+  <section class="panel" id="ratings" aria-label="Questions after the session" hidden></section>
 
   <section class="results" id="results" aria-label="Results">
     <div class="res-head">
@@ -404,6 +414,7 @@ import { createConifers, LEAF_LIGHT } from './realism/foliage.js';
 import { makeTimeline, readCueSheet, cueTemplate, timingIssues } from './themes/timeline.js';
 import { due, completion, provisional, primaryOrienting, PRIMARY_ORIENTING } from './measures.js';
 import * as recovery from './recovery.js';
+import { ask as askRatings } from './ratings.js';
 import lettingGo from './themes/letting_go.js';
 import gentlenessHands from './themes/gentleness_hands.js';
 import gentlenessFigure from './themes/gentleness_figure.js';
@@ -422,7 +433,7 @@ const QUALITY = {
 const qLow = new URLSearchParams(location.search).get('q') === 'low';
 const Q = qLow ? QUALITY.low : QUALITY.high;
 const HTEST = new URLSearchParams(location.search).get('headsettest') === '1', DIAG = HTEST || new URLSearchParams(location.search).get('diag') === '1';
-const VERSION = '0.18' + (qLow ? ' (low graphics)' : '');
+const VERSION = '0.19' + (qLow ? ' (low graphics)' : '');
 const $ = s => document.querySelector(s);
 const R2D = 180 / Math.PI, D2R = Math.PI / 180;
 const V3 = THREE.Vector3;
@@ -1517,7 +1528,7 @@ function drawTicks() {
 }
 let xrOK = false;
 function setRunningUI(on) {
-  ['#pid', '#theme', '#cond', '#dur', '#voice', '#audioFile', '#pairFiles', '#famil', '#vrGo', '#strict', '#cueTpl', '#startBtn', '#soundCheck'].forEach(s => { $(s).disabled = on; });
+  ['#pid', '#theme', '#cond', '#dur', '#voice', '#audioFile', '#pairFiles', '#famil', '#vrGo', '#strict', '#askAfter', '#cueTpl', '#startBtn', '#soundCheck'].forEach(s => { $(s).disabled = on; });
   $('#vrBtn').disabled = on || !xrOK;
   $('#stopBtn').hidden = !on; $('#cueFile').disabled = on || !narrationBuf;
 }
@@ -1541,6 +1552,7 @@ function startSession(mode) {
   const two = pairOn() && $('#voice').value === 'audio'; if (two && !pair.ready) return false;
   if (choice === 'random' && !two && $('#voice').value === 'audio' && narrationBuf) { $('#xrNote').textContent = 'With an uploaded recording, choose the condition that matches it. "Random, hidden" needs both recordings with their cue sheets.'; $('#cond').focus(); return false; }
   if (!strictOK()) return false;
+  if (asking) asking.close();   // unanswered questions of the last session are recorded as such
   const cond = two ? pair.ready : choice === 'random' ? (Math.random() < 0.5 ? 'mindfulness' : 'control') : choice;
   let voice = $('#voice').value; if (voice === 'audio' && !narrationBuf) voice = 'captions';
   S = {
@@ -1611,6 +1623,17 @@ function checkpoint() {
   const breaks = S.breaks && S.breaks.map(b => b.to == null ? { ...b, to: +st.toFixed(1) } : b);
   keepSession(makeRun('the page closed during the session', st, breaks, { recoveredFromBrowser: true }), false);
 }
+// Optional questions (ratings.js). The results wait behind them, because they can name the condition.
+let asking = null;
+function rate(run, s) {
+  document.body.classList.add('asking');
+  asking = askRatings($('#ratings'), { figure: s.theme !== 'opening' }, a => {
+    asking = null; document.body.classList.remove('asking'); run.meta.ratings = a;
+    recovery.keep(s.keepId, s.keepSeq++, run, { samples: [], diag: [] }, true);   // the answers join the kept copy
+    if (lastRun === run) { renderResults(run, false); $('#results').scrollIntoView({ block: 'start' }); }
+  });
+  requestAnimationFrame(() => $('#ratings').scrollIntoView({ block: 'start' }));
+}
 function endSession(reason) {
   if (S.state !== 'running') return;
   const st = Math.min(performance.now() / 1000 - S.t0, S.dur);
@@ -1624,11 +1647,11 @@ function endSession(reason) {
   stopNarration(); stopAmbience(); hideCaption(); setRunningUI(false);
   const run = makeRun(reason, st, S.breaks, {}); run.keepId = S.keepId;
   keepSession(run, true).then(() => keepNote(run));
-  lastRun = run; renderResults(run, false);
+  lastRun = run; renderResults(run, false); if ($('#askAfter').checked) rate(run, S);
   els.stState.textContent = reason === 'completed' ? 'Finished' : 'Stopped early';
   const xs = renderer.xr.getSession && renderer.xr.getSession();
   if (xs) xs.end().catch(() => {});
-  else $('#results').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  else if (!asking) $('#results').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   if (pair) setTimeout(preparePair, 0);
 }
 
@@ -1788,7 +1811,7 @@ async function listUnsaved() {
   ul.replaceChildren(...rows.map(r => {
     const li = document.createElement('li'), m = r.meta, b = (t, f) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'small-btn'; x.textContent = t; x.setAttribute('aria-label', t + ' session ' + m.participant); x.addEventListener('click', f); return x; };
     li.append(`${m.participant} · ${new Date(m.startedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })} · ${fmt(m.actualDurationS)} of ${fmt(m.plannedDurationS)}${r.final ? '' : ', cut off when the page closed'} `,
-      b('Open', async () => { if (S.state === 'running') return; const run = await recovery.load(r.id); if (!run) return; revealed = null; renderResults(run, false); $('#keepNote').textContent = KEPT; $('#results').scrollIntoView({ block: 'start' }); }), ' ',
+      b('Open', async () => { if (S.state === 'running') return; if (asking) asking.close(); const run = await recovery.load(r.id); if (!run) return; revealed = null; renderResults(run, false); $('#keepNote').textContent = KEPT; $('#results').scrollIntoView({ block: 'start' }); }), ' ',
       b('Delete', async () => { if (confirm('Delete the session of ' + m.participant + ' from this browser? This cannot be undone.')) { await recovery.remove(r.id); listUnsaved(); $('#startBtn').focus(); } }));
     return li;
   }));
@@ -2148,6 +2171,7 @@ $('#cueTpl').addEventListener('click', () => {
   a.href = u; a.download = `cues_${m.scriptIds[cond]}_${recordingInfo.id}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000);
 });
 if (new URLSearchParams(location.search).get('strict') === '1') $('#strict').checked = true;
+if (new URLSearchParams(location.search).get('ratings') === '1') $('#askAfter').checked = true;
 for (const q of ['#strict', '#voice', '#theme', '#cond', '#dur', '#audioFile', '#cueFile']) $(q).addEventListener('change', () => { $('#strictNote').hidden = true; });
 for (const q of ['#theme', '#cond', '#dur']) $(q).addEventListener('change', checkCueSheet);
 $('#audioFile').addEventListener('change', async e => {
