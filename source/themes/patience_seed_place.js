@@ -132,7 +132,10 @@ export function buildPlace(ctx, group, H, layout) {
   }
 
   /* ---------- Wood: bench, raised-bed boards, stakes, the chime post (one mesh) ---------- */
-  const wood = [], box = (w, h, d, x, y, z, rx = 0, ry = 0, rz = 0) => { const g = new THREE.BoxGeometry(w, h, d); g.rotateX(rx); g.rotateZ(rz); g.rotateY(ry); g.translate(x, y, z); wood.push(g); return g; };
+  // a board whose grain runs along its longest side (faces of a box: ±x, ±y, ±z, four corners each; the texture's grain runs along u)
+  const board = (w, h, d) => { const g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv, swap = h >= w && h >= d ? [0, 1, 4, 5] : d > w ? [2, 3] : [];
+    for (const f of swap) for (let i = f * 4; i < f * 4 + 4; i++) uv.setXY(i, uv.getY(i), uv.getX(i)); return g; };
+  const wood = [], box = (w, h, d, x, y, z, rx = 0, ry = 0, rz = 0) => { const g = board(w, h, d); g.rotateX(rx); g.rotateZ(rz); g.rotateY(ry); g.translate(x, y, z); wood.push(g); return g; };
   // the participant's bench (as in the other places)
   box(1.9, 0.06, 0.2, 0, 0.45, -0.02); box(1.9, 0.06, 0.2, 0, 0.452, 0.19);
   for (const sx of [-0.72, 0.72]) {
@@ -146,7 +149,10 @@ export function buildPlace(ctx, group, H, layout) {
     box(0.18, 0.06, 0.18, px, 2.9, pz); }
   // a small tool shed behind left (plank walls, pitched roof, a door) and a slatted compost bin
   { const sx = -6.2, sz = 6.4, w = 2.0, d = 1.6, h = 2.0;
-    box(w, h, d, sx, h / 2, sz);
+    box(w - 0.06, h, d - 0.06, sx, h / 2, sz);   // the walls: upright planks, not quite even
+    { const rp = mulberry32(64), PW = 0.145, e = () => (rp() - 0.5) * 0.008;
+      for (const [len, along] of [[w, 1], [d, 0]]) { const n = Math.round(len / PW), q = len / n; for (let i = 0; i < n; i++) for (const sd of [-1, 1]) { const a = -len / 2 + q * (i + 0.5), o = sd * ((along ? d : w) / 2 - 0.012 + e());
+        along ? box(q - 0.006, h, 0.022, sx + a, h / 2, sz + o) : box(0.022, h, q - 0.006, sx + o, h / 2, sz + a); } } }
     for (const sd of [-1, 1]) { const r = new THREE.BoxGeometry(w + 0.3, 0.05, d / 2 + 0.35); r.translate(0, 0, sd * (d / 4 + 0.08)); r.rotateX(sd * 0.42); r.translate(sx, h + 0.3, sz); wood.push(r); }
     box(0.8, 1.7, 0.04, sx + 0.3, 0.86, sz - d / 2 - 0.02); box(0.9, 0.06, 0.06, sx + 0.3, 1.74, sz - d / 2 - 0.03);
     for (let i = 0; i < 5; i++) { box(1.1, 0.1, 0.03, -8.8, 0.12 + i * 0.16, -1.0); box(1.1, 0.1, 0.03, -8.8, 0.12 + i * 0.16, 0.1); box(0.03, 0.1, 1.1, -9.35, 0.12 + i * 0.16, -0.45); }
@@ -161,7 +167,7 @@ export function buildPlace(ctx, group, H, layout) {
       local.push([L, bh - 0.004, t, 0, y, W / 2 - t / 2], [L, bh - 0.004, t, 0, y, -W / 2 + t / 2], [t, bh - 0.004, W - 2 * t, L / 2 - t / 2, y, 0], [t, bh - 0.004, W - 2 * t, -L / 2 + t / 2, y, 0]);
     }
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) local.push([0.06, Hh + 0.03, 0.06, sx * (L / 2 - 0.07), (Hh + 0.03) / 2 - 0.01, sz * (W / 2 - 0.07)]);   // corner posts inside
-    for (const [w, h, d, x, y, z] of local) { const g = new THREE.BoxGeometry(w, h, d); g.rotateY(yaw); const c = Math.cos(yaw), s = Math.sin(yaw); g.translate(cx + x * c + z * s, y, cz - x * s + z * c); wood.push(g); }
+    for (const [w, h, d, x, y, z] of local) { const g = board(w, h, d); g.rotateY(yaw); const c = Math.cos(yaw), s = Math.sin(yaw); g.translate(cx + x * c + z * s, y, cz - x * s + z * c); wood.push(g); }
     // soil top: gently mounded, a little below the board tops
     const sg = new THREE.PlaneGeometry(L - 2 * t, W - 2 * t, Math.max(4, Math.round(L * 10)), Math.max(3, Math.round(W * 10))).rotateX(-Math.PI / 2);
     const p = sg.attributes.position;
