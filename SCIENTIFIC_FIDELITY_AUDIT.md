@@ -17,7 +17,7 @@ The judgements below are a design review by the developer (an AI assistant). Whe
 0. **Interruptions.** The original measures count a head movement that happened while nothing was recorded (example: 97.5 degrees and an "orientation" after 5.5 s without data). They stay as they are. Please decide whether the provisional measures (`RULES` in `source/measures.js`: gap 0.5 s, 95% of the window, onset known within 0.3 s) become the primary ones, before preregistration.
 1. **River, water and danger.** The scene now shows what the script says: fast water, a struggle, lying back. Please confirm that a man
    chest-deep in a current is acceptable for your participants, and consider screening for fear of water. He is never submerged and never looks panicked.
-2. **River, moving figure.** @@RIVERMOVE@@ Following
+2. **River, moving figure.** He drifts from 22 degrees right to 27 (control: 24) degrees left of centre and stays 7 to 11 m away (before 0.19: 7 to 15 m). Following
    him with the head adds head movement. Do not pool head-movement data from this theme with earlier versions or with other themes.
 3. **Opening the Senses is not a SOMA script.** Its two placeholder scripts tell people where to look (see below). It should not be used for
    head-orientation outcomes until it has a proper script pair.
@@ -27,6 +27,10 @@ The judgements below are a design review by the developer (an AI assistant). Whe
 
 6. **Questions after a session (new in 0.19, off by default).** Eight draft questions, 0 to 10: discomfort, tension, pleasantness, unease, perceived effort of the figure, clarity, presence, sense of the exercise. They are the ratings this document asks for, but the wording is mine and not validated. Please approve, change or replace them before use. A validated sickness or presence scale would be better for a main study.
 7. **The robin looks softer (0.19).** A more appealing bird may raise affection in the mindfulness condition only, most of all with your own hands. Poses, size and timing are unchanged. If matching matters more than realism, keep the bench version, or ask for the 0.18 bird.
+
+8. **Recordings and scored sounds (0.19).** With the released recordings, the narrator's voice covers part of the two bird calls and the chimes, and not equally in both conditions (garden, first bird call: 100% of its first 2 s in Patience, 42% in Synchronization). Orienting should not be compared between conditions with these recordings until the sounds are moved out of the speech, for example into a quiet stretch after the introduction. Table and shared pauses: `tools/cues/README.md`.
+9. **Which cue sheets for a study.** If each action follows its own words, the same action comes on average 2.1 s apart in the two conditions (SD 1.9, at most 7.2 s). The set in `tools/cues/same_times/` removes this difference and moves each action by half of it. I suggest that set for studies.
+10. **Loudness (0.19).** The released controls are 8 to 13 LU louder than their mindfulness partners. The page now plays both at −25 LUFS. Please confirm that this is what you want; `?level=0` plays the files as released.
 
 ## River: Letting Go (SOMA-M-T05B) and Orientation (SOMA-C-T05B)
 
@@ -39,7 +43,7 @@ The judgements below are a design review by the developer (an AI assistant). Whe
   water, awake and loose: arms drift out and back, feet paddle slowly, the head turns to the sky, one knee is drawn up and let go. He does not swim, because swimming is effort with a direction and the script says "You are floating" and "trust the flow". The boulder and the river do the same thing from the first second to the last.
 - **Control.** Same man, clothes, place, path, speed and times. He braces with a graduated staff and compass, reads it, sets a new line, wades it, is set 0.3 m off it and steers back
   ("they steer it back into place", 71.3 s), and reads again ("constantly check their instruments", 79.2 s). He never touches the boulder, so nothing in this arm is "let go".
-- **Course (0.13).** The water runs at about 0.9 m/s past the boulder and slows to 0.08 m/s in a wide pool, by place and never by time. He moves with it: @@RIVERPATH@@ Since 0.19 the calm water starts nearer the seat, so that he floats 7 to 11 m away and can be seen. Before, he ended almost 15 m away and was a thin dark line on the water.
+- **Course (0.13).** The water runs at about 0.9 m/s past the boulder and slows to 0.08 m/s in a wide pool, by place and never by time. He moves with it: 1.1 m/s at most, 10 to 11 m in all. Since 0.19 the calm water starts nearer the seat, so that he floats 7 to 11 m away and can be seen. Before, he ended almost 15 m away and was a thin dark line on the water.
 - **Remaining limits.** The pool is calmer than the script's fast river; that keeps him near enough to be seen. A viewer could read the calm water as a reward for letting go, but the Orientation walker reaches the same pool. In long sessions he stays there. Refraction is an approximation. His expression (effort, then ease) is small and hard to see from the seat.
 - **Possible confounds.** (a) His face shows strain and then ease in Letting Go, and only mild effort and then nothing in Orientation. Effort in the first minute is visibly greater in the mindfulness arm (clinging) than in the control (braced on a staff). (b) Afterwards one man lies and the other stands, so the Orientation figure is taller in the
   picture. (c) Relief and a hint of risk exist only in the mindfulness arm. These follow from the scripts; making them equal would remove the metaphor or add it to the control. Measure perceived effort, danger and arousal in the pilot.
@@ -107,13 +111,13 @@ An imagined participant keeps the head exactly on the main figure for 120 s; the
 | Scene | Distance, m | Yaw range, degrees | Head rotation, degrees per min, mindfulness / control | Events scored as oriented |
 |---|---|---|---|---|
 | Mountain | 7.9 to 28.9 | -42 to 37 | 65 / 65 | butterfly |
-| River | 6.8 to 14.6 | -31 to 22 | 32 / 30 | butterfly |
+| River | 6.8 to 11.1 | -27 to 22 | 31 / 28 | butterfly |
 | Garden | 5.6 to 6.0 | 27 to 34 | 25 / 25 | butterfly; second bird already in view |
 | Bench | 2.2 | -38 | 0 / 0 | butterfly |
 | Own hands | 0.5 | 0 to 2 | 2 / 1 | none |
 | Veranda | 0.4 to 0.5 | 1 to 7 | 15 / 16 | none |
 
-Luminance and contrast of the picture agree between arms within 0.002 and 0.01 in all scenes. In the own-hands scene the figure fills 15.8% (SD 1.5) against 14.5% (SD 2.1) of the picture and the bird stands out a little more than the scale. That difference is the animal itself; matching it further would mean hiding the bird. The bench version avoids it.
+Luminance and contrast of the picture agree between arms within 0.002 and 0.01 in all scenes. In the own-hands scene the figure fills 16.2% (SD 1.6) against 14.9% (SD 2.2) of the picture and the bird stands out a little more than the scale. That difference is the animal itself; matching it further would mean hiding the bird. The bench version avoids it.
 **Veranda, hand opening during the butterfly.** With the head on the hand, the butterfly never comes closer than 37 degrees (0.13 gave a wrong figure here: its reference point lay beside the hand). A participant absorbed in the opening hand will miss it, equally in both arms. Compare this event between arms only, never between scenes.
 The page saves the same angles for each real session as a separate diagnostics file.
 
