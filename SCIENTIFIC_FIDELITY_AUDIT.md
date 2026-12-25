@@ -123,35 +123,35 @@ The page saves the same angles for each real session as a separate diagnostics f
 
 ## Differences between the conditions over time (`tools/test/windows.py`)
 
-One value for the whole session hides when the difference happens. These tables look at each event window (120 s sessions, sampled every 1.5 s; all values in `evidence/0.14/condition_differences.csv`).
+One value for the whole session hides when the difference happens. These tables look at each event window (120 s sessions, sampled every 1.5 s, captions; all values in `evidence/0.19/condition_differences.csv`).
 
 Share of the picture that differs between the conditions, per cent:
 
 | Scene | Whole session, mean (SD) | Bird 1 | Breeze | Butterfly | Cloud | Chimes | Bird 2 |
 |---|---|---|---|---|---|---|---|
-| Mountain | 0.40 (0.30) | 0.10 | 0.15 | 0.34 | 0.59 | 0.51 | 0.75 |
-| River | 0.52 (0.19) | 0.65 | 0.65 | 0.65 | 0.65 | 0.39 | 0.25 |
-| Garden | 0.17 (0.10) | 0.23 | 0.06 | 0.16 | 0.16 | 0.16 | 0.16 |
-| Bench | 0.33 (0.32) | 0.23 | 0.19 | 0.65 | 0.24 | 0.21 | 1.11 |
-| Own hands | 6.84 (3.40) | 6.02 | 5.44 | 9.92 | 5.73 | 5.60 | 16.02 |
-| Veranda | 0.88 (0.41) | 1.11 | 1.66 | 0.88 | 0.58 | 0.55 | 0.55 |
+| Mountain | 0.38 (0.27) | 0.10 | 0.14 | 0.33 | 0.58 | 0.51 | 0.72 |
+| River | 0.63 (0.13) | 0.68 | 0.68 | 0.69 | 0.68 | 0.71 | 0.50 |
+| Garden | 0.14 (0.08) | 0.18 | 0.06 | 0.13 | 0.13 | 0.13 | 0.13 |
+| Bench | 0.50 (0.44) | 0.34 | 0.31 | 0.96 | 0.42 | 0.31 | 1.59 |
+| Own hands | 6.70 (3.40) | 5.90 | 5.34 | 9.78 | 5.51 | 5.41 | 15.84 |
+| Veranda | 0.89 (0.41) | 1.13 | 1.67 | 0.88 | 0.58 | 0.55 | 0.55 |
 
 Visible movement (change of luminance within 0.2 s, x 1000), mindfulness / control:
 
 | Scene | Bird 1 | Breeze | Butterfly | Cloud | Chimes | Bird 2 |
 |---|---|---|---|---|---|---|
-| Mountain | 0.24 / 0.23 | 0.18 / 0.18 | 0.05 / 0.04 | 0.03 / 0.05 | 0.01 / 0.04 | 0.47 / 0.46 |
-| River | 0.04 / 0.03 | 0.06 / 0.03 | 0.04 / 0.02 | 0.20 / 0.27 | 0.13 / 0.08 | 0.05 / 0.03 |
-| Garden | 0.14 / 0.14 | 0.07 / 0.08 | 0.03 / 0.03 | 0.03 / 0.04 | 0.02 / 0.02 | 0.03 / 0.02 |
-| Bench | 0.04 / 0.03 | 0.03 / 0.03 | 0.04 / 0.08 | 0.04 / 0.04 | 0.03 / 0.03 | 0.10 / 0.13 |
-| Own hands | 0.86 / 0.83 | 0.64 / 0.47 | 1.73 / 3.57 | 1.16 / 1.07 | 0.48 / 0.41 | 6.34 / 8.70 |
-| Veranda | 0.20 / 0.20 | 0.39 / 0.42 | 0.73 / 0.72 | 0.28 / 0.29 | 0.50 / 0.50 | 0.44 / 0.45 |
+| Mountain | 0.25 / 0.25 | 0.16 / 0.16 | 0.04 / 0.03 | 0.02 / 0.04 | 0.01 / 0.04 | 0.48 / 0.53 |
+| River | 0.04 / 0.03 | 0.06 / 0.03 | 0.05 / 0.03 | 0.24 / 0.32 | 0.11 / 0.10 | 0.06 / 0.05 |
+| Garden | 0.07 / 0.07 | 0.03 / 0.03 | 0.01 / 0.01 | 0.01 / 0.01 | 0.00 / 0.01 | 0.01 / 0.01 |
+| Bench | 0.12 / 0.11 | 0.09 / 0.09 | 0.15 / 0.30 | 0.11 / 0.14 | 0.10 / 0.09 | 0.51 / 0.57 |
+| Own hands | 0.81 / 0.77 | 0.60 / 0.45 | 1.68 / 3.56 | 1.10 / 1.01 | 0.43 / 0.38 | 6.28 / 8.64 |
+| Veranda | 0.20 / 0.20 | 0.38 / 0.41 | 0.72 / 0.71 | 0.28 / 0.29 | 0.50 / 0.49 | 0.44 / 0.45 |
 
 What this shows:
 
 - **Own hands, second bird call (scored).** The free hand is moving (stroking the bird, or taking the weight away) just when the call comes. 16% of the picture differs and the control moves more. This is the largest competition with a scored event in the set. Moving the action or the event would break either the script or the schedule. This is one reason why the bench is now the main version.
 - **Own hands and bench, butterfly.** The control moves about twice as much (the weight is placed). The butterfly has its own movement, one more reason to treat it separately.
-- **River, chimes.** The figures lie and stand 4 degrees apart; the floating man moves a little more.
+- **River, chimes.** The figures lie and stand 5 degrees apart; the floating man moves a little more.
 - **Mountain, garden, veranda.** The conditions stay close in every window. In the mountain scene the man crosses the view during both bird calls, equally fast in both conditions (2.9 and 3.7 degrees per second).
 - Luminance never differs by more than 1%, contrast by more than 0.014, mean colour by more than 1.5 of 255 steps. Sound is the same recording at the same level; only the narration differs.
 
@@ -161,19 +161,19 @@ Not avoidable without changing a script, and therefore for your approval: a livi
 
 Footsteps, clothing, the pouring can and hand contact would be the only sounds that come from the figure. They would draw the head to him, overlap with the scored bird calls and chimes, and differ between conditions (a bag set down against a map unfolded). They were left out on purpose. Water and wind are the same recordings at the same level in both arms.
 
-## How alike are the arms? (`tools/test/match.py`, figures for 0.13; the table above is newer)
+## How alike are the arms? (`tools/test/match.py`, figures for 0.19)
 
 Share of the picture in per cent, seen from the seat in a 60 degree view, 40 moments of a 120 s session, mean (SD over moments). "Movement" is what changes within
 0.2 s through the actor or object alone (water, clouds and grass are held still). Descriptive only; the size of a difference in the picture does not say how much it matters to a viewer.
 
 | Scene | Movement, mindfulness theme | Movement, control theme | Difference between the two |
 |---|---|---|---|
-| Mountain | 0.16 (0.22) | 0.13 (0.20) | 0.39 (0.28) |
-| River | 0.06 (0.09) | 0.06 (0.13) | 0.52 (0.22) |
-| Garden | 0.08 (0.15) | 0.09 (0.15) | 0.12 (0.12) |
-| Bench | 0.06 (0.04) | 0.07 (0.07) | 0.32 (0.32) |
-| Own hands | 0.46 (0.97) | 0.63 (1.80) | 6.74 (3.41) |
-| Veranda | 0.36 (1.06) | 0.37 (1.07) | 0.92 (0.45) |
+| Mountain | 0.15 (0.22) | 0.13 (0.21) | 0.37 (0.26) |
+| River | 0.06 (0.09) | 0.07 (0.14) | 0.63 (0.14) |
+| Garden | 0.06 (0.11) | 0.06 (0.11) | 0.14 (0.09) |
+| Bench | 0.09 (0.08) | 0.11 (0.15) | 0.49 (0.44) |
+| Own hands | 0.41 (0.93) | 0.61 (1.77) | 6.60 (3.41) |
+| Veranda | 0.36 (1.09) | 0.37 (1.10) | 0.90 (0.43) |
 
 River, measured by `tools/test/river.py`: the two men are never more than 1 cm apart along the path and their key times are the same.
 Environmental sound is the same recording at the same level in both arms of every theme. The scripts of a pair differ in length: river 194 against 218 words, traveller 192 against 209.
