@@ -31,7 +31,8 @@ Diagnostic sessions are marked in the results: do not use them as study data.
 - [ ] Eye height feels like sitting; the lap and hands are where your own would be.
 - [ ] No shimmering in grass, water or tree edges. Note the scene and direction.
 - [ ] Captions can be read without strain.
-- [ ] River: the man's face and hands can be made out at the boulder, and he is easy to find in the pool. Not frightening.
+- [ ] River: the man's face and hands can be made out at the boulder, and he can be seen floating at ease in the pool (0.19 brought him nearer). Not frightening.
+- [ ] Robin (own hands, `?q=low` too): the soft down does not shimmer or flicker, and the frame rate holds.
 - [ ] Mountain: the bag can be seen landing and stays visible.
 - [ ] Any nausea or eye strain after 10 minutes? Write down the scene.
 
@@ -44,6 +45,7 @@ Diagnostic sessions are marked in the results: do not use them as study data.
 ## Procedure
 
 - [ ] The trigger, and a pinch without controllers, starts the session.
+- [ ] With the questions ticked, they appear in the headset's browser when the session ends, and the numbers are easy to press.
 - [ ] The optional 20 s of looking around runs into the session without a break.
 - [ ] Taking the headset off and putting it on again is listed under "Recording check".
 - [ ] Start a session, wait 30 s and close the browser from the headset's menu. Reopen the page: the session is listed and opens with at least 20 s of data.

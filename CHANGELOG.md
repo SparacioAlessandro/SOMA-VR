@@ -1,5 +1,18 @@
 # Changes
 
+## 0.19 (draft, December 2026, local)
+
+Scripts, conditions, the six events and their times, 10 Hz sampling and scoring are unchanged.
+
+- **River: the floating man can be seen.** The current now eases about 6 m below the boulder instead of 9.5 m, and the pool moves at 0.08 m/s instead of 0.11. He floats 7 to 11 m from the seat (before: up to 15 m) and lies 3.5 cm higher, so his chest, face and arms are visible, and in the shallows his shadow on the bed. He still moves at exactly the speed of the water, and the control wades the same path at the same times. Head movements in this scene are not comparable with those of earlier versions.
+- **Robin:** soft down with an uneven outline instead of a smooth painted body; slightly larger eyes, a clearer beak. Poses, size and timing are the same.
+- **Garden:** trees stand in the woods and along the hedges of the far slope (before: a flat, smeared pattern). The field pattern is now calculated with whole numbers, so every headset draws the same fields. The same in both conditions.
+- **Optional questions after a session** (tick box, or `?ratings=1`; off by default): discomfort, tension, pleasantness, unease, perceived effort of the figure, clarity, presence, and how much sense the exercise made, each from 0 to 10. **Draft wording, not a validated scale.** While they are open, everything that could name the condition is hidden. The answers are saved in the summary (`meta.ratings`) and kept with the session. From 5 on for discomfort, the page asks the participant to tell the researcher.
+- **`tools/analyse/combine.py`** joins the files of many sessions into tables, lists everything that needs a look, and codes the conditions X and Y with the key in a separate file. It excludes and tests nothing.
+
+**New checks:** `ratings.py`, `combine_test.py`.
+**Not tested:** a physical headset.
+
 ## 0.18 (draft, December 2026)
 
 Data safety only. Scenes, scripts, events, timing, sampling and scoring are unchanged.

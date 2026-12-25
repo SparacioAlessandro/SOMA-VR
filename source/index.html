@@ -340,7 +340,7 @@ code{font-family:var(--font-mono);font-size:.85em}
 
   <section class="notes" aria-label="About this prototype">
     <h2>About this prototype</h2>
-    <p>Version 0.18. Every session is now kept in this browser until its files have been downloaded, so a crash or a closed page no longer loses it. The people in the scenes are natural-looking avatars, and the kitchen garden and the veranda garden have been rebuilt in detail. Orienting is now scored from the two bird calls and the chimes; the butterfly is reported separately. The bench is the main Gentleness scene. Two recordings with their cue sheets allow a hidden random condition. Add <code>?headsettest=1</code> to the address for a 3-minute headset test and <code>?strict=1</code> for research mode. It is a prototype for checking the design and the data pipeline, not yet for data collection. People: Microsoft Rocketbox avatars, Copyright (c) 2020 Microsoft, MIT licence (full text in CREDITS.md).</p>
+    <p>Version 0.19. In the river scene the man now floats near enough to be seen well. Short questions can be asked after a session (tick the box or add <code>?ratings=1</code>; draft wording, not a validated scale). Every session is kept in this browser until its files have been downloaded. Orienting is now scored from the two bird calls and the chimes; the butterfly is reported separately. The bench is the main Gentleness scene. Two recordings with their cue sheets allow a hidden random condition. Add <code>?headsettest=1</code> to the address for a 3-minute headset test and <code>?strict=1</code> for research mode. It is a prototype for checking the design and the data pipeline, not yet for data collection. People: Microsoft Rocketbox avatars, Copyright (c) 2020 Microsoft, MIT licence (full text in CREDITS.md).</p>
     <p>For every theme except Opening the Senses, start with the two-minute introduction. Longer settings stretch the same choreography and captions. Check the sound status before starting.</p>
     <h3>New themes</h3>
     <ul>
@@ -408,7 +408,7 @@ window.sceneTimeout = setTimeout(() => {
 import * as THREE from '../vendor/three.module.js';
 import { loadAssets } from './realism/assets.js';
 import { createSky } from './realism/sky.js';
-import { rockHook, terrainHook } from './realism/materials.js';
+import { rockHook, terrainHook, fieldAt } from './realism/materials.js';
 import { createTufts } from './realism/grass.js';
 import { createConifers, LEAF_LIGHT } from './realism/foliage.js';
 import { makeTimeline, readCueSheet, cueTemplate, timingIssues } from './themes/timeline.js';
@@ -1265,7 +1265,7 @@ const themeCtx = {
   stdMat, put, vegetation, groundY, addCard, aoBlob,
   EVENTS, CHIME_POS, bflyCurve, chimes, FZ,
   helpers: { mulberry32, valueNoise, fbm, nA, nB, nC, pixelTexture, canvasToTex, clamp255, smooth, envTrap, mergeGeos, KEEP_NORMAL, swayHook, boxUV, latheUV, lawnTint, A2C_TEST },
-  rockHook: (m, o) => rockHook(A, m, o), terrainHook: (m, o) => terrainHook(A, m, o),
+  rockHook: (m, o) => rockHook(A, m, o), terrainHook: (m, o) => terrainHook(A, m, o), fieldAt,
 };
 themeCtx.grove = createConifers(themeCtx, A); themeCtx.tufts = createTufts(themeCtx, A);
 themeCtx.tufts(garden, gardenGrass, { every: 3, height: 1.2 }); gardenGrass = null;

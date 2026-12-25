@@ -3,7 +3,7 @@
 Seated VR scenes for short mindfulness sessions and their matched controls, built on scripts from the SOMA library. The
 page runs in a browser: on a screen by dragging the view, or in a headset through WebXR. It logs head direction at 10 Hz.
 
-**Status: prototype 0.17.** For checking the design and the data pipeline, not yet for data collection.
+**Status: prototype 0.19.** For checking the design and the data pipeline, not yet for data collection.
 
 ## Run it
 
@@ -63,6 +63,16 @@ The original measures and scores have not changed since the first version (`orie
 
 The event CSV and JSON `eventAudit` include all six scheduled events, even after an early stop. Times are seconds relative to session start. Dispatch measures software timing only. Sample offsets are relative to dispatch. The maximum gap includes both edges of the nominal window. Inspect quality and truncation before interpreting orientation. Speech timestamps separate planned cues, queue entry and browser callbacks.
 
+**Questions after a session** (optional, off by default): tick the box or add `?ratings=1`. Eight questions from 0 to 10 in draft wording (`source/ratings.js`), saved as `meta.ratings`. They are not a validated scale; decide on wording and use before collecting data.
+
+## Many sessions
+
+```
+python3 tools/analyse/combine.py <folder with the downloaded files> <output folder>
+```
+
+Makes `sessions.csv`, `events.csv`, `samples.csv` and a `report.md` with everything that needs a look: missing or damaged files, interruptions, mixed versions, repeated participants, high discomfort. Conditions are coded X and Y, with the key in a file of its own, so that quality can be judged before anyone knows them. It needs only Python, sends nothing anywhere, drops no session and tests nothing.
+
 ## What is where
 
 | Path | Contents |
@@ -77,6 +87,8 @@ The event CSV and JSON `eventAudit` include all six scheduled events, even after
 | `tools/bake/` | programs that made the images in `source/assets/` |
 | `tools/people/` | turns Microsoft Rocketbox avatars (MIT) into the figures |
 | `source/recovery.js` | keeps sessions in the browser until they are downloaded |
+| `source/ratings.js` | the optional questions after a session |
+| `tools/analyse/` | joins and checks the files of many sessions |
 | `source/measures.js` | provisional measures and the rule for overdue events |
 | `evidence/` | pictures, clips and the list of visual defects per version |
 | `tools/test/` | automated checks (Python with Playwright) |
@@ -101,6 +113,8 @@ python3 tools/test/sync.py /tmp/dev                 # garden: the tippers fall i
 python3 tools/test/timing.py /tmp/dev               # movement against narration at all lengths and with cue sheets
 python3 tools/test/pair.py /tmp/dev                 # two recordings, hidden random condition
 python3 tools/test/recover.py .                     # crash, closed page, second tab, no storage: sessions are kept
+python3 tools/test/ratings.py .                     # questions after a session: hidden condition, saving, missing answers
+python3 tools/test/combine_test.py <session files>  # the joining tool on damaged and mixed folders
 python3 tools/test/ui.py /tmp/dev                   # recording, cue sheet, warnings, diagnostics
 python3 tools/test/compare.py /tmp/dev              # distance, size, contrast, movement; what following the figure does to the measures
 python3 tools/test/match.py /tmp/dev                # how much the two arms of each theme differ in the picture

@@ -89,6 +89,28 @@ export function buildPlace(ctx, group, H, layout) {
       if (B.sub(A).cross(Cc.sub(A)).y < 0) { for (let k = 0; k < ix.length; k += 3) { const t = ix[k + 1]; ix[k + 1] = ix[k + 2]; ix[k + 2] = t; } g.computeVertexNormals(); } }
     const m = new THREE.Mesh(g, ctx.terrainHook(stdMat({ vertexColors: true, roughness: 1 }), { forest: 1, fields: 1 })); m.receiveShadow = true; group.add(m); out.ground = m;
   }
+  /* ---------- Far woods: rounded crowns standing in the copses of the field pattern, with the colours of the ground below them ---------- */
+  {
+    const RN = LOW ? 52 : 64, SN = LOW ? 112 : 144;   // the same grid as the ground above
+    const crown = det => { const g = new THREE.IcosahedronGeometry(1, det), q = g.attributes.position, v = new V3();
+      for (let i = 0; i < q.count; i++) { v.fromBufferAttribute(q, i); const k = (0.86 + 0.28 * fbm(nB, v.x * 1.7 + v.y + 4, v.z * 1.7 - v.y + 8, 64, 2)) / Math.pow(Math.pow(Math.hypot(v.x, v.z), 2.6) + Math.pow(Math.abs(v.y), 2.6), 1 / 2.6); q.setXYZ(i, v.x * k, Math.max(-0.25, v.y * k), v.z * k); }
+      const w = weld(g); w.computeVertexNormals(); const c = new Float32Array(w.attributes.position.count * 3); for (let i = 0; i < c.length / 3; i++) { const y = w.attributes.position.getY(i), a = 0.55 + 1.05 * smooth((y + 0.1) / 0.9); c.set([0.026 * a, 0.046 * a, 0.02 * a], i * 3); } w.setAttribute('color', new THREE.BufferAttribute(c, 3)); return w; };
+    const weld = g => { const q = g.attributes.position, map = new Map(), pos = [], idx = []; for (let i = 0; i < q.count; i++) { const k = [q.getX(i), q.getY(i), q.getZ(i)].map(a => a.toFixed(4)).join(); if (!map.has(k)) { map.set(k, pos.length / 3); pos.push(q.getX(i), q.getY(i), q.getZ(i)); } idx.push(map.get(k)); } const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); o.setIndex(idx.filter((_, i) => { const t = i - i % 3; const f = [idx[t], idx[t + 1], idx[t + 2]]; return new Set(f).size === 3 && f.some(v => pos[v * 3 + 1] > -0.249); })); return o; };
+    // height of the ground as drawn (the mesh is coarse this far away, so H alone would leave trees floating or buried)
+    const ground = (x, z) => { const u = Math.pow(Math.hypot(x, z) / 1800, 1 / 2.35) * RN, i = Math.floor(u), a = Math.atan2(x, z) / (Math.PI * 2) * SN;
+      const ring = k => { const q = a - (k % 2) * 0.5, j = Math.floor(q), R = 1800 * Math.pow(k / RN, 2.35), h = m => { const t = (m + (k % 2) * 0.5) / SN * Math.PI * 2; return H(Math.sin(t) * R, Math.cos(t) * R); }; return h(j) + (h(j + 1) - h(j)) * (q - j); };
+      const y0 = ring(i); return y0 + (ring(i + 1) - y0) * (u - i); };
+    const spots = [[], []], r = mulberry32(2207), STEP = LOW ? 24 : 17, FAR_R = 860;
+    for (let x = -FAR_R; x <= FAR_R; x += STEP) for (let z = -FAR_R; z <= FAR_R * 0.5; z += STEP) {
+      const px = x + (r() - 0.5) * STEP * 0.8, pz = z + (r() - 0.5) * STEP * 0.8, d = Math.hypot(px, pz), s = r(), t = r(), thin = d > 560; if (d < 200 || d > FAR_R || thin && r() < 0.42) continue;
+      const f = ctx.fieldAt(px, pz); if (f.copse ? f.edge < 4 : !(f.hedge && s < 0.5)) continue;
+      const R = f.copse ? (8.0 + 4.0 * s) * (LOW ? 1.3 : 1) * (thin ? 1.25 : 1) * (0.55 + 0.45 * smooth(f.edge / 14)) : 3.2 + 2.4 * t, y = ground(px, pz); if ((y + R - 1.2) / d < -0.075) continue;   // hidden behind the garden wall
+      spots[d < 430 ? 0 : 1].push([px, y + R * 0.2, pz, R, R * (0.75 + 0.35 * t), t * 6.28, 0.75 + 0.5 * s]);
+    }
+    const mat = ctx.terrainHook(stdMat({ vertexColors: true, roughness: 1 }), { forest: 1, crowns: 1 }), o = new THREE.Object3D(), c = new THREE.Color();
+    spots.forEach((L, k) => { if (!L.length) return; const m = new THREE.InstancedMesh(crown(k ? 1 : LOW ? 1 : 2), mat, L.length); L.forEach((s, i) => { o.position.set(s[0], s[1], s[2]); o.scale.set(s[3], s[4], s[3]); o.rotation.y = s[5]; o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c.setScalar(s[6])); }); m.computeBoundingSphere(); group.add(m); });
+    out.woods = spots.map(L => L.length);
+  }
 
   /* ---------- Grass blades on the terrace (one mesh, no shadow casting), thinner on paths, none in beds ---------- */
   {
