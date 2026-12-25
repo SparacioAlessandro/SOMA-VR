@@ -190,7 +190,7 @@ export default {
     const SIT = P({ tx: 0.32, hx: 0.1, thL: -1.15, thR: -1.0, kL: 1.15, kR: 1.0 });
     const FLOAT = P({ tx: 0.0, hx: -0.06, thL: -0.12, thR: -0.05, kL: 0.2, kR: 0.13 });
     const WADE = P({ tx: 0.1, hx: 0.06, thL: 0, thR: 0, kL: 0.06, kR: 0.06 });
-    const HP0 = 0.79, HP_WADE = 0.885, FLOAT_Y = WL - 0.09, FLOAT_TILT = -1.45;
+    const HP0 = 0.79, HP_WADE = 0.885, FLOAT_Y = WL - 0.055, FLOAT_TILT = -1.47;
 
     // the leg reaches from the hip to a world point for the ankle (any body attitude)
     const A_ = 0.45, B_ = 0.385, _h = new V3();
