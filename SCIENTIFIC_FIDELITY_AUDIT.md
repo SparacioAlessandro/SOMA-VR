@@ -1,4 +1,4 @@
-# Scientific fidelity audit, SOMA-VR 0.17
+# Scientific fidelity audit, SOMA-VR 0.19 (draft)
 
 For the principal investigator. Every script that the prototype plays was read next to the moments it is played with (120 s
 sessions; line times are planned caption times). Scripts, events, scoring, randomisation and session lengths were not changed.
@@ -17,13 +17,16 @@ The judgements below are a design review by the developer (an AI assistant). Whe
 0. **Interruptions.** The original measures count a head movement that happened while nothing was recorded (example: 97.5 degrees and an "orientation" after 5.5 s without data). They stay as they are. Please decide whether the provisional measures (`RULES` in `source/measures.js`: gap 0.5 s, 95% of the window, onset known within 0.3 s) become the primary ones, before preregistration.
 1. **River, water and danger.** The scene now shows what the script says: fast water, a struggle, lying back. Please confirm that a man
    chest-deep in a current is acceptable for your participants, and consider screening for fear of water. He is never submerged and never looks panicked.
-2. **River, moving figure.** He drifts from 19 degrees right to 28 degrees left of centre and stays 7 to 15 m away, in both arms. Following
+2. **River, moving figure.** @@RIVERMOVE@@ Following
    him with the head adds head movement. Do not pool head-movement data from this theme with earlier versions or with other themes.
 3. **Opening the Senses is not a SOMA script.** Its two placeholder scripts tell people where to look (see below). It should not be used for
    head-orientation outcomes until it has a proper script pair.
 4. **Synchronization.** Its script speaks of a flock and of gears; the scene shows three bamboo tippers brought into one rhythm. Please confirm this image, or name another.
 5. **Orientation on the mountain** now has a light day pack instead of the heavy one. This removes the burden from a theme that has none, and makes the two walkers differ in load and posture from the start (0.4% of the picture on average, 0.1 to 0.15% during the climb).
    Alternative, not built because it changes a condition: both carry the same middle-sized pack until the stop; one takes it off, the other opens it for the map. More alike, but the script's "heavy" would show less.
+
+6. **Questions after a session (new in 0.19, off by default).** Eight draft questions, 0 to 10: discomfort, tension, pleasantness, unease, perceived effort of the figure, clarity, presence, sense of the exercise. They are the ratings this document asks for, but the wording is mine and not validated. Please approve, change or replace them before use. A validated sickness or presence scale would be better for a main study.
+7. **The robin looks softer (0.19).** A more appealing bird may raise affection in the mindfulness condition only, most of all with your own hands. Poses, size and timing are unchanged. If matching matters more than realism, keep the bench version, or ask for the 0.18 bird.
 
 ## River: Letting Go (SOMA-M-T05B) and Orientation (SOMA-C-T05B)
 
@@ -36,7 +39,7 @@ The judgements below are a design review by the developer (an AI assistant). Whe
   water, awake and loose: arms drift out and back, feet paddle slowly, the head turns to the sky, one knee is drawn up and let go. He does not swim, because swimming is effort with a direction and the script says "You are floating" and "trust the flow". The boulder and the river do the same thing from the first second to the last.
 - **Control.** Same man, clothes, place, path, speed and times. He braces with a graduated staff and compass, reads it, sets a new line, wades it, is set 0.3 m off it and steers back
   ("they steer it back into place", 71.3 s), and reads again ("constantly check their instruments", 79.2 s). He never touches the boulder, so nothing in this arm is "let go".
-- **Course (0.13).** The water runs at about 0.9 m/s past the boulder and slows to 0.1 m/s in a wide pool, by place and never by time. He moves with it: 1.2 m/s at most, 11 m in all.
+- **Course (0.13).** The water runs at about 0.9 m/s past the boulder and slows to 0.08 m/s in a wide pool, by place and never by time. He moves with it: @@RIVERPATH@@ Since 0.19 the calm water starts nearer the seat, so that he floats 7 to 11 m away and can be seen. Before, he ended almost 15 m away and was a thin dark line on the water.
 - **Remaining limits.** The pool is calmer than the script's fast river; that keeps him near enough to be seen. A viewer could read the calm water as a reward for letting go, but the Orientation walker reaches the same pool. In long sessions he stays there. Refraction is an approximation. His expression (effort, then ease) is small and hard to see from the seat.
 - **Possible confounds.** (a) His face shows strain and then ease in Letting Go, and only mild effort and then nothing in Orientation. Effort in the first minute is visibly greater in the mindfulness arm (clinging) than in the control (braced on a staff). (b) Afterwards one man lies and the other stands, so the Orientation figure is taller in the
   picture. (c) Relief and a hint of risk exist only in the mindfulness arm. These follow from the scripts; making them equal would remove the metaphor or add it to the control. Measure perceived effort, danger and arousal in the pilot.
@@ -67,6 +70,7 @@ The judgements below are a design review by the developer (an AI assistant). Whe
 - **Discrepancies.** Synchronization was shown as measuring and spacing pegs, which is not its theme. And in Patience, just after "they do not pull on the sprout" (14.5 s) he touched a seedling with a fingertip (24.5 s). From the seat this could look like handling or pulling it.
 - **Changes, Synchronization.** He runs a drip line, sets three bamboo tippers under it and opens it (6 to 28 s). They fill and tip each in its own time ("Our thoughts move at one pace, our bodies at another", 56.1 s). At 74 to 77 s he goes along the taps
   ("small, careful adjustments until the timing clicks into place", 73.0 s). They tip 0.95 s apart at 84.5 s, 0.3 s apart at 92.6 s ("things that were slightly off begin to align", 82.0 s) and as one from 101 s. The hand movements and their times are the ones the scene already had.
+- **Far slope (0.19).** Trees stand in the woods beyond the wall, the same in both conditions.
 - **Changes, Patience.** His hand now comes near, stops short and withdraws. The vegetables are real leaf rosettes instead of faceted lumps.
 - **Watering (0.13).** At 11 to 16.5 s, starting 1 s after its line (9.9 s) and over before the first bird call (20.4 s). The planting before it is a third quicker.
 - **Remaining limits.** Nothing visibly grows, which fits the script.

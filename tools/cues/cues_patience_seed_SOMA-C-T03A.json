@@ -1,0 +1,98 @@
+{
+ "version": 1,
+ "script": "SOMA-C-T03A",
+ "theme": "patience_seed",
+ "condition": "control",
+ "recording": {
+  "id": "68233571a5275e2e",
+  "durationS": 120.048,
+  "file": "SOMA-C-T03A.mp3"
+ },
+ "cues": [
+  {
+   "line": 1,
+   "text": "Welcome to this practice. Today we will explore Synchronization.",
+   "t": 1.41
+  },
+  {
+   "line": 2,
+   "text": "Think of the last time you watched a flock of birds in flight.",
+   "t": 9.39
+  },
+  {
+   "line": 3,
+   "text": "Hundreds of individuals, turning as one. No conductor. No signal.",
+   "t": 14.4
+  },
+  {
+   "line": 4,
+   "text": "Yet somehow, they move together — a single fluid shape shifting across the sky.",
+   "t": 21.81
+  },
+  {
+   "line": 5,
+   "text": "This is not chaos. But it is not random either.",
+   "t": 30.86
+  },
+  {
+   "line": 6,
+   "text": "It is something in between: a state where each part is coordinated with the whole, operating at exactly the right moment.",
+   "t": 35.58
+  },
+  {
+   "line": 7,
+   "text": "We often experience our days as fragmented.",
+   "t": 46.7
+  },
+  {
+   "line": 8,
+   "text": "We rush from one thing to the next, out of step with ourselves and the world around us.",
+   "t": 50.91
+  },
+  {
+   "line": 9,
+   "text": "Our thoughts move at one pace, our bodies at another.",
+   "t": 57.87
+  },
+  {
+   "line": 10,
+   "text": "We feel like gears that are spinning, but not quite catching.",
+   "t": 63.18
+  },
+  {
+   "line": 11,
+   "text": "Synchronization is not about forcing everything into line through sheer effort.",
+   "t": 70.03
+  },
+  {
+   "line": 12,
+   "text": "It is more like calibrating a system — small, careful adjustments until the timing clicks into place.",
+   "t": 76.78
+  },
+  {
+   "line": 13,
+   "text": "Until things that were slightly off begin to align.",
+   "t": 85.93
+  },
+  {
+   "line": 14,
+   "text": "When we are synchronized, we are not working against ourselves.",
+   "t": 93.05
+  },
+  {
+   "line": 15,
+   "text": "There is an efficiency to coordinated movement that effort alone cannot produce.",
+   "t": 98.37
+  },
+  {
+   "line": 16,
+   "text": "Things that felt effortful become smooth. Things that felt clumsy become precise.",
+   "t": 104.92
+  },
+  {
+   "line": 17,
+   "text": "Now, we will move into a short practice to explore this.",
+   "t": 114.25
+  }
+ ]
+}

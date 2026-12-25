@@ -1,0 +1,83 @@
+{
+ "version": 1,
+ "script": "SOMA-M-T05B",
+ "theme": "letting_go_river",
+ "condition": "mindfulness",
+ "recording": {
+  "id": "4d955cf96dba494e",
+  "durationS": 120.242,
+  "file": "SOMA-M-T05B.mp3"
+ },
+ "cues": [
+  {
+   "line": 1,
+   "text": "Welcome to this practice. Today we will explore Letting Go.",
+   "t": 2.41
+  },
+  {
+   "line": 2,
+   "text": "We often hear that we should \"let go.\" But we rarely learn how to do it.",
+   "t": 11.47
+  },
+  {
+   "line": 3,
+   "text": "We often think it means pushing things away or getting rid of them.",
+   "t": 20.63
+  },
+  {
+   "line": 4,
+   "text": "But in this approach, letting go simply means stopping the fight.",
+   "t": 26.84
+  },
+  {
+   "line": 5,
+   "text": "Imagine you are in a river. The water is moving fast.",
+   "t": 35.46
+  },
+  {
+   "line": 6,
+   "text": "If you try to stand still and hold onto a heavy rock, the current hits you hard.",
+   "t": 42.46
+  },
+  {
+   "line": 7,
+   "text": "Your muscles get tired. You are fighting the water to stay in one place.",
+   "t": 49.14
+  },
+  {
+   "line": 8,
+   "text": "This is what we do with our stress. We hold onto it. We fight the current of our lives.",
+   "t": 56.81
+  },
+  {
+   "line": 9,
+   "text": "Now, imagine you let go of the rock. You lift your feet. You lie back in the water.",
+   "t": 67.61
+  },
+  {
+   "line": 10,
+   "text": "The water is still moving. The river hasn't changed. But now, you are moving with it.",
+   "t": 75.59
+  },
+  {
+   "line": 11,
+   "text": "You are floating. The struggle is gone.",
+   "t": 83.03
+  },
+  {
+   "line": 12,
+   "text": "Letting go is the choice to stop holding onto the rock. It is the choice to trust the flow.",
+   "t": 89.91
+  },
+  {
+   "line": 13,
+   "text": "We allow our experience to carry us, moment by moment, without sinking.",
+   "t": 102.48
+  },
+  {
+   "line": 14,
+   "text": "Now, we will move into a short practice to explore this.",
+   "t": 113.48
+  }
+ ]
+}

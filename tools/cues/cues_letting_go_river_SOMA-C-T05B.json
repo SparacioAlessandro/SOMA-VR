@@ -1,0 +1,93 @@
+{
+ "version": 1,
+ "script": "SOMA-C-T05B",
+ "theme": "letting_go_river",
+ "condition": "control",
+ "recording": {
+  "id": "a93deccb9e7998fd",
+  "durationS": 120.072,
+  "file": "SOMA-C-T05B.mp3"
+ },
+ "cues": [
+  {
+   "line": 1,
+   "text": "Welcome to this practice. Today we will explore the concept of Orientation.",
+   "t": 0.67
+  },
+  {
+   "line": 2,
+   "text": "To reach a destination, you must first know exactly where you are.",
+   "t": 8.38
+  },
+  {
+   "line": 3,
+   "text": "Orientation is the physical skill of checking your current position.",
+   "t": 14.64
+  },
+  {
+   "line": 4,
+   "text": "In daily life, any complex system will slowly drift off target over time.",
+   "t": 21.2
+  },
+  {
+   "line": 5,
+   "text": "A mechanical clock loses a few seconds every month. A compass needle might pull slightly away from true north.",
+   "t": 28.49
+  },
+  {
+   "line": 6,
+   "text": "The system loses its exact alignment without us noticing.",
+   "t": 37.82
+  },
+  {
+   "line": 7,
+   "text": "If we do not actively measure our tools, these small errors build up.",
+   "t": 43.68
+  },
+  {
+   "line": 8,
+   "text": "A machine cannot fix itself; it requires an operator to run a test.",
+   "t": 50.07
+  },
+  {
+   "line": 9,
+   "text": "Think of a pilot flying a plane. They do not simply start the engine and let the plane float through the sky.",
+   "t": 58.18
+  },
+  {
+   "line": 10,
+   "text": "They are constantly active. They scan the dashboard. They check the altitude. They verify the course.",
+   "t": 66.72
+  },
+  {
+   "line": 11,
+   "text": "If the wind pushes the plane off track, they steer it back into place right away.",
+   "t": 77.32
+  },
+  {
+   "line": 12,
+   "text": "They constantly check their instruments to stay on the right path.",
+   "t": 83.87
+  },
+  {
+   "line": 13,
+   "text": "When we practice Orientation, we act like that pilot. We take manual control.",
+   "t": 90.59
+  },
+  {
+   "line": 14,
+   "text": "We look at physical facts, verify our exact status, and correct any errors.",
+   "t": 98.14
+  },
+  {
+   "line": 15,
+   "text": "We make sure our machine is perfectly lined up and pointing in the right direction.",
+   "t": 106.2
+  },
+  {
+   "line": 16,
+   "text": "Now, we will move into a short practice to explore this.",
+   "t": 113.74
+  }
+ ]
+}

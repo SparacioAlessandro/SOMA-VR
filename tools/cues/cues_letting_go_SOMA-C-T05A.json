@@ -1,0 +1,88 @@
+{
+ "version": 1,
+ "script": "SOMA-C-T05A",
+ "theme": "letting_go",
+ "condition": "control",
+ "recording": {
+  "id": "21c9a620d769358d",
+  "durationS": 120.048,
+  "file": "SOMA-C-T05A.mp3"
+ },
+ "cues": [
+  {
+   "line": 1,
+   "text": "Welcome to this practice. Today we will explore the concept of Orientation.",
+   "t": 1.09
+  },
+  {
+   "line": 2,
+   "text": "In our daily lives, we move, listen, or eat without truly thinking about the details.",
+   "t": 9.69
+  },
+  {
+   "line": 3,
+   "text": "We assume that the body knows what to do, so we switch off our focus.",
+   "t": 19.29
+  },
+  {
+   "line": 4,
+   "text": "This state of drifting is natural, but it can lead to mistakes or a loss of precision.",
+   "t": 26.81
+  },
+  {
+   "line": 5,
+   "text": "By ignoring the data around us, we lose the ability to act with total accuracy.",
+   "t": 34.79
+  },
+  {
+   "line": 6,
+   "text": "Orientation is the practice of verifying our exact position and course.",
+   "t": 43.83
+  },
+  {
+   "line": 7,
+   "text": "It is the opposite of \"going with the flow.\" Think of a pilot flying a plane.",
+   "t": 51.57
+  },
+  {
+   "line": 8,
+   "text": "They do not simply let the plane float through the sky. They constantly scan the instruments.",
+   "t": 59.92
+  },
+  {
+   "line": 9,
+   "text": "They check the altitude and verify the coordinates.",
+   "t": 68.1
+  },
+  {
+   "line": 10,
+   "text": "If the wind blows them off track, they make a specific change to fix it.",
+   "t": 73.05
+  },
+  {
+   "line": 11,
+   "text": "They are actively navigating the flight to ensure a successful mission.",
+   "t": 78.69
+  },
+  {
+   "line": 12,
+   "text": "When we practice Orientation, we step into the role of the pilot. We stop drifting.",
+   "t": 85.66
+  },
+  {
+   "line": 13,
+   "text": "We use the analytical mind to monitor reality. We collect data, verify our status, and fix any errors.",
+   "t": 94.53
+  },
+  {
+   "line": 14,
+   "text": "We ensure that our actions are deliberate, efficient, and fully aligned with our goal.",
+   "t": 105.74
+  },
+  {
+   "line": 15,
+   "text": "Now, we will move into a short practice to explore this.",
+   "t": 113.92
+  }
+ ]
+}

@@ -7,10 +7,13 @@ Scripts, conditions, the six events and their times, 10 Hz sampling and scoring 
 - **River: the floating man can be seen.** The current now eases about 6 m below the boulder instead of 9.5 m, and the pool moves at 0.08 m/s instead of 0.11. He floats 7 to 11 m from the seat (before: up to 15 m) and lies 3.5 cm higher, so his chest, face and arms are visible, and in the shallows his shadow on the bed. He still moves at exactly the speed of the water, and the control wades the same path at the same times. Head movements in this scene are not comparable with those of earlier versions.
 - **Robin:** soft down with an uneven outline instead of a smooth painted body; slightly larger eyes, a clearer beak. Poses, size and timing are the same.
 - **Garden:** trees stand in the woods and along the hedges of the far slope (before: a flat, smeared pattern). The field pattern is now calculated with whole numbers, so every headset draws the same fields. The same in both conditions.
+- **The narrator's real voice.** `tools/cues/` holds cue sheets for the ten released theme recordings, so the figures follow the voice in every scene. A second set (`same_times`) starts each action at the same second in both conditions. The times were found in two independent ways that agreed for 209 of 212 sentences; nobody has checked them by ear.
+- **Same loudness for every recording.** The released control recordings are 8 to 13 LU louder than the mindfulness ones. Recordings are now played at −25 LUFS, with the steady sounds of the place 8 dB lower, equally in both conditions. Saved in `meta.narrationLevel`; `?level=0` switches it off.
+- **Known problem:** with these recordings the voice covers the scored sounds, and not equally in both conditions. See `tools/cues/README.md`.
 - **Optional questions after a session** (tick box, or `?ratings=1`; off by default): discomfort, tension, pleasantness, unease, perceived effort of the figure, clarity, presence, and how much sense the exercise made, each from 0 to 10. **Draft wording, not a validated scale.** While they are open, everything that could name the condition is hidden. The answers are saved in the summary (`meta.ratings`) and kept with the session. From 5 on for discomfort, the page asks the participant to tell the researcher.
 - **`tools/analyse/combine.py`** joins the files of many sessions into tables, lists everything that needs a look, and codes the conditions X and Y with the key in a separate file. It excludes and tests nothing.
 
-**New checks:** `ratings.py`, `combine_test.py`.
+**New checks:** `ratings.py`, `combine_test.py`, `recordings.py`.
 **Not tested:** a physical headset.
 
 ## 0.18 (draft, December 2026)

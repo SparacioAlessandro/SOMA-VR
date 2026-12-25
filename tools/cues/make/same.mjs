@@ -1,0 +1,10 @@
+import fs from 'fs'; import { makeTimeline, lineFractions, readCueSheet, timingIssues } from 'file:///tmp/dev19n/source/themes/timeline.js';
+const L = JSON.parse(fs.readFileSync('/tmp/cue/lines.json')), dir='/home/claude/vr19/tools/cues/'; fs.mkdirSync(dir+'same_times',{recursive:true}); const rows=[];
+for (const th of Object.keys(L)) { const m = (await import('file:///tmp/dev19n/source/themes/'+th+'.js')).default, T = {}, J = {};
+  for (const c of ['mindfulness','control']) { const s = L[th].scriptIds[c], f = `cues_${th}_${s}.json`, j = J[c] = JSON.parse(fs.readFileSync(dir+f,'utf8')); j.f = f; const q = readCueSheet(j, { lines: m.lines[c], script: s, dur: j.recording.durationS, acts: m.acts[c], theme: th, cond: c }); T[c] = { q, tl: makeTimeline({ lines: m.lines[c], acts: m.acts[c], dur: j.recording.durationS, times: q.times }) }; }
+  const a = T.mindfulness.tl.acts, b = T.control.tl.acts; if (a.length !== b.length) throw th;
+  for (const c of ['mindfulness','control']) { const j = { ...J[c] }, f = j.f; delete j.f; j.note = 'Every action starts at the same second in both conditions: the middle between the times that follow the words of each recording.'; j.actions = Object.fromEntries(T[c].tl.acts.map((x, i) => [x.id, +((a[i].start + b[i].start) / 2).toFixed(1)])); fs.writeFileSync(dir+'same_times/'+f, JSON.stringify(j, null, 1));
+    const q = readCueSheet(j, { lines: m.lines[c], script: j.script, dur: j.recording.durationS, acts: m.acts[c], theme: th, cond: c }); if (!q.ok || q.warnings.length) console.log('!!', th, c, q.errors, q.warnings); }
+  a.forEach((x, i) => rows.push([th, x.id, b[i].id, x.start, b[i].start, x.start - b[i].start, (x.start - b[i].start) / 2, x.end, b[i].end])); }
+for (const r of rows) console.log(r.map((v, i) => typeof v === 'number' ? v.toFixed(1).padStart(6) : v.padEnd(18)).join(' '));
+const d = rows.map(r => Math.abs(r[5])), M = d.reduce((x, y) => x + y) / d.length; console.log('mean |difference|', M.toFixed(2), 'SD', Math.sqrt(d.reduce((x, y) => x + (y - M) ** 2, 0) / (d.length - 1)).toFixed(2), 'max', Math.max(...d).toFixed(1), 'n', d.length);

@@ -18,7 +18,7 @@ page runs in a browser: on a screen by dragging the view, or in a headset throug
 ## Recordings and cue sheets
 
 The captions are the introduction and bridge of each script, so 2, 3 and 12 minutes are the same short text with longer pauses, not a full practice.
-A recording needs a cue sheet, or the figures will not follow the voice:
+For the ten released SOMA theme recordings the cue sheets are ready: see [tools/cues](tools/cues/README.md). Any other recording needs one, or the figures will not follow the voice:
 
 ```json
 { "script": "SOMA-M-T05B",
@@ -106,6 +106,7 @@ python3 tools/test/scrub.py /tmp/dev                # poses depend only on sessi
 node tools/test/measures.mjs                        # provisional measures, interruptions, deadline
 node tools/test/cues.mjs                            # cue sheets: what is refused
 python3 tools/test/tour.py /tmp/dev iwer.min.js     # the guided headset test in a simulated headset
+python3 tools/test/recordings.py /tmp/dev <mp3 folder>  # the released recordings with their cue sheets
 python3 tools/test/windows.py /tmp/dev              # differences between conditions over time and per event
 node tools/test/session-audit.mjs                   # timing, coverage, CSV and speech callbacks
 python3 tools/test/river.py /tmp/dev                # river: boulder fixed, hands on it, drift with the water, arms on one path

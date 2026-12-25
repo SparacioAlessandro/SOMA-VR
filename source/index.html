@@ -1349,7 +1349,7 @@ function playBuf(buf, dest, gain, loop = false) {
 }
 function startAmbience() {
   if (!actx) return; stopAmbience(0.01);
-  const t = actx.currentTime, fade = (node, to) => { node.g.gain.setValueAtTime(0.0001, t); node.g.gain.linearRampToValueAtTime(to, t + 3); };
+  const lv = levelNow(), quiet = lv ? Math.pow(10, lv.placeDb / 20) : 1, t = actx.currentTime, fade = (node, to) => { node.g.gain.setValueAtTime(0.0001, t); node.g.gain.linearRampToValueAtTime(to * quiet, t + 3); };
   const amb = (activeInst() && activeInst().ambience) || {}, wp = amb.water === undefined ? new V3(0, 1.0, FZ) : amb.water;
   const fp = wp ? panner(wp.x, wp.y, wp.z, 2.5) : null; if (fp) fp.connect(master);
   if (SND.ambience_forest) { const a = playBuf(SND.ambience_forest, master, 0, true); fade(a, 0.8); loops.push(a); }
@@ -1415,9 +1415,32 @@ function chimeSound(pos) {
     for (const [r, a] of [[1, 0.4], [2.76, 0.12], [5.4, 0.05]]) { const o = actx.createOscillator(), e = actx.createGain(); o.frequency.value = f * r; e.gain.setValueAtTime(0.0001, t); e.gain.linearRampToValueAtTime(a, t + 0.004); e.gain.exponentialRampToValueAtTime(0.0001, t + 2.2 / r); o.connect(e).connect(g); o.start(t); o.stop(t + 2.4); }
   }
 }
+/* Loudness of a recording (ITU-R BS.1770: K-weighting, 400 ms blocks, two gates), as it reaches both ears. The released SOMA recordings
+   differ by 8 to 13 dB between the conditions, so every recording is played at the same loudness, and the sounds of the place that never
+   stop are lowered by the same amount in both conditions so that the voice stays clear. ?level=0 plays the files as they are. */
+const VOICE_LUFS = -25, PLACE_WITH_VOICE = 0.4, LEVELLED = new WeakMap(), LEVEL_OFF = new URLSearchParams(location.search).get('level') === '0';
+async function measureLoudness(buf) {
+  const rate = 16000, OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, oc = new OC(1, Math.ceil(buf.duration * rate), rate), src = oc.createBufferSource(), sh = oc.createBiquadFilter(), hp = oc.createBiquadFilter();
+  src.buffer = buf; sh.type = 'highshelf'; sh.frequency.value = 1500; sh.gain.value = 4; hp.type = 'highpass'; hp.frequency.value = 38; hp.Q.value = -6; src.connect(sh).connect(hp).connect(oc.destination); src.start();
+  const x = (await oc.startRendering()).getChannelData(0), hop = rate / 10, q = []; for (let i = 0; i + hop <= x.length; i += hop) { let e = 0; for (let j = i; j < i + hop; j++) e += x[j] * x[j]; q.push(e / hop); }
+  const L = e => -0.691 + 10 * Math.log10(2 * e + 1e-12), mean = a => a.reduce((n, v) => n + v, 0) / a.length, blocks = q.slice(3).map((v, i) => (v + q[i] + q[i + 1] + q[i + 2]) / 4).filter(e => L(e) > -70);
+  if (!blocks.length) return null; const gate = L(mean(blocks)) - 10, loud = blocks.filter(e => L(e) > gate); let peak = 0;
+  for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i++) { const v = Math.abs(d[i]); if (v > peak) peak = v; } }
+  return { lufs: L(mean(loud)), peakDb: 20 * Math.log10(peak + 1e-9) };
+}
+async function prepareLevel(buf) {   // never stands in the way of a session: without a measurement the file is played as it is
+  if (LEVEL_OFF) return LEVELLED.set(buf, { mode: 'off', gainDb: 0, placeDb: 0 });
+  let m = null; try { m = await measureLoudness(buf); } catch (e) {}
+  if (!m) return LEVELLED.set(buf, { mode: 'not measured', gainDb: 0, placeDb: 0 });
+  const want = VOICE_LUFS - m.lufs, gain = Math.min(want, -1 - m.peakDb, 24), r1 = v => +v.toFixed(1);
+  LEVELLED.set(buf, { mode: gain < want - 0.05 ? 'as loud as the peaks allow' : 'same loudness', fileLUFS: r1(m.lufs), gainDb: r1(gain), playedLUFS: r1(m.lufs + gain), placeDb: r1(20 * Math.log10(PLACE_WITH_VOICE)) });
+}
+const levelText = l => !l || l.mode === 'off' ? '' : l.mode === 'not measured' ? ' Its loudness could not be measured, so it is played as it is.' : ` It is played ${Math.abs(l.gainDb).toFixed(1)} dB ${l.gainDb < 0 ? 'quieter' : 'louder'} than the file, so that all recordings are equally loud.`;
+const levelNow = () => S.voice === 'audio' && narrationBuf ? LEVELLED.get(narrationBuf) || null : null;
 function playNarration() {
   if (!actx || !narrationBuf) return;
-  narrationSrc = actx.createBufferSource(); narrationSrc.buffer = narrationBuf; narrationSrc.connect(master);
+  const g = actx.createGain(), lv = LEVELLED.get(narrationBuf); g.gain.value = lv ? Math.pow(10, lv.gainDb / 20) : 1; g.connect(master);
+  narrationSrc = actx.createBufferSource(); narrationSrc.buffer = narrationBuf; narrationSrc.connect(g);
   S.audioFrom = actx.currentTime; narrationSrc.start(S.audioFrom);
 }
 function stopNarration() { if (narrationSrc) { try { narrationSrc.stop(); } catch (e) {} narrationSrc = null; } }
@@ -1489,7 +1512,7 @@ async function loadPair(files) {
 const pairOn = () => !!pair && pair.theme === $('#theme').value;
 async function preparePair() {
   if (!pairOn()) return pairUI(); const c = $('#cond').value === 'random' ? (pair.next ||= Math.random() < 0.5 ? 'mindfulness' : 'control') : $('#cond').value, a = pair[c], n = ++pairBusy;
-  if (recordingInfo !== a.info || !narrationBuf) { narrationBuf = null; pair.ready = null; pairUI(); let b = null; try { b = await decode(a.bytes.slice(0)); } catch (e) { $('#pairNote').textContent = 'The recording could not be prepared. Please load the files again.'; return; } if (n !== pairBusy) return; narrationBuf = b; narrationName = a.name; recordingInfo = a.info; }
+  if (recordingInfo !== a.info || !narrationBuf) { narrationBuf = null; pair.ready = null; pairUI(); let b = null; try { b = await decode(a.bytes.slice(0)); await prepareLevel(b); } catch (e) { $('#pairNote').textContent = 'The recording could not be prepared. Please load the files again.'; return; } if (n !== pairBusy) return; narrationBuf = b; narrationName = a.name; recordingInfo = a.info; }
   pair.ready = c; pairUI();
 }
 function pairUI() { const wait = pairOn() && !pair.ready; $('#startBtn').disabled = S.state === 'running' || wait; $('#vrBtn').disabled = S.state === 'running' || !xrOK || wait; $('#startBtn').textContent = wait ? 'Preparing the recording…' : 'Start on screen'; checkCueSheet(); drawTicks(); }
@@ -1606,7 +1629,7 @@ function makeRun(reason, st, breaks, extra) {
       startedAt: S.startedAt, narration: S.voice === 'audio' ? 'uploaded audio: ' + narrationName : (THEME_MODS[S.theme] ? THEME_MODS[S.theme].scriptIds[S.cond] + ' intro and bridge' : 'placeholder') + (S.voice === 'tts' ? ', synthesised voice' : ', captions only'),
       completion: completion({ completed: reason === 'completed', plannedS: S.dur, breaks, frameGaps: S.frameGaps, missedEvents: S.missedEvents, missedLines: S.missedLines }),
       missedEvents: S.missedEvents, missedLines: S.missedLines, pictureStoodStill: S.frameGaps.slice(0, 200), narrationTiming: timingRecord(S), researchMode: !!S.strict, sceneRole: (THEME_MODS[S.theme] || {}).role || 'main', assignment: S.blinded ? 'random, hidden during the session' : 'chosen by the researcher',
-      sounds: $('#stSounds').textContent, sampleRateHz: 10, version: VERSION, ...extra, ...(S.voice === 'audio' ? { narrationSync: S.sheet ? 'cue sheet: ' + S.sheet.name + ' (' + S.sheet.given + ' cues)' : 'no cue sheet' } : {}), ...(S.famil ? { familiarisationS: S.famil } : {}), ...(DIAG ? { diagnosticMode: true } : {}), ...(S.voice === 'tts' ? { speech: speechMeta(S) } : {}),
+      sounds: $('#stSounds').textContent, sampleRateHz: 10, version: VERSION, ...extra, ...(S.voice === 'audio' ? { narrationSync: S.sheet ? 'cue sheet: ' + S.sheet.name + ' (' + S.sheet.given + ' cues)' : 'no cue sheet', narrationLevel: LEVELLED.get(narrationBuf) || null } : {}), ...(S.famil ? { familiarisationS: S.famil } : {}), ...(DIAG ? { diagnosticMode: true } : {}), ...(S.voice === 'tts' ? { speech: speechMeta(S) } : {}),
       ...(S.mode === 'vr' ? { display: perfMeta(), headsetInterruptions: breaks || [] } : {}),
     },
     samples: S.samples, events: S.events, diag: S.diag,
@@ -2180,13 +2203,13 @@ $('#audioFile').addEventListener('change', async e => {
   try {
     if (!ensureCtx()) throw new Error('no audio');
     if (pair) { pair = null; pairBusy++; $('#pairFiles').value = ''; $('#pairNote').textContent = 'The two recordings were replaced by a single one.'; pairUI(); }
-    { const buf = await f.arrayBuffer(), id = await fileId(buf); narrationBuf = await decode(buf); recordingInfo = { id, durationS: +narrationBuf.duration.toFixed(3) }; }
+    { const buf = await f.arrayBuffer(), id = await fileId(buf), b = await decode(buf); await prepareLevel(b); narrationBuf = b; recordingInfo = { id, durationS: +narrationBuf.duration.toFixed(3) }; }
     const had = !!cueRaw; cueRaw = null; $('#cueFile').value = '';   // a cue sheet belongs to one recording: a new recording starts without one
     narrationName = f.name.replace(/["\\\r\n]/g, '').slice(0, 80);
     const o1 = $('#optAudioDur'), o2 = $('#optVoiceAudio');
     o1.disabled = false; o1.textContent = 'Length of uploaded audio (' + fmt(narrationBuf.duration) + ')'; o2.disabled = false;
     $('#dur').value = 'audio'; $('#voice').value = 'audio'; drawTicks();
-    note.textContent = 'Loaded "' + f.name + '". The session will run for the length of the file, with captions off.' + (had ? ' The cue sheet of the previous recording was removed.' : ''); checkCueSheet();
+    note.textContent = 'Loaded "' + f.name + '". The session will run for the length of the file, with captions off.' + levelText(LEVELLED.get(narrationBuf)) + (had ? ' The cue sheet of the previous recording was removed.' : ''); checkCueSheet();
   } catch (err) {
     narrationBuf = null; recordingInfo = null; cueRaw = null; $('#cueFile').value = ''; note.textContent = 'That file could not be read as audio. Try an MP3, M4A or WAV file.'; checkCueSheet();
   }

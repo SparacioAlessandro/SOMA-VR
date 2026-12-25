@@ -1,0 +1,112 @@
+{
+ "version": 1,
+ "script": "SOMA-M-T03A",
+ "theme": "patience_seed",
+ "condition": "mindfulness",
+ "recording": {
+  "id": "007f5b81ee65b0a7",
+  "durationS": 120.32,
+  "file": "SOMA-M-T03A.mp3"
+ },
+ "cues": [
+  {
+   "line": 1,
+   "text": "Welcome to this practice. Today we will explore Patience.",
+   "t": 1.46
+  },
+  {
+   "line": 2,
+   "text": "Consider a gardener planting a seed.",
+   "t": 8.93
+  },
+  {
+   "line": 3,
+   "text": "The gardener waters the soil and gives it light.",
+   "t": 13.84
+  },
+  {
+   "line": 4,
+   "text": "But they do not pull on the sprout to make it grow faster.",
+   "t": 18.75
+  },
+  {
+   "line": 5,
+   "text": "They know that if they force it, they will break it.",
+   "t": 23.56
+  },
+  {
+   "line": 6,
+   "text": "Trees do not struggle to grow leaves in the middle of winter; they wait for the warmth of the spring.",
+   "t": 28.84
+  },
+  {
+   "line": 7,
+   "text": "We cannot hurry the sunrise, and we cannot force a flower to bloom.",
+   "t": 38.71
+  },
+  {
+   "line": 8,
+   "text": "Everything in nature requires a specific amount of time to unfold.",
+   "t": 45.44
+  },
+  {
+   "line": 9,
+   "text": "In the same way, our bodies have their own seasons.",
+   "t": 53.55
+  },
+  {
+   "line": 10,
+   "text": "Some days we feel open and flexible; other days we feel tight or tired.",
+   "t": 59.43
+  },
+  {
+   "line": 11,
+   "text": "Patience is the ability to work with the season we are in right now, rather than wishing for a different one.",
+   "t": 68.53
+  },
+  {
+   "line": 12,
+   "text": "Growth happens on its own timeline.",
+   "t": 78.24
+  },
+  {
+   "line": 13,
+   "text": "The season changes when it is ready, not when we demand it.",
+   "t": 82.89
+  },
+  {
+   "line": 14,
+   "text": "Patience is the willingness to respect this natural pace.",
+   "t": 88.22
+  },
+  {
+   "line": 15,
+   "text": "It is the wisdom to know that rushing does not help; it only creates tension.",
+   "t": 94.47
+  },
+  {
+   "line": 16,
+   "text": "We often treat our bodies like machines that we can force.",
+   "t": 102.26
+  },
+  {
+   "line": 17,
+   "text": "But the body is like a garden. It opens up when it is ready.",
+   "t": 107.17
+  },
+  {
+   "line": 18,
+   "text": "Now, we will move into a short practice to explore this.",
+   "t": 114.5
+  }
+ ],
+ "note": "Every action starts at the same second in both conditions: the middle between the times that follow the words of each recording.",
+ "actions": {
+  "plant and water": 3.3,
+  "leave alone": 24.6,
+  "sit back": 45.8,
+  "open hand": 80.4,
+  "look up": 93.6,
+  "touch soil": 111
+ }
+}
