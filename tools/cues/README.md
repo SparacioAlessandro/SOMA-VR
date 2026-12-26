@@ -24,7 +24,7 @@ They agreed within 0.15 s for 209 of 212 sentences. The other three, in `SOMA-C-
 ## Loudness
 The released control recordings are 8 to 13 LU louder than the mindfulness ones, and by calculation the sounds of the river are louder than the quieter voice (about −28 against −32.5 LUFS). SOMA-VR 0.19 therefore plays every recording at −25 LUFS and lowers the steady sounds of the place by 8 dB, equally in both conditions. The files are not changed, and the values are saved with each session (`meta.narrationLevel`). `?level=0` switches this off.
 
-## Not solved: the voice covers the scored sounds
+## The voice covers the scored sounds, unless you choose the quiet stretch
 The three sounds used for orienting come at fixed times. With these recordings, part of each sound falls on speech, and not equally in both conditions. Share of the first 2 s of each sound that falls on speech, mindfulness / control:
 
 | Scene | Bird 1 (20.4 s) | Chimes (78.0 s) | Bird 2 (94.8 s) | Pauses of 1 s or more shared by both voices |
@@ -35,4 +35,6 @@ The three sounds used for orienting come at fixed times. With these recordings, 
 | Bench, own hands | 56 / 100% | 97 / 100% | 100 / 87% | none |
 | Veranda | 37 / 84% | 49 / 81% | 0 / 39% | 52.8, 81.4, 94.7 s |
 
-A difference between conditions in turning towards a sound could then come from hearing it less well. **Do not compare orienting between conditions with these recordings** until the sounds are moved out of the speech, for example into a quiet stretch after the introduction. This is a decision for the principal investigator.
+A difference between conditions in turning towards a sound could then come from hearing it less well. **For studies tick “Quiet stretch of 50 s after the recording”** (or add `?quiet=1`). The two bird calls and the chimes then come 8, 23 and 38 s after the recording ends, at the same seconds in both conditions. The breeze, the butterfly and the cloud stay where they were. Without the quiet stretch, do not compare orienting between conditions with these recordings.
+
+What changes with it: sessions are 50 s longer, the sounds come after the message and not during it, and orienting then measures what remains after the introduction. Whether this is the right moment is a decision for the principal investigator, before preregistration.

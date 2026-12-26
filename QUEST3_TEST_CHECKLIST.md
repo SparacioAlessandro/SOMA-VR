@@ -53,3 +53,4 @@ Diagnostic sessions are marked in the results: do not use them as study data.
 - [ ] With "Random, hidden" nothing on the page or in the headset names the condition before the results. The results do name it: the person who runs the session should not open them if they must stay blind.
 - [ ] Two recordings with "Random, hidden": the button changes from "Preparing the recording…" within a few seconds, also for 12-minute files, and the browser does not run out of memory.
 - [ ] One recording with its cue sheet: the key action comes with its words.
+- [ ] With the quiet stretch: after the voice ends, 50 s follow with a bird on the left, the chimes and a bird on the right, all easy to hear.

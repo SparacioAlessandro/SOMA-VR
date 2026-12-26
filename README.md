@@ -29,6 +29,8 @@ For the ten released SOMA theme recordings the cue sheets are ready: see [tools/
 The easiest way: load the recording, choose the condition, press **Download an empty cue sheet for this recording**, fill in `t` for every line and load it. That sheet carries the recording's identifier, so it cannot be used with another file by mistake.
 **Hidden random condition with your own recordings:** choose the scene, then load both recordings and both cue sheets together. The page checks that each sheet belongs to its recording, script and condition, draws the condition for every session, and names it only after **Show the hidden condition**. The downloaded files do contain it. Make both recordings equally long: the length and the event times would otherwise give the condition away.
 
+**Quiet stretch.** A narrator's voice covers part of the bird calls and chimes. Tick **Quiet stretch of 50 s after the recording** (or add `?quiet=1`) to hear them after the voice, at the same seconds in both conditions.
+
 For data collection tick **Research mode** (or add `?strict=1`): a session then starts only with a recording, a complete cue sheet for it and no contradictions.
 
 `line` counts the caption lines from 1, `text` gives the first words of a line instead, `t` is the second at which the line starts. Lines left out are placed between their neighbours.

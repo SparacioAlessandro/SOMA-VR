@@ -90,7 +90,7 @@ def main(a):
     for i, s in enumerate(S):
         d, m, q = s['d'], s['d']['meta'], s['d']['measures']; s['flags'] = flags(s); order[m['participant']] += 1; sid = f'S{i + 1:03d}'; pv = d.get('provisional', {}); r = get(m, 'ratings', default={})
         rows.append({'session': sid, 'participant': m['participant'], 'session_no': order[m['participant']], 'condition': show(m['condition']), 'scene': scene(m), 'started_at': m.get('startedAt'), 'mode': m.get('mode'), 'version': m.get('version'),
-            'planned_s': m.get('plannedDurationS'), 'actual_s': m.get('actualDurationS'), 'completed': int(bool(m.get('completed'))), 'recorded_pct': get(d, 'dataQuality', 'recordedTimePct'), 'largest_gap_s': get(d, 'dataQuality', 'largestGapS'), 'windows_complete': get(d, 'dataQuality', 'windowsComplete'),
+            'planned_s': m.get('plannedDurationS'), 'quiet_tail_s': m.get('quietTailS', 0), 'actual_s': m.get('actualDurationS'), 'completed': int(bool(m.get('completed'))), 'recorded_pct': get(d, 'dataQuality', 'recordedTimePct'), 'largest_gap_s': get(d, 'dataQuality', 'largestGapS'), 'windows_complete': get(d, 'dataQuality', 'windowsComplete'),
             'primary_oriented': get(d, 'primaryOrienting', 'oriented'), 'primary_eligible': get(d, 'primaryOrienting', 'eligible'), 'primary_oriented_complete': get(d, 'primaryOrienting', 'orientedInCompleteWindows'), 'primary_eligible_complete': get(d, 'primaryOrienting', 'eligibleCompleteWindows'),
             'head_rotation_deg_per_min': q.get('headRotationDegPerMin'), 'yaw_sd_deg': q.get('yawCircularSDDeg'), 'head_turns_per_min': q.get('headTurnsPerMin'), 'sectors_explored': q.get('sectorsExplored'), 'off_axis_pct': q.get('offAxisPct'),
             'prov_usable_pct': get(pv, 'head', 'usablePct'), 'prov_head_rotation_deg_per_min': get(pv, 'head', 'headRotationDegPerMin'), 'prov_oriented': get(pv, 'orienting', 'withoutButterfly', 'oriented'), 'prov_not_oriented': get(pv, 'orienting', 'withoutButterfly', 'notOriented'), 'prov_cannot_tell': get(pv, 'orienting', 'withoutButterfly', 'cannotTell'),
@@ -110,7 +110,7 @@ def main(a):
     L = ['# SOMA-VR: what was read', '', f"{len(S)} sessions of {len(order)} participants. " + ('**Conditions are named in these files.**' if unblind else 'Conditions are coded X and Y; the key is in `condition_key.csv`. Open it only after the exclusions are final.'), '', '## Before you use the tables', '']
     note = [f'- {b}' for b in bad]
     mix = lambda k, what: Counter(str(r[k]) for r in rows).most_common() if len({r[k] for r in rows}) > 1 else None
-    for k, what in (('version', 'versions of the page'), ('mode', 'displays'), ('planned_s', 'planned lengths')):
+    for k, what in (('version', 'versions of the page'), ('mode', 'displays'), ('planned_s', 'planned lengths'), ('quiet_tail_s', 'schedules of the sounds (quiet stretch or not)')):
         c = mix(k, what)
         if c: note.append(f'- **Different {what}:** ' + ', '.join(f'{v} ({n})' for v, n in c) + '. Do not pool them without a reason.')
     dup = defaultdict(list); [dup[(r['participant'], r['scene'])].append(r['session']) for r in rows]

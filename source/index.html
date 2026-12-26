@@ -254,6 +254,8 @@ code{font-family:var(--font-mono);font-size:.85em}
           <input id="pairFiles" type="file" multiple accept="audio/*,.json,application/json">
         </label>
         <p class="note" id="pairNote" role="status">Needed for "Random, hidden" with your own recordings.</p>
+        <label class="check"><input id="quiet" type="checkbox"> <span>Quiet stretch of 50 s after the recording, with the bird calls and the chimes in it (needs a cue sheet)</span></label>
+        <p class="note" id="quietNote" role="status" hidden></p>
         <label class="check"><input id="strict" type="checkbox"> <span>Research mode: start only with a recording and a complete, matching cue sheet</span></label>
         <p class="note" id="strictNote" role="alert" hidden></p>
       </fieldset>
@@ -494,6 +496,11 @@ const EVENTS = [
   { id: 'bird_right', label: 'Bird call, tree on the right',     f: 0.79, win: 6,  spatial: true, pos: new V3(8, 3.8, -6) },
 ];
 const EV = Object.fromEntries(EVENTS.map(e => [e.id, e]));
+// When each event starts. Normally at its fixed fraction of the session. With a quiet stretch after the recording (tail, in seconds; the
+// session is that much longer) the two bird calls and the chimes come there, where no voice covers them, at the same seconds in both conditions.
+const QUIET_S = 50, QUIET_AT = { bird_left: 8, chimes: 23, bird_right: 38 };
+const eventAt = (def, dur, tail) => !tail ? def.f * dur : def.id in QUIET_AT ? dur - tail + QUIET_AT[def.id] : def.f * (dur - tail);
+const eventPlan = (dur, tail) => EVENTS.map(def => ({ def, t: eventAt(def, dur, tail) })).sort((a, b) => a.t - b.t);
 const bflyCurve = new THREE.CatmullRomCurve3([
   new V3(5, 1.0, -2), new V3(3, 1.5, -3.5), new V3(1.2, 1.3, -2.6), new V3(-0.6, 1.6, -3.2),
   new V3(-2.5, 1.2, -4.5), new V3(-4, 1.8, -7), new V3(-6, 2.5, -11),
@@ -1274,9 +1281,9 @@ function cuesForTheme(id, cond) { const m = THEME_MODS[id]; return m ? cuesFromL
 // The clock that ties each scene's movements to its narration (themes/timeline.js); one per theme, condition and length
 const tlCache = new Map();
 function timelineFor(id, cond, dur) {
-  const m = THEME_MODS[id], sh = S.theme === id && S.cond === cond && S.dur === dur ? S.sheet : null, key = [id, cond, dur, sh ? sh.uid : ''].join('|');
+  const m = THEME_MODS[id], sh = S.theme === id && S.cond === cond && S.dur === dur ? S.sheet : null, tail = S.theme === id && S.cond === cond && S.dur === dur ? S.tail || 0 : 0, key = [id, cond, dur, tail, sh ? sh.uid : ''].join('|');
   let tl = tlCache.get(key);
-  if (!tl) { if (tlCache.size > 12) tlCache.clear(); tl = makeTimeline({ lines: m.lines[cond], acts: m.acts[cond], dur, times: sh && sh.times, starts: sh && sh.starts }); tl.busy = EVENTS.filter(e => e.spatial).map(e => [e.f * dur, e.f * dur + e.win]); tlCache.set(key, tl); }
+  if (!tl) { if (tlCache.size > 12) tlCache.clear(); tl = makeTimeline({ lines: m.lines[cond], acts: m.acts[cond], dur, times: sh && sh.times, starts: sh && sh.starts }); tl.busy = EVENTS.filter(e => e.spatial).map(e => [eventAt(e, dur, tail), eventAt(e, dur, tail) + e.win]); tlCache.set(key, tl); }
   return tl;
 }
 function activateTheme(id) {
@@ -1485,6 +1492,7 @@ function strictProblems() {
   const o = [], m = THEME_MODS[$('#theme').value], two = pairOn();
   if (!m) o.push('this scene has placeholder narration'); if ($('#cond').value === 'random' && !two) o.push('for a hidden random condition load both recordings with their cue sheets'); if (!narrationBuf || $('#voice').value !== 'audio') o.push('load a recording and choose "Uploaded audio file"');
   if ($('#dur').value !== 'audio') o.push('set the length to that of the recording');
+  if ($('#quiet').checked && !quietPossible()) o.push('the quiet stretch needs a recording with its cue sheet');
   if (two) for (const c of ['mindfulness', 'control']) o.push(...sheetProblems(pair[c].sheet, m).map(x => x + ' (one of the two cue sheets)'));
   else if (narrationBuf && m) { if (!cueSheet) o.push('a valid cue sheet is missing'); else o.push(...sheetProblems(cueSheet, m)); }
   if (DIAG) o.push('performance diagnostics are on'); return [...new Set(o)];
@@ -1541,17 +1549,21 @@ function checkCueSheet() {
 }
 function plannedDuration() {
   const v = $('#dur').value;
-  if (v === 'audio') return narrationBuf ? narrationBuf.duration : 180;
+  if (v === 'audio') return narrationBuf ? narrationBuf.duration + quietTail() : 180;
   return +v;
 }
+// The quiet stretch needs a recording with its cue sheet, at its own length: only then is it known when the voice speaks
+const quietPossible = () => $('#dur').value === 'audio' && $('#voice').value === 'audio' && !!narrationBuf && (pairOn() || !!cueSheet);
+function quietTail() { return $('#quiet').checked && quietPossible() ? QUIET_S : 0; }
 function drawTicks() {
   els.track.querySelectorAll('.tick').forEach(t => t.remove());
-  for (const e of EVENTS) { const d = document.createElement('div'); d.className = 'tick'; d.style.left = (e.f * 100) + '%'; els.track.appendChild(d); }
+  for (const e of EVENTS) { const d = document.createElement('div'); d.className = 'tick'; d.style.left = (eventAt(e, plannedDuration(), quietTail()) / plannedDuration() * 100) + '%'; els.track.appendChild(d); }
   if (S.state !== 'running') els.hudTime.textContent = '0:00 / ' + fmt(plannedDuration());
+  const n = $('#quietNote'); n.hidden = !$('#quiet').checked || quietPossible(); n.textContent = 'Not possible yet: load a recording with its cue sheet and set the length to that of the recording. Without it the sounds come at their usual times.';
 }
 let xrOK = false;
 function setRunningUI(on) {
-  ['#pid', '#theme', '#cond', '#dur', '#voice', '#audioFile', '#pairFiles', '#famil', '#vrGo', '#strict', '#askAfter', '#cueTpl', '#startBtn', '#soundCheck'].forEach(s => { $(s).disabled = on; });
+  ['#pid', '#theme', '#cond', '#dur', '#voice', '#audioFile', '#pairFiles', '#famil', '#quiet', '#vrGo', '#strict', '#askAfter', '#cueTpl', '#startBtn', '#soundCheck'].forEach(s => { $(s).disabled = on; });
   $('#vrBtn').disabled = on || !xrOK;
   $('#stopBtn').hidden = !on; $('#cueFile').disabled = on || !narrationBuf;
 }
@@ -1585,6 +1597,7 @@ function startSession(mode) {
     theme: $('#theme').value, fx: {}, cues: cuesForTheme($('#theme').value, cond), startedAt: new Date().toISOString(), capUntil: 0, speech: [], diag: [], frameGaps: [], missedEvents: [], missedLines: [], lastFrame: null, clock: { n: 0, sum: 0, sq: 0, max: 0, from: null },
     sheet: two ? pair[cond].sheet : voice === 'audio' && cueSheet && cueSheet.theme === $('#theme').value && cueSheet.cond === cond ? cueSheet : null,
   };
+  S.tail = quietTail(); S.plan = eventPlan(S.dur, S.tail);
   S.strict = $('#strict').checked;
   S.keepId = S.startedAt + '_' + Math.random().toString(36).slice(2, 8); S.keepSeq = 0; S.keptN = 0; S.nextKeep = KEEP_S; recovery.hold(S.keepId); clearDownloaded();
   if (two) pair.next = null;   // the next hidden session gets its own draw
@@ -1629,7 +1642,7 @@ function makeRun(reason, st, breaks, extra) {
       startedAt: S.startedAt, narration: S.voice === 'audio' ? 'uploaded audio: ' + narrationName : (THEME_MODS[S.theme] ? THEME_MODS[S.theme].scriptIds[S.cond] + ' intro and bridge' : 'placeholder') + (S.voice === 'tts' ? ', synthesised voice' : ', captions only'),
       completion: completion({ completed: reason === 'completed', plannedS: S.dur, breaks, frameGaps: S.frameGaps, missedEvents: S.missedEvents, missedLines: S.missedLines }),
       missedEvents: S.missedEvents, missedLines: S.missedLines, pictureStoodStill: S.frameGaps.slice(0, 200), narrationTiming: timingRecord(S), researchMode: !!S.strict, sceneRole: (THEME_MODS[S.theme] || {}).role || 'main', assignment: S.blinded ? 'random, hidden during the session' : 'chosen by the researcher',
-      sounds: $('#stSounds').textContent, sampleRateHz: 10, version: VERSION, ...extra, ...(S.voice === 'audio' ? { narrationSync: S.sheet ? 'cue sheet: ' + S.sheet.name + ' (' + S.sheet.given + ' cues)' : 'no cue sheet', narrationLevel: LEVELLED.get(narrationBuf) || null } : {}), ...(S.famil ? { familiarisationS: S.famil } : {}), ...(DIAG ? { diagnosticMode: true } : {}), ...(S.voice === 'tts' ? { speech: speechMeta(S) } : {}),
+      sounds: $('#stSounds').textContent, sampleRateHz: 10, version: VERSION, ...extra, ...(S.voice === 'audio' ? { narrationSync: S.sheet ? 'cue sheet: ' + S.sheet.name + ' (' + S.sheet.given + ' cues)' : 'no cue sheet', narrationLevel: LEVELLED.get(narrationBuf) || null } : {}), ...(S.tail ? { quietTailS: S.tail } : {}), ...(S.famil ? { familiarisationS: S.famil } : {}), ...(DIAG ? { diagnosticMode: true } : {}), ...(S.voice === 'tts' ? { speech: speechMeta(S) } : {}),
       ...(S.mode === 'vr' ? { display: perfMeta(), headsetInterruptions: breaks || [] } : {}),
     },
     samples: S.samples, events: S.events, diag: S.diag,
@@ -1698,7 +1711,7 @@ function windowInfo(run, e, def) {
   for (const r of samples) { gap = Math.max(gap, r.t - prev); prev = r.t; }
   const seen = limit > start ? observed(samples, start, limit) : 0;
   const off = (run.meta.headsetInterruptions || []).some(b => b.from < end && (b.to == null || b.to > start));
-  const scheduled = planned == null ? null : +(def.f * planned).toFixed(3);
+  const scheduled = planned == null ? null : +eventAt(def, planned, run.meta.quietTailS).toFixed(3);
   const coverage = seen / def.win;
   return { scheduledS: scheduled, dispatchDelayS: scheduled == null ? null : +(start-scheduled).toFixed(3),
     sampleCount: samples.length, firstOffsetS: first ? +(first.t-start).toFixed(3) : null,
@@ -1781,7 +1794,7 @@ function provisionalCsv(run) {
 function eventAudit(events, m) {
   return EVENTS.map(def => {
     const row = events.find(r => r.id === def.id);
-    return { id: def.id, scheduledS: +(def.f*m.plannedDurationS).toFixed(3), dispatchS: row?.onsetS ?? null,
+    return { id: def.id, scheduledS: +eventAt(def, m.plannedDurationS, m.quietTailS).toFixed(3), dispatchS: row?.onsetS ?? null,
       dispatchDelayS: row?.dispatchDelayS ?? null, sampleCount: row?.sampleCount ?? 0,
       firstOffsetS: row?.firstOffsetS ?? null, lastOffsetS: row?.lastOffsetS ?? null,
       maxGapS: row?.maxGapS ?? null, truncated: row?.truncated ?? null,
@@ -2072,11 +2085,11 @@ function frame(_time, xf) {
     // the session at most one event and one line per frame, and nothing that is overdue by more than 2 s (see measures.js).
     if (S.lastFrame != null && st - S.lastFrame > 1) S.frameGaps.push({ from: +S.lastFrame.toFixed(2), to: +Math.min(st, S.dur).toFixed(2) });
     S.lastFrame = st;
-    const dc = due(S.cues.map(c => ({ t: c[0] * S.dur })), S.cueIdx, st, S.dur), de = due(EVENTS.map(e => ({ t: e.f * S.dur })), S.evIdx, st, S.dur);
+    const dc = due(S.cues.map(c => ({ t: c[0] * S.dur })), S.cueIdx, st, S.dur), de = due(S.plan, S.evIdx, st, S.dur);
     for (const i of dc.missed) S.missedLines.push(i + 1);
-    for (const i of de.missed) S.missedEvents.push(EVENTS[i].id);
+    for (const i of de.missed) S.missedEvents.push(S.plan[i].def.id);
     if (dc.present != null) { S.cueIdx = dc.present; showCaption(S.cues[dc.present][1], st); } S.cueIdx = dc.next;
-    if (de.present != null) fireEvent(EVENTS[de.present], st); S.evIdx = de.next;
+    if (de.present != null) fireEvent(S.plan[de.present].def, st); S.evIdx = de.next;
     if (st >= S.nextKeep && st < S.dur) checkpoint();
     if (st < S.dur && st >= S.nextSample) { sample(st); S.nextSample += 0.1; if (S.nextSample < st) S.nextSample = st + 0.1; }
     if (S.capText && st > S.capUntil) hideCaption();
@@ -2188,13 +2201,15 @@ $('#soundCheck').addEventListener('click', () => {
 $('#revealBtn').addEventListener('click', () => { revealed = lastRun; renderResults(lastRun, false); });
 $('#pairFiles').addEventListener('change', e => loadPair([...(e.target.files || [])]));
 for (const q of ['#cond', '#theme']) $(q).addEventListener('change', () => { if (pair) preparePair(); });
-$('#cueFile').addEventListener('change', async e => { const f = e.target.files && e.target.files[0]; cueRaw = f ? { name: f.name.replace(/["\\\r\n]/g, '').slice(0, 80), text: await f.text(), n: Date.now() } : null; checkCueSheet(); });
+$('#cueFile').addEventListener('change', async e => { const f = e.target.files && e.target.files[0]; cueRaw = f ? { name: f.name.replace(/["\\\r\n]/g, '').slice(0, 80), text: await f.text(), n: Date.now() } : null; checkCueSheet(); drawTicks(); });
 $('#cueTpl').addEventListener('click', () => {
   const id = $('#theme').value, cond = $('#cond').value, m = THEME_MODS[id], u = URL.createObjectURL(new Blob([JSON.stringify(cueTemplate({ lines: m.lines[cond], script: m.scriptIds[cond], theme: id, cond, recording: { id: recordingInfo.id, durationS: recordingInfo.durationS, file: narrationName } }), null, 1)], { type: 'application/json' })), a = document.createElement('a');
   a.href = u; a.download = `cues_${m.scriptIds[cond]}_${recordingInfo.id}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000);
 });
 if (new URLSearchParams(location.search).get('strict') === '1') $('#strict').checked = true;
 if (new URLSearchParams(location.search).get('ratings') === '1') $('#askAfter').checked = true;
+if (new URLSearchParams(location.search).get('quiet') === '1') $('#quiet').checked = true;
+for (const q of ['#quiet', '#voice', '#theme', '#cond', '#dur']) $(q).addEventListener('change', () => setTimeout(drawTicks)); drawTicks();
 for (const q of ['#strict', '#voice', '#theme', '#cond', '#dur', '#audioFile', '#cueFile']) $(q).addEventListener('change', () => { $('#strictNote').hidden = true; });
 for (const q of ['#theme', '#cond', '#dur']) $(q).addEventListener('change', checkCueSheet);
 $('#audioFile').addEventListener('change', async e => {
