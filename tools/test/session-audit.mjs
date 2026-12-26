@@ -15,8 +15,12 @@ const S={state:'running',t0:0,rate:1,cues:[[0.17,'hello']],dur:120,cueIdx:0,spee
 const context=vm.createContext({S,PRIMARY_ORIENTING,EV:{bird_left:{spatial:true},light:{spatial:false}},performance:{now:()=>21700},EVENTS:[def,{id:'light',f:0.53}],
   SpeechSynthesisUtterance:class {},speechSynthesis:{getVoices:()=>[],speak:u=>{utterance=u}}});
 context.window=context;
-vm.runInContext(section('const GAP_S','function analyse(')+section('const r1 = ','function renderResults')+
+vm.runInContext(section('const QUIET_S','const bflyCurve')+section('const GAP_S','function analyse(')+section('const r1 = ','function renderResults')+
   section('function speak(text)','/* ---------- Session state'),context);
+// the quiet stretch: sounds after the recording, everything else where it was, and nothing changes without it
+const at=(id,f,dur,tail)=>vm.runInContext(`eventAt(${JSON.stringify({id,f})},${dur},${tail})`,context);
+assert.equal(at('bird_left',0.17,120,undefined),0.17*120); assert.equal(at('bird_left',0.17,120,0),0.17*120);
+assert.deepEqual([at('bird_left',0.17,170,50),at('chimes',0.65,170,50),at('bird_right',0.79,170,50),at('light',0.53,170,50)],[128,143,158,0.53*120]);
 const info=(t=20.4)=>context.windowInfo(run,{t},def);
 for(let i=204;i<=264;i++)run.samples.push({t:i/10});
 assert.equal(info().quality,'complete');
@@ -46,4 +50,4 @@ assert.equal(context.speechMeta(S).maxStartDelayS,1.3);
 S.state='done';
 utterance.onend();
 assert.equal(S.speech[0].endedS,null);
-console.log('PASS full, interrupted, truncated, partial, overdue, absent, CSV, speech timing and late callback');
+console.log('PASS quiet stretch, full, interrupted, truncated, partial, overdue, absent, CSV, speech timing and late callback');

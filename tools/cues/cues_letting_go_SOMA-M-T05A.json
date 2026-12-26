@@ -1,0 +1,93 @@
+{
+ "version": 1,
+ "script": "SOMA-M-T05A",
+ "theme": "letting_go",
+ "condition": "mindfulness",
+ "recording": {
+  "id": "3633034c8b5b3ffe",
+  "durationS": 120.111,
+  "file": "SOMA-M-T05A.mp3"
+ },
+ "cues": [
+  {
+   "line": 1,
+   "text": "Welcome to this practice. Today we will explore Letting Go.",
+   "t": 3.54
+  },
+  {
+   "line": 2,
+   "text": "We often move through our days carrying a heavy mental load.",
+   "t": 14.26
+  },
+  {
+   "line": 3,
+   "text": "It is like hiking up a mountain while wearing a heavy backpack.",
+   "t": 21.61
+  },
+  {
+   "line": 4,
+   "text": "This backpack is filled with rocks.",
+   "t": 28.51
+  },
+  {
+   "line": 5,
+   "text": "One rock is a worry about the future. Another rock is a regret about the past.",
+   "t": 32.63
+  },
+  {
+   "line": 6,
+   "text": "Another rock is the pressure to rush and get things done.",
+   "t": 42.47
+  },
+  {
+   "line": 7,
+   "text": "We get so used to the weight that we forget we are carrying it.",
+   "t": 48.29
+  },
+  {
+   "line": 8,
+   "text": "We think the heaviness is just part of who we are.",
+   "t": 55.12
+  },
+  {
+   "line": 9,
+   "text": "Letting Go is the moment you choose to take the backpack off.",
+   "t": 60.41
+  },
+  {
+   "line": 10,
+   "text": "You set it down on the side of the trail.",
+   "t": 67.78
+  },
+  {
+   "line": 11,
+   "text": "You do not have to destroy the backpack; you simply choose not to carry it for a few minutes.",
+   "t": 73.29
+  },
+  {
+   "line": 12,
+   "text": "When we let go, we stop carrying the burden of \"what comes next.\"",
+   "t": 82.08
+  },
+  {
+   "line": 13,
+   "text": "We stop carrying the need to control every outcome.",
+   "t": 90.25
+  },
+  {
+   "line": 14,
+   "text": "We allow ourselves to walk light.",
+   "t": 94.88
+  },
+  {
+   "line": 15,
+   "text": "We simply set the heavy backpack down by the side of the trail, allowing ourselves to rest exactly as we are.",
+   "t": 100.91
+  },
+  {
+   "line": 16,
+   "text": "Now, we will move into a short practice to explore this.",
+   "t": 112.93
+  }
+ ]
+}

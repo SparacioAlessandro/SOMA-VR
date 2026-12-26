@@ -1,0 +1,93 @@
+{
+ "version": 1,
+ "script": "SOMA-M-T06B",
+ "theme": "gentleness_hands",
+ "condition": "mindfulness",
+ "recording": {
+  "id": "09fba018be6515ec",
+  "durationS": 120.12,
+  "file": "SOMA-M-T06B.mp3"
+ },
+ "cues": [
+  {
+   "line": 1,
+   "text": "Welcome to this practice. Today we will explore Gentleness.",
+   "t": 3.21
+  },
+  {
+   "line": 2,
+   "text": "Let’s start with an image.",
+   "t": 12.68
+  },
+  {
+   "line": 3,
+   "text": "Imagine you are holding a very small, fragile bird in your cupped hands.",
+   "t": 15.7
+  },
+  {
+   "line": 4,
+   "text": "This creature is delicate.",
+   "t": 24.66
+  },
+  {
+   "line": 5,
+   "text": "If you hold your hands too loosely, the bird might fall, or it might fly away before it is ready.",
+   "t": 28.5
+  },
+  {
+   "line": 6,
+   "text": "But if you close your hands even a little bit too tightly, you will crush it.",
+   "t": 36.73
+  },
+  {
+   "line": 7,
+   "text": "To hold the bird safely, you need a very specific kind of effort.",
+   "t": 44.6
+  },
+  {
+   "line": 8,
+   "text": "You need to be steady enough to provide support, but soft enough to do no harm.",
+   "t": 50.6
+  },
+  {
+   "line": 9,
+   "text": "You are using your strength to protect, rather than to force.",
+   "t": 57.65
+  },
+  {
+   "line": 10,
+   "text": "This balance is the true meaning of Gentleness.",
+   "t": 65.05
+  },
+  {
+   "line": 11,
+   "text": "This quality changes how we feel. It softens the tension in our shoulders.",
+   "t": 70.3
+  },
+  {
+   "line": 12,
+   "text": "It slows down our rushing mind.",
+   "t": 77.56
+  },
+  {
+   "line": 13,
+   "text": "Instead of forcing our way through the moment, we move with a quiet respect for ourselves and the world around us.",
+   "t": 81.63
+  },
+  {
+   "line": 14,
+   "text": "In our daily lives, we often rush or push ourselves. We treat our bodies like machines.",
+   "t": 92.99
+  },
+  {
+   "line": 15,
+   "text": "But we can choose to handle our experience, and ourselves, with the same intentional care we would give to that small bird.",
+   "t": 101.65
+  },
+  {
+   "line": 16,
+   "text": "Now, we will move into a short practice to explore this.",
+   "t": 113.76
+  }
+ ]
+}

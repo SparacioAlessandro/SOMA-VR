@@ -106,12 +106,16 @@ export function buildPlace(ctx, group, o = {}) {
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tGravel; varying float vGravel; varying vec3 vGW;')
       .replace('#include <map_fragment>', `
         vec3 mo = vec3( 0.118, 0.135, 0.063 ) + vec3( 1.75, 1.8, 1.85 ) * mix( texture2D( map, vGW.xz / 1.7 ).rgb, texture2D( map, mat2( 0.8, -0.6, 0.6, 0.8 ) * vGW.xz / 6.1 + 0.3 ).rgb, 0.4 );
+        // moss grows in cushions: a soft relief from the blurred texture, lit from the sun's side, darker in the hollows
+        float mNear = 1.0 - smoothstep( 4.0, 14.0, length( vViewPosition ) ), md = 0.045; vec2 mp = vGW.xz / 1.15; float m0 = textureLod( map, mp, 5.0 ).g, m1 = textureLod( map, mp + vec2( md, 0.0 ), 5.0 ).g, m2 = textureLod( map, mp + vec2( 0.0, md ), 5.0 ).g, mb = textureLod( map, vGW.xz / 4.3, 5.5 ).g;
+        mo *= 1.0 + mNear * clamp( dot( vec2( m1 - m0, m2 - m0 ), vec2( 0.62, 0.78 ) ) * 34.0, -0.28, 0.28 ); mo = mix( mo, mo * vec3( 0.62, 0.80, 0.50 ), smoothstep( -0.02, 0.03, mb - m0 ) * 0.7 );
         // raked gravel: the pebble texture with soft, low raking furrows (wide and low in contrast, so they never shimmer)
         // straight lines, and rings round the two groups of stones, as a rake leaves them; lit from the sun's side
         float r1 = length( ( vGW.xz - vec2( 2.95, -7.15 ) ) * vec2( 0.82, 1.0 ) ), r2 = length( vGW.xz - vec2( 4.9, -3.2 ) ); vec2 rg = vec2( 0.0, 1.0 ); float ph = vGW.z + 0.03 * sin( vGW.x * 0.7 );
         if ( r2 < 1.05 ) { ph = r2; rg = ( vGW.xz - vec2( 4.9, -3.2 ) ) / max( r2, 0.01 ); } else if ( r1 < 1.75 ) { ph = r1; rg = ( vGW.xz - vec2( 2.95, -7.15 ) ) / max( r1, 0.01 ); }
-        float rkA = 1.0 - smoothstep( 5.0, 16.0, length( vViewPosition ) ), rs = cos( ph * 34.0 ), rk = 0.5 + 0.5 * sin( ph * 34.0 );
-        vec3 gr = texture2D( tGravel, vGW.xz / 1.3 ).rgb * vec3( 0.98, 0.96, 0.91 ) * ( 1.0 + rkA * ( 0.17 * rs * dot( rg, vec2( -0.62, -0.78 ) ) + 0.12 * ( rk - 0.6 ) ) );
+        float rkA = 1.0 - smoothstep( 5.0, 16.0, length( vViewPosition ) ), rkf = 1.0 - smoothstep( 0.6, 2.2, fwidth( ph * 52.0 ) ), rs = cos( ph * 52.0 ), rk = 0.5 + 0.5 * sin( ph * 52.0 ); rkA = max( rkA, 0.45 ) * rkf;
+        vec3 gr = texture2D( tGravel, vGW.xz / 0.62 ).rgb; gr = mix( vec3( dot( gr, vec3( 0.333 ) ) ), gr, 0.38 ); gr = mix( vec3( 0.36, 0.35, 0.325 ), gr, 0.62 ) * vec3( 1.04, 1.02, 0.97 );   // pale granite grit
+        gr *= 1.0 + rkA * ( 0.27 * rs * dot( rg, vec2( -0.62, -0.78 ) ) + 0.16 * ( rk - 0.6 ) );
         diffuseColor.rgb *= mix( mo * vec3( 0.66, 0.72, 0.52 ), gr * 1.05, smoothstep( 0.35, 0.65, vGravel ) );`)
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.directSpecular *= 0.3;');
   };

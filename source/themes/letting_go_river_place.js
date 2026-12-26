@@ -28,7 +28,8 @@ export function mergeAll(list) {
 /* ---------- River layout (pure functions, shared with the choreography) ---------- */
 export const WL = -0.45;                       // water surface height
 // centre line z = zc(x): comes in from the far right (upstream), bends about 7.5 m in front of the seat, passes across the view
-// and opens into a wide, sheltered pool on the left, 12 to 14 m away, before it leaves up the valley. Whoever travels with the
+// and opens into a wide, sheltered pool on the left before it leaves up the valley. The current eases soon after the boulder (0.19), so that he
+// floats 8 to 11 m away and can be seen at ease; before, he ended 14 m away, a thin line on the water. Whoever travels with the
 // water stays close enough to be seen, and the participant can stay put.
 export const zc = x => -1.3 + 0.3 * x - 1.2 * Math.sqrt(x * x + 25);
 const zcd = x => (zc(x + 0.01) - zc(x - 0.01)) / 0.02;
@@ -39,8 +40,8 @@ export const across = (x, z) => (z - zc(x)) / Math.sqrt(1 + zcd(x) ** 2);
 export const flowDir = (x, out) => { const d = zcd(x), l = Math.sqrt(1 + d * d); return out.set(-1 / l, 0, -d / l); };
 // Speed of the surface water (m/s) by place, s metres downstream of the actor: quick where the river is narrow, at the boulder,
 // and slow in the wide pool. It depends on the place only, never on time: nothing about the river changes when he lets go.
-const V_FAST = 0.95, V_POOL = 0.11, V_REF = 0.5;
-export const flowSpeed = s => V_POOL + (V_FAST - V_POOL) * (1 - smooth((s + 0.5) / 9.5));
+const V_FAST = 0.95, V_POOL = 0.08, V_REF = 0.5;
+export const flowSpeed = s => V_POOL + (V_FAST - V_POOL) * (1 - smooth((s + 0.5) / 6));
 // travel time of the water from the actor to s, and back (table; beyond it the speed is constant)
 const TT0 = -40, TTD = 0.1, TT = (() => { const n = 900, a = new Float64Array(n); for (let i = 1; i < n; i++) a[i] = a[i - 1] + TTD / flowSpeed(TT0 + (i - 0.5) * TTD); const z = a[Math.round(-TT0 / TTD)]; for (let i = 0; i < n; i++) a[i] -= z; return a; })();
 export const flowTime = s => { const x = (s - TT0) / TTD; if (x <= 0) return TT[0] + (s - TT0) / flowSpeed(TT0); const n = TT.length - 1; if (x >= n) return TT[n] + (s - TT0 - n * TTD) / V_POOL; const i = Math.floor(x); return TT[i] + (TT[i + 1] - TT[i]) * (x - i); };

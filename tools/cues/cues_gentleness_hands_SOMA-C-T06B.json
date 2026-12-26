@@ -1,0 +1,93 @@
+{
+ "version": 1,
+ "script": "SOMA-C-T06B",
+ "theme": "gentleness_hands",
+ "condition": "control",
+ "recording": {
+  "id": "58e256e64d11d11c",
+  "durationS": 120.072,
+  "file": "SOMA-C-T06B.mp3"
+ },
+ "cues": [
+  {
+   "line": 1,
+   "text": "Welcome to this practice. Today we will explore the concept of Calibration.",
+   "t": 1.34
+  },
+  {
+   "line": 2,
+   "text": "In our daily lives, we function as data processors, managing a constant stream of sensory inputs.",
+   "t": 9.62
+  },
+  {
+   "line": 3,
+   "text": "However, our internal 'sensors' often drift from accuracy.",
+   "t": 19.16
+  },
+  {
+   "line": 4,
+   "text": "Instead of reading the raw data, we overlay our accumulated habits and expectations onto the incoming signal.",
+   "t": 25.8
+  },
+  {
+   "line": 5,
+   "text": "This creates 'noise' and distortion. We believe we are observing reality, but often, we are simply observing our own bias.",
+   "t": 35.5
+  },
+  {
+   "line": 6,
+   "text": "Calibration is the process of identifying and eliminating this error to ensure precision.",
+   "t": 48.32
+  },
+  {
+   "line": 7,
+   "text": "Think of a high-precision digital scale in a laboratory.",
+   "t": 56.52
+  },
+  {
+   "line": 8,
+   "text": "Before you weigh a sample, you must verify the reading is accurate.",
+   "t": 61.07
+  },
+  {
+   "line": 9,
+   "text": "You place a standard reference weight on the scale to test the output.",
+   "t": 66.44
+  },
+  {
+   "line": 10,
+   "text": "If the numbers are skewed, you do not ignore the discrepancy.",
+   "t": 71.67
+  },
+  {
+   "line": 11,
+   "text": "You manually hit the 'Tare' or 'Reset' button to zero out the error.",
+   "t": 75.98
+  },
+  {
+   "line": 12,
+   "text": "When we practice Calibration, we are hitting that specific reset button. We stop assuming the data is correct.",
+   "t": 83.01
+  },
+  {
+   "line": 13,
+   "text": "We actively audit our sensory inputs.",
+   "t": 91.4
+  },
+  {
+   "line": 14,
+   "text": "We strip away the distraction to return to a neutral baseline.",
+   "t": 95.09
+  },
+  {
+   "line": 15,
+   "text": "We verify that the input matches reality, ensuring that our system is zeroed, stable, and ready for accurate perception.",
+   "t": 100.3
+  },
+  {
+   "line": 16,
+   "text": "Now, we will move into a short practice to explore this.",
+   "t": 113.09
+  }
+ ]
+}

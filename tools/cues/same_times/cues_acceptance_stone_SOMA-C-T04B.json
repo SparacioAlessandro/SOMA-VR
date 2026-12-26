@@ -1,0 +1,97 @@
+{
+ "version": 1,
+ "script": "SOMA-C-T04B",
+ "theme": "acceptance_stone",
+ "condition": "control",
+ "recording": {
+  "id": "51d4f1022d75b556",
+  "durationS": 120.048,
+  "file": "SOMA-C-T04B.mp3"
+ },
+ "cues": [
+  {
+   "line": 1,
+   "text": "Welcome to this practice. Today we will explore the concept of Analysis.",
+   "t": 1.78
+  },
+  {
+   "line": 2,
+   "text": "In our daily lives, we often ignore the small details that keep things running.",
+   "t": 10.68
+  },
+  {
+   "line": 3,
+   "text": "We assume the background noise of our day is just \"noise.\"",
+   "t": 18.1
+  },
+  {
+   "line": 4,
+   "text": "But Analysis invites us to look closer, using the mindset of a careful Archivist.",
+   "t": 23.84
+  },
+  {
+   "line": 5,
+   "text": "Imagine you are a professional recording the facts of a specific site for a permanent ledger.",
+   "t": 33.51
+  },
+  {
+   "line": 6,
+   "text": "You are not there to enjoy a story or find entertainment.",
+   "t": 41.73
+  },
+  {
+   "line": 7,
+   "text": "You are there to keep an accurate, technical record of every variable present.",
+   "t": 46.37
+  },
+  {
+   "line": 8,
+   "text": "You are creating a factual archive of the moment, ensuring that every component is identified and classified.",
+   "t": 53.99
+  },
+  {
+   "line": 9,
+   "text": "You make sure that nothing is missed or left out of the report.",
+   "t": 64.79
+  },
+  {
+   "line": 10,
+   "text": "You are noting the exact locations, the timing, and the changes that occur in the environment.",
+   "t": 69.08
+  },
+  {
+   "line": 11,
+   "text": "We bring this objective focus to the ordinary.",
+   "t": 78.39
+  },
+  {
+   "line": 12,
+   "text": "Just as an archivist lists the details of a file, we can list the details of our environment or our internal processes.",
+   "t": 82.62
+  },
+  {
+   "line": 13,
+   "text": "We realize that everything around us follows a specific pattern and an engineered logic.",
+   "t": 96.03
+  },
+  {
+   "line": 14,
+   "text": "We have an opportunity to document exactly what is happening right now with professional precision.",
+   "t": 105.09
+  },
+  {
+   "line": 15,
+   "text": "Now, we will move into a short practice to explore this.",
+   "t": 114.11
+  }
+ ],
+ "note": "Every action starts at the same second in both conditions: the middle between the times that follow the words of each recording.",
+ "actions": {
+  "lift": 30,
+  "grip": 36.5,
+  "press": 41.5,
+  "open": 55.5,
+  "support": 78.6,
+  "thumb": 91
+ }
+}

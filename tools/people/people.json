@@ -1,6 +1,6 @@
 {
- "traveller": {"avatar": "Adults/Male_Adult_20", "tint": {"body": [1.75, 1.85, 1.75, 0.8, 0]}},
+ "traveller": {"avatar": "Adults/Male_Adult_20", "inset": 0.014, "tint": {"body": [1.75, 1.85, 1.75, 0.8, 0]}},
  "wader": {"avatar": "Adults/Male_Adult_08"},
  "gardener": {"avatar": "Professions/Gardener_Male_01", "tint": {"body": [1.55, 1.6, 1.55, 0.85, 0]}},
- "sitter": {"avatar": "Adults/Male_Adult_10", "keephands": 0, "tint": {"head": [1.14, 1.12, 1.24, 0.92, 0], "body": [1.15, 1.25, 1.35, 0.33, 212]}}
+ "sitter": {"avatar": "Adults/Male_Adult_10", "keephands": 0, "collar": 1.16, "shoes": [0.42, 0.42, 0.45], "tint": {"head": [1.14, 1.12, 1.24, 0.92, 0], "body": [1.15, 1.25, 1.35, 0.33, 212]}}
 }

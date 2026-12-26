@@ -1,4 +1,4 @@
-# Scientific fidelity audit, SOMA-VR 0.16
+# Scientific fidelity audit, SOMA-VR 0.19
 
 For the principal investigator. Every script that the prototype plays was read next to the moments it is played with (120 s
 sessions; line times are planned caption times). Scripts, events, scoring, randomisation and session lengths were not changed.
@@ -17,13 +17,20 @@ The judgements below are a design review by the developer (an AI assistant). Whe
 0. **Interruptions.** The original measures count a head movement that happened while nothing was recorded (example: 97.5 degrees and an "orientation" after 5.5 s without data). They stay as they are. Please decide whether the provisional measures (`RULES` in `source/measures.js`: gap 0.5 s, 95% of the window, onset known within 0.3 s) become the primary ones, before preregistration.
 1. **River, water and danger.** The scene now shows what the script says: fast water, a struggle, lying back. Please confirm that a man
    chest-deep in a current is acceptable for your participants, and consider screening for fear of water. He is never submerged and never looks panicked.
-2. **River, moving figure.** He drifts from 19 degrees right to 28 degrees left of centre and stays 7 to 15 m away, in both arms. Following
+2. **River, moving figure.** He drifts from 22 degrees right to 27 (control: 24) degrees left of centre and stays 7 to 11 m away (before 0.19: 7 to 15 m). Following
    him with the head adds head movement. Do not pool head-movement data from this theme with earlier versions or with other themes.
 3. **Opening the Senses is not a SOMA script.** Its two placeholder scripts tell people where to look (see below). It should not be used for
    head-orientation outcomes until it has a proper script pair.
 4. **Synchronization.** Its script speaks of a flock and of gears; the scene shows three bamboo tippers brought into one rhythm. Please confirm this image, or name another.
 5. **Orientation on the mountain** now has a light day pack instead of the heavy one. This removes the burden from a theme that has none, and makes the two walkers differ in load and posture from the start (0.4% of the picture on average, 0.1 to 0.15% during the climb).
    Alternative, not built because it changes a condition: both carry the same middle-sized pack until the stop; one takes it off, the other opens it for the map. More alike, but the script's "heavy" would show less.
+
+6. **Questions after a session (new in 0.19, off by default).** Eight draft questions, 0 to 10: discomfort, tension, pleasantness, unease, perceived effort of the figure, clarity, presence, sense of the exercise. They are the ratings this document asks for, but the wording is mine and not validated. Please approve, change or replace them before use. A validated sickness or presence scale would be better for a main study.
+7. **The robin looks softer (0.19).** A more appealing bird may raise affection in the mindfulness condition only, most of all with your own hands. Poses, size and timing are unchanged. If matching matters more than realism, keep the bench version, or ask for the 0.18 bird.
+
+8. **Recordings and scored sounds (0.19).** With the released recordings, the narrator's voice covers part of the two bird calls and the chimes, and not equally in both conditions (garden, first bird call: 100% of its first 2 s in Patience, 42% in Synchronization). Without a change, orienting should not be compared between conditions with these recordings. The page now offers a quiet stretch of 50 s after the recording that holds the three sounds (`?quiet=1`, off by default). Please decide whether to use it: it measures orienting after the introduction, not during it. Table: `tools/cues/README.md`.
+9. **Which cue sheets for a study.** If each action follows its own words, the same action comes on average 2.1 s apart in the two conditions (SD 1.9, at most 7.2 s). The set in `tools/cues/same_times/` removes this difference and moves each action by half of it. I suggest that set for studies.
+10. **Loudness (0.19).** The released controls are 8 to 13 LU louder than their mindfulness partners. The page now plays both at −25 LUFS. Please confirm that this is what you want; `?level=0` plays the files as released.
 
 ## River: Letting Go (SOMA-M-T05B) and Orientation (SOMA-C-T05B)
 
@@ -36,7 +43,7 @@ The judgements below are a design review by the developer (an AI assistant). Whe
   water, awake and loose: arms drift out and back, feet paddle slowly, the head turns to the sky, one knee is drawn up and let go. He does not swim, because swimming is effort with a direction and the script says "You are floating" and "trust the flow". The boulder and the river do the same thing from the first second to the last.
 - **Control.** Same man, clothes, place, path, speed and times. He braces with a graduated staff and compass, reads it, sets a new line, wades it, is set 0.3 m off it and steers back
   ("they steer it back into place", 71.3 s), and reads again ("constantly check their instruments", 79.2 s). He never touches the boulder, so nothing in this arm is "let go".
-- **Course (0.13).** The water runs at about 0.9 m/s past the boulder and slows to 0.1 m/s in a wide pool, by place and never by time. He moves with it: 1.2 m/s at most, 11 m in all.
+- **Course (0.13).** The water runs at about 0.9 m/s past the boulder and slows to 0.08 m/s in a wide pool, by place and never by time. He moves with it: 1.1 m/s at most, 10 to 11 m in all. Since 0.19 the calm water starts nearer the seat, so that he floats 7 to 11 m away and can be seen. Before, he ended almost 15 m away and was a thin dark line on the water.
 - **Remaining limits.** The pool is calmer than the script's fast river; that keeps him near enough to be seen. A viewer could read the calm water as a reward for letting go, but the Orientation walker reaches the same pool. In long sessions he stays there. Refraction is an approximation. His expression (effort, then ease) is small and hard to see from the seat.
 - **Possible confounds.** (a) His face shows strain and then ease in Letting Go, and only mild effort and then nothing in Orientation. Effort in the first minute is visibly greater in the mindfulness arm (clinging) than in the control (braced on a staff). (b) Afterwards one man lies and the other stands, so the Orientation figure is taller in the
   picture. (c) Relief and a hint of risk exist only in the mindfulness arm. These follow from the scripts; making them equal would remove the metaphor or add it to the control. Measure perceived effort, danger and arousal in the pilot.
@@ -67,6 +74,7 @@ The judgements below are a design review by the developer (an AI assistant). Whe
 - **Discrepancies.** Synchronization was shown as measuring and spacing pegs, which is not its theme. And in Patience, just after "they do not pull on the sprout" (14.5 s) he touched a seedling with a fingertip (24.5 s). From the seat this could look like handling or pulling it.
 - **Changes, Synchronization.** He runs a drip line, sets three bamboo tippers under it and opens it (6 to 28 s). They fill and tip each in its own time ("Our thoughts move at one pace, our bodies at another", 56.1 s). At 74 to 77 s he goes along the taps
   ("small, careful adjustments until the timing clicks into place", 73.0 s). They tip 0.95 s apart at 84.5 s, 0.3 s apart at 92.6 s ("things that were slightly off begin to align", 82.0 s) and as one from 101 s. The hand movements and their times are the ones the scene already had.
+- **Far slope (0.19).** Trees stand in the woods beyond the wall, the same in both conditions.
 - **Changes, Patience.** His hand now comes near, stops short and withdraws. The vegetables are real leaf rosettes instead of faceted lumps.
 - **Watering (0.13).** At 11 to 16.5 s, starting 1 s after its line (9.9 s) and over before the first bird call (20.4 s). The planting before it is a third quicker.
 - **Remaining limits.** Nothing visibly grows, which fits the script.
@@ -103,47 +111,47 @@ An imagined participant keeps the head exactly on the main figure for 120 s; the
 | Scene | Distance, m | Yaw range, degrees | Head rotation, degrees per min, mindfulness / control | Events scored as oriented |
 |---|---|---|---|---|
 | Mountain | 7.9 to 28.9 | -42 to 37 | 65 / 65 | butterfly |
-| River | 6.8 to 14.6 | -31 to 22 | 32 / 30 | butterfly |
+| River | 6.8 to 11.1 | -27 to 22 | 31 / 28 | butterfly |
 | Garden | 5.6 to 6.0 | 27 to 34 | 25 / 25 | butterfly; second bird already in view |
 | Bench | 2.2 | -38 | 0 / 0 | butterfly |
 | Own hands | 0.5 | 0 to 2 | 2 / 1 | none |
 | Veranda | 0.4 to 0.5 | 1 to 7 | 15 / 16 | none |
 
-Luminance and contrast of the picture agree between arms within 0.002 and 0.01 in all scenes. In the own-hands scene the figure fills 15.8% (SD 1.5) against 14.5% (SD 2.1) of the picture and the bird stands out a little more than the scale. That difference is the animal itself; matching it further would mean hiding the bird. The bench version avoids it.
+Luminance and contrast of the picture agree between arms within 0.002 and 0.01 in all scenes. In the own-hands scene the figure fills 16.2% (SD 1.6) against 14.9% (SD 2.2) of the picture and the bird stands out a little more than the scale. That difference is the animal itself; matching it further would mean hiding the bird. The bench version avoids it.
 **Veranda, hand opening during the butterfly.** With the head on the hand, the butterfly never comes closer than 37 degrees (0.13 gave a wrong figure here: its reference point lay beside the hand). A participant absorbed in the opening hand will miss it, equally in both arms. Compare this event between arms only, never between scenes.
 The page saves the same angles for each real session as a separate diagnostics file.
 
 ## Differences between the conditions over time (`tools/test/windows.py`)
 
-One value for the whole session hides when the difference happens. These tables look at each event window (120 s sessions, sampled every 1.5 s; all values in `evidence/0.14/condition_differences.csv`).
+One value for the whole session hides when the difference happens. These tables look at each event window (120 s sessions, sampled every 1.5 s, captions; all values in `evidence/0.19/condition_differences.csv`).
 
 Share of the picture that differs between the conditions, per cent:
 
 | Scene | Whole session, mean (SD) | Bird 1 | Breeze | Butterfly | Cloud | Chimes | Bird 2 |
 |---|---|---|---|---|---|---|---|
-| Mountain | 0.40 (0.30) | 0.10 | 0.15 | 0.34 | 0.59 | 0.51 | 0.75 |
-| River | 0.52 (0.19) | 0.65 | 0.65 | 0.65 | 0.65 | 0.39 | 0.25 |
-| Garden | 0.17 (0.10) | 0.23 | 0.06 | 0.16 | 0.16 | 0.16 | 0.16 |
-| Bench | 0.33 (0.32) | 0.23 | 0.19 | 0.65 | 0.24 | 0.21 | 1.11 |
-| Own hands | 6.84 (3.40) | 6.02 | 5.44 | 9.92 | 5.73 | 5.60 | 16.02 |
-| Veranda | 0.88 (0.41) | 1.11 | 1.66 | 0.88 | 0.58 | 0.55 | 0.55 |
+| Mountain | 0.38 (0.27) | 0.10 | 0.14 | 0.33 | 0.58 | 0.51 | 0.72 |
+| River | 0.63 (0.13) | 0.68 | 0.68 | 0.69 | 0.68 | 0.71 | 0.50 |
+| Garden | 0.14 (0.08) | 0.18 | 0.06 | 0.13 | 0.13 | 0.13 | 0.13 |
+| Bench | 0.50 (0.44) | 0.34 | 0.31 | 0.96 | 0.42 | 0.31 | 1.59 |
+| Own hands | 6.70 (3.40) | 5.90 | 5.34 | 9.78 | 5.51 | 5.41 | 15.84 |
+| Veranda | 0.89 (0.41) | 1.13 | 1.67 | 0.88 | 0.58 | 0.55 | 0.55 |
 
 Visible movement (change of luminance within 0.2 s, x 1000), mindfulness / control:
 
 | Scene | Bird 1 | Breeze | Butterfly | Cloud | Chimes | Bird 2 |
 |---|---|---|---|---|---|---|
-| Mountain | 0.24 / 0.23 | 0.18 / 0.18 | 0.05 / 0.04 | 0.03 / 0.05 | 0.01 / 0.04 | 0.47 / 0.46 |
-| River | 0.04 / 0.03 | 0.06 / 0.03 | 0.04 / 0.02 | 0.20 / 0.27 | 0.13 / 0.08 | 0.05 / 0.03 |
-| Garden | 0.14 / 0.14 | 0.07 / 0.08 | 0.03 / 0.03 | 0.03 / 0.04 | 0.02 / 0.02 | 0.03 / 0.02 |
-| Bench | 0.04 / 0.03 | 0.03 / 0.03 | 0.04 / 0.08 | 0.04 / 0.04 | 0.03 / 0.03 | 0.10 / 0.13 |
-| Own hands | 0.86 / 0.83 | 0.64 / 0.47 | 1.73 / 3.57 | 1.16 / 1.07 | 0.48 / 0.41 | 6.34 / 8.70 |
-| Veranda | 0.20 / 0.20 | 0.39 / 0.42 | 0.73 / 0.72 | 0.28 / 0.29 | 0.50 / 0.50 | 0.44 / 0.45 |
+| Mountain | 0.25 / 0.25 | 0.16 / 0.16 | 0.04 / 0.03 | 0.02 / 0.04 | 0.01 / 0.04 | 0.48 / 0.53 |
+| River | 0.04 / 0.03 | 0.06 / 0.03 | 0.05 / 0.03 | 0.24 / 0.32 | 0.11 / 0.10 | 0.06 / 0.05 |
+| Garden | 0.07 / 0.07 | 0.03 / 0.03 | 0.01 / 0.01 | 0.01 / 0.01 | 0.00 / 0.01 | 0.01 / 0.01 |
+| Bench | 0.12 / 0.11 | 0.09 / 0.09 | 0.15 / 0.30 | 0.11 / 0.14 | 0.10 / 0.09 | 0.51 / 0.57 |
+| Own hands | 0.81 / 0.77 | 0.60 / 0.45 | 1.68 / 3.56 | 1.10 / 1.01 | 0.43 / 0.38 | 6.28 / 8.64 |
+| Veranda | 0.20 / 0.20 | 0.38 / 0.41 | 0.72 / 0.71 | 0.28 / 0.29 | 0.50 / 0.49 | 0.44 / 0.45 |
 
 What this shows:
 
 - **Own hands, second bird call (scored).** The free hand is moving (stroking the bird, or taking the weight away) just when the call comes. 16% of the picture differs and the control moves more. This is the largest competition with a scored event in the set. Moving the action or the event would break either the script or the schedule. This is one reason why the bench is now the main version.
 - **Own hands and bench, butterfly.** The control moves about twice as much (the weight is placed). The butterfly has its own movement, one more reason to treat it separately.
-- **River, chimes.** The figures lie and stand 4 degrees apart; the floating man moves a little more.
+- **River, chimes.** The figures lie and stand 5 degrees apart; the floating man moves a little more.
 - **Mountain, garden, veranda.** The conditions stay close in every window. In the mountain scene the man crosses the view during both bird calls, equally fast in both conditions (2.9 and 3.7 degrees per second).
 - Luminance never differs by more than 1%, contrast by more than 0.014, mean colour by more than 1.5 of 255 steps. Sound is the same recording at the same level; only the narration differs.
 
@@ -153,19 +161,19 @@ Not avoidable without changing a script, and therefore for your approval: a livi
 
 Footsteps, clothing, the pouring can and hand contact would be the only sounds that come from the figure. They would draw the head to him, overlap with the scored bird calls and chimes, and differ between conditions (a bag set down against a map unfolded). They were left out on purpose. Water and wind are the same recordings at the same level in both arms.
 
-## How alike are the arms? (`tools/test/match.py`, figures for 0.13; the table above is newer)
+## How alike are the arms? (`tools/test/match.py`, figures for 0.19)
 
 Share of the picture in per cent, seen from the seat in a 60 degree view, 40 moments of a 120 s session, mean (SD over moments). "Movement" is what changes within
 0.2 s through the actor or object alone (water, clouds and grass are held still). Descriptive only; the size of a difference in the picture does not say how much it matters to a viewer.
 
 | Scene | Movement, mindfulness theme | Movement, control theme | Difference between the two |
 |---|---|---|---|
-| Mountain | 0.16 (0.22) | 0.13 (0.20) | 0.39 (0.28) |
-| River | 0.06 (0.09) | 0.06 (0.13) | 0.52 (0.22) |
-| Garden | 0.08 (0.15) | 0.09 (0.15) | 0.12 (0.12) |
-| Bench | 0.06 (0.04) | 0.07 (0.07) | 0.32 (0.32) |
-| Own hands | 0.46 (0.97) | 0.63 (1.80) | 6.74 (3.41) |
-| Veranda | 0.36 (1.06) | 0.37 (1.07) | 0.92 (0.45) |
+| Mountain | 0.15 (0.22) | 0.13 (0.21) | 0.37 (0.26) |
+| River | 0.06 (0.09) | 0.07 (0.14) | 0.63 (0.14) |
+| Garden | 0.06 (0.11) | 0.06 (0.11) | 0.14 (0.09) |
+| Bench | 0.09 (0.08) | 0.11 (0.15) | 0.49 (0.44) |
+| Own hands | 0.41 (0.93) | 0.61 (1.77) | 6.60 (3.41) |
+| Veranda | 0.36 (1.09) | 0.37 (1.10) | 0.90 (0.43) |
 
 River, measured by `tools/test/river.py`: the two men are never more than 1 cm apart along the path and their key times are the same.
 Environmental sound is the same recording at the same level in both arms of every theme. The scripts of a pair differ in length: river 194 against 218 words, traveller 192 against 209.

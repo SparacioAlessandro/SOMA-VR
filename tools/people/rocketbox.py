@@ -68,6 +68,15 @@ for name, c in json.load(open(os.path.dirname(os.path.abspath(__file__)) + '/peo
     for s in 'LR':                                                    # the forearm turns gradually towards the wrist
         e, w = J[s + ' Forearm'], J[s + ' Hand']; t = np.clip(((P - e) @ (w - e)) / ((w - e) @ (w - e)), 0, 1); t = np.clip((t - .2) / .6, 0, 1); k = W[:, BI['el' + s]].copy(); W[:, BI['tw' + s]] = k * t; W[:, BI['el' + s]] = k * (1 - t)
     W /= np.maximum(W.sum(1, keepdims=True), 1e-9); B = binds(J)
+    if c.get('inset'):                                                # shoulders and chest a little slimmer, so that the straps lie on top
+        T_ = np.array([[p.vertices[0], p.vertices[i], p.vertices[i + 1]] for p in me.polygons for i in range(1, len(p.vertices) - 1)]); _, wd = np.unique(np.round(P, 4), axis=0, return_inverse=True); wd = wd.ravel(); q = np.zeros((wd.max() + 1, 3)); f_ = np.cross(P[T_[:, 1]] - P[T_[:, 0]], P[T_[:, 2]] - P[T_[:, 0]]); [np.add.at(q, wd[T_[:, k]], f_) for k in range(3)]; q /= np.maximum(np.linalg.norm(q, axis=1, keepdims=True), 1e-9)
+        k = np.clip((W[:, BI['ribs']] + W[:, BI['shL']] + W[:, BI['shR']] - .5) / .3, 0, 1) * np.clip((J['Neck'][1] - P[:, 1]) / .03, 0, 1) * np.clip((.27 - np.abs(P[:, 0])) / .06, 0, 1); P = P - q[wd] * (c['inset'] * k)[:, None]
+    if c.get('collar'):                                               # a high collar stands off a little, so that a bent head has room
+        mt = np.zeros(len(P), bool); hd = {i for i, m in enumerate(me.materials) if 'body' in m.name}
+        for p in me.polygons:
+            if p.material_index in hd: mt[list(p.vertices)] = True
+        y0 = J['Neck'][1] - .02; k = np.clip((P[:, 1] - y0) / .06, 0, 1) * mt * (np.abs(P[:, 0]) < .12); ax = J['Neck'] * [0, 0, 1]
+        P[:, 0] *= 1 + k * (c['collar'] - 1); P[:, 2] = ax[2] + (P[:, 2] - ax[2]) * (1 + k * (c['collar'] - 1)); P[:, 1] -= k * .012
     kb = me.shape_keys.key_blocks; base = vec([p.co for p in kb['Basis'].data]); D = {k: sum((vec([p.co for p in kb[t].data]) - base) * x for t, x in m.items()) for k, m in SHAPES.items()}
     for k in D: D[k][eye > 0] = 0                                     # the eyeballs are turned by the page
     # ---- colour and relief sheets: [ body 1024 | head 1024 ] over [ hair and lashes 512 ] ----
@@ -90,6 +99,11 @@ for name, c in json.load(open(os.path.dirname(os.path.abspath(__file__)) + '/peo
                     if mats[p.material_index] == 'body' and min(hw[me.loops[l].vertex_index] for l in p.loop_indices) > .5 and c.get('keephands', 1): cv2.fillPoly(mk, [np.round(np.array([[me.uv_layers[0].data[l].uv[0] * s, (1 - me.uv_layers[0].data[l].uv[1]) * s] for l in p.loop_indices])).astype(int)], 1)
             if not hue: h = cv2.cvtColor(np.clip(i[..., :3] / 255, 0, 1).astype('f4'), cv2.COLOR_RGB2HSV); mk |= cv2.morphologyEx(((h[..., 0] > 4) & (h[..., 0] < 42) & (h[..., 1] > .15) & (h[..., 2] > .5)).astype('u1'), cv2.MORPH_CLOSE, np.ones((9, 9)))   # bare arms, gloves and boots too
             mk = cv2.GaussianBlur(cv2.dilate(mk, np.ones((5, 5))).astype('f4'), (0, 0), 1.5)[..., None]; i[..., :3] = i[..., :3] * mk + v * (1 - mk)
+        if m == 'body' and c.get('shoes'):                            # quieter shoes
+            mk = np.zeros((s, s), 'u1'); fw = W[:, [BI['anL'], BI['anR']]].sum(1)
+            for p in me.polygons:
+                if mats[p.material_index] == 'body' and min(fw[v] for v in p.vertices) > .6: cv2.fillPoly(mk, [np.round(np.array([[me.uv_layers[0].data[l].uv[0] * s, (1 - me.uv_layers[0].data[l].uv[1]) * s] for l in p.loop_indices])).astype(int)], 1)
+            i[..., :3] *= 1 - (1 - np.array(c['shoes'])) * cv2.dilate(mk, np.ones((7, 7)))[..., None]
         A[y:y + s, x:x + s, :i.shape[2]] = i; A[y:y + s, x:x + s, 3] = i[..., 3] if m == 'opacity' else 255
         if m != 'opacity':
             n_ = cv2.resize(np.array(Image.open(f('normal')).convert('RGB')).astype('f4'), (s, s), interpolation=cv2.INTER_AREA); sp = cv2.resize(np.array(Image.open(f('specular')).convert('L')).astype('f4'), (s, s), interpolation=cv2.INTER_AREA); N[y:y + s, x:x + s] = np.dstack([n_[..., :2], sp])
@@ -106,12 +120,39 @@ for name, c in json.load(open(os.path.dirname(os.path.abspath(__file__)) + '/peo
                 if k not in seen: seen[k] = len(vi); vi.append(v); vu.append([(x + s * u[0]) / 2048, 1 - (y + s * (1 - u[1])) / 1536]); vn.append(nl[l])
                 idx.append(seen[k])
     vi, vu, vn, idx = np.array(vi), np.array(vu), np.array(vn), np.array(idx).reshape(-1, 3); vp = P[vi]
+    # ---- rounder outlines: long edges across a strong bend get a point in the middle, moved out onto the curve ----
+    AT = np.hstack([vu, vn, W[vi]] + [D[k][vi] for k in D]); ey_ = eye[vi]; mt_ = np.where(vu[:, 1] < 1 / 3, 1, 0)
+    for _pass in range(2):
+        _, wid = np.unique(np.round(vp, 5), axis=0, return_inverse=True); wid = wid.ravel(); an = np.zeros((wid.max() + 1, 3)); fc = np.cross(vp[idx[:, 1]] - vp[idx[:, 0]], vp[idx[:, 2]] - vp[idx[:, 0]]); fl_ = np.linalg.norm(fc, axis=1, keepdims=True); fu = fc / np.maximum(fl_, 1e-12)
+        cnt = np.zeros(len(an)); [np.add.at(an, wid[idx[:, k]], fu) for k in range(3)]; [np.add.at(cnt, wid[idx[:, k]], 1) for k in range(3)]; coh = np.linalg.norm(an, axis=1) / np.maximum(cnt, 1); an /= np.maximum(np.linalg.norm(an, axis=1, keepdims=True), 1e-9)
+        mids, newP, newA, newE, newM, out = {}, [], [], [], [], []; split = {}
+        def want(a, b):
+            k = (min(wid[a], wid[b]), max(wid[a], wid[b]))
+            if k not in split:
+                L = np.linalg.norm(vp[a] - vp[b]); th = np.arccos(np.clip(an[k[0]] @ an[k[1]], -1, 1)); split[k] = bool(L * th / 8 > c.get('fine', .0011) and th < 1.7 and coh[k[0]] > .55 and coh[k[1]] > .55 and not (ey_[a] or ey_[b] or mt_[a] or mt_[b]))
+            return split[k]
+        def mid(a, b):
+            k = (min(a, b), max(a, b))
+            if k not in mids:
+                a, b = k; m = (vp[a] + vp[b]) / 2; na, nb = an[wid[a]], an[wid[b]]; q = ((m - ((m - vp[a]) @ na) * na) + (m - ((m - vp[b]) @ nb) * nb)) / 2; mids[k] = len(vp) + len(newP); newP.append(m + .8 * (q - m)); at_ = (AT[a] + AT[b]) / 2; at_[2:5] = nrm(at_[2:5]) if np.linalg.norm(at_[2:5]) > 1e-6 else at_[2:5]; newA.append(at_); newE.append(0); newM.append(0)
+            return mids[k]
+        for a, b, d_ in idx.tolist():
+            w_ = [want(a, b), want(b, d_), want(d_, a)]; n = sum(w_)
+            if n == 0: out.append([a, b, d_])
+            elif n == 3: x, y, z = mid(a, b), mid(b, d_), mid(d_, a); out += [[a, x, z], [x, b, y], [z, y, d_], [x, y, z]]
+            else:
+                while not (w_[0] and not w_[2]) if n == 1 else not (w_[0] and w_[1]): a, b, d_ = b, d_, a; w_ = w_[1:] + w_[:1]
+                if n == 1: x = mid(a, b); out += [[a, x, d_], [x, b, d_]]
+                else: x, y = mid(a, b), mid(b, d_); out += [[x, b, y], [a, x, y], [a, y, d_]]
+        if not newP: break
+        vp = np.vstack([vp, newP]); AT = np.vstack([AT, newA]); ey_ = np.concatenate([ey_, newE]).astype(int); mt_ = np.concatenate([mt_, newM]); idx = np.array(out)
+    vu, vn, Wv = AT[:, :2], AT[:, 2:5], AT[:, 5:5 + len(BN)]; Dv = {k: AT[:, 5 + len(BN) + 3 * i:8 + len(BN) + 3 * i] for i, k in enumerate(D)}
     for s in 'LR':                                                    # soles on the ground: lowest point 0.08 m under the ankle
-        m = W[vi][:, BI['an' + s]] > .9; low = B['an' + s][1, 3] - vp[m, 1].min(); B['an' + s][:3, 1] *= low / .08
-    wj = np.argsort(-W[vi], 1)[:, :4]; ww = np.take_along_axis(W[vi], wj, 1); ww /= ww.sum(1, keepdims=True); wq = np.round(ww * 255).astype(int); wq[:, 0] += 255 - wq.sum(1)
-    hand = W[vi][:, [BI[b] for b in BN if b[:2] == 'wr' or b[0] == 'f']].sum(1); kind = np.where(eye[vi] > 0, eye[vi], np.where(vu[:, 1] < 1 / 3, 3, np.where(vu[:, 0] > .5, 4, np.where(hand > .5, 5, 0))))   # 1 2 eyes, 3 hair and lashes, 4 head, 5 hands, 0 clothes
+        m = Wv[:, BI['an' + s]] > .9; low = B['an' + s][1, 3] - vp[m, 1].min(); B['an' + s][:3, 1] *= low / .08
+    wj = np.argsort(-Wv, 1)[:, :4]; ww = np.take_along_axis(Wv, wj, 1); ww /= ww.sum(1, keepdims=True); wq = np.round(ww * 255).astype(int); wq[:, 0] += 255 - wq.sum(1)
+    hand = Wv[:, [BI[b] for b in BN if b[:2] == 'wr' or b[0] == 'f']].sum(1); kind = np.where(ey_ > 0, ey_, np.where(vu[:, 1] < 1 / 3, 3, np.where(vu[:, 0] > .5, 4, np.where(hand > .5, 5, 0))))   # 1 2 eyes, 3 hair and lashes, 4 head, 5 hands, 0 clothes
     lo, hi = vp.min(0), vp.max(0); blobs = [np.round((vp - lo) / (hi - lo) * 65535).astype('<u2'), np.round(vu * 65535).astype('<u2'), np.round(vn * 127).astype('i1'), wj.astype('u1'), wq.astype('u1'), kind.astype('u1'), idx.astype('<u2')]; sc = {}
-    for k, q in D.items(): m = float(np.abs(q).max()); sc[k] = m; blobs.append(np.round(q[vi] / m * 127).astype('i1'))
+    for k, q in D.items(): m = float(np.abs(q).max()); sc[k] = m; blobs.append(np.round(Dv[k] / m * 127).astype('i1'))
     head = json.dumps({'n': len(vp), 'tri': len(idx), 'lo': lo.tolist(), 'hi': hi.tolist(), 'shapes': sc, 'eyes': [np.round(J['LEye'], 5).tolist(), np.round(J['REye'], 5).tolist()], 'eyeR': float(np.linalg.norm(P[eye == 1] - J['LEye'], axis=1).max()), 'bones': BN, 'inv': [np.round(np.linalg.inv(B[b]).T.ravel(), 6).tolist() for b in BN]}).encode(); head += b' ' * (-len(head) % 4)
     open(f'{O}/person_{name}.bin', 'wb').write(np.array([len(head)], '<u4').tobytes() + head + b''.join(x.tobytes() + b'\0' * (-len(x.tobytes()) % 4) for x in blobs))
     print(name, b, 'vertices', len(vp), 'triangles', len(idx), 'height', round(hi[1] - lo[1], 3), {k: round(v * 1000, 1) for k, v in sc.items()}, 'KB', [os.path.getsize(f'{O}/person_{name}{x}') // 1024 for x in ('.bin', '.webp', '_n.webp')])

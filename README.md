@@ -3,7 +3,7 @@
 Seated VR scenes for short mindfulness sessions and their matched controls, built on scripts from the SOMA library. The
 page runs in a browser: on a screen by dragging the view, or in a headset through WebXR. It logs head direction at 10 Hz.
 
-**Status: prototype 0.16.** For checking the design and the data pipeline, not yet for data collection.
+**Status: prototype 0.19.** For checking the design and the data pipeline, not yet for data collection.
 
 ## Run it
 
@@ -18,7 +18,7 @@ page runs in a browser: on a screen by dragging the view, or in a headset throug
 ## Recordings and cue sheets
 
 The captions are the introduction and bridge of each script, so 2, 3 and 12 minutes are the same short text with longer pauses, not a full practice.
-A recording needs a cue sheet, or the figures will not follow the voice:
+For the ten released SOMA theme recordings the cue sheets are ready: see [tools/cues](tools/cues/README.md). Any other recording needs one, or the figures will not follow the voice:
 
 ```json
 { "script": "SOMA-M-T05B",
@@ -29,10 +29,18 @@ A recording needs a cue sheet, or the figures will not follow the voice:
 The easiest way: load the recording, choose the condition, press **Download an empty cue sheet for this recording**, fill in `t` for every line and load it. That sheet carries the recording's identifier, so it cannot be used with another file by mistake.
 **Hidden random condition with your own recordings:** choose the scene, then load both recordings and both cue sheets together. The page checks that each sheet belongs to its recording, script and condition, draws the condition for every session, and names it only after **Show the hidden condition**. The downloaded files do contain it. Make both recordings equally long: the length and the event times would otherwise give the condition away.
 
+**Quiet stretch.** A narrator's voice covers part of the bird calls and chimes. Tick **Quiet stretch of 50 s after the recording** (or add `?quiet=1`) to hear them after the voice, at the same seconds in both conditions.
+
 For data collection tick **Research mode** (or add `?strict=1`): a session then starts only with a recording, a complete cue sheet for it and no contradictions.
 
 `line` counts the caption lines from 1, `text` gives the first words of a line instead, `t` is the second at which the line starts. Lines left out are placed between their neighbours.
 `actions` is optional and moves single actions (names in `acts` of each theme). A sheet for the other condition is refused. The six events keep their fixed fractions of the session.
+
+## If something goes wrong
+
+Each session is kept in the browser's own storage until its summary (JSON) and head samples (CSV) have both been downloaded. After a crash or a closed page, open the same address in the same browser: **Unsaved sessions in this browser** lists what is left. In a simulated crash at most the last 10 seconds were missing. A flat battery has not been tested.
+
+The copy stays on the device and is not encrypted. It holds the participant code, the condition and the head samples, so download the files and clear the copy before lending the headset. Private windows and clearing the browser's data remove it. Mention this storage in your data management plan.
 
 ## Themes
 
@@ -57,6 +65,16 @@ The original measures and scores have not changed since the first version (`orie
 
 The event CSV and JSON `eventAudit` include all six scheduled events, even after an early stop. Times are seconds relative to session start. Dispatch measures software timing only. Sample offsets are relative to dispatch. The maximum gap includes both edges of the nominal window. Inspect quality and truncation before interpreting orientation. Speech timestamps separate planned cues, queue entry and browser callbacks.
 
+**Questions after a session** (optional, off by default): tick the box or add `?ratings=1`. Eight questions from 0 to 10 in draft wording (`source/ratings.js`), saved as `meta.ratings`. They are not a validated scale; decide on wording and use before collecting data.
+
+## Many sessions
+
+```
+python3 tools/analyse/combine.py <folder with the downloaded files> <output folder>
+```
+
+Makes `sessions.csv`, `events.csv`, `samples.csv` and a `report.md` with everything that needs a look: missing or damaged files, interruptions, mixed versions, repeated participants, high discomfort. Conditions are coded X and Y, with the key in a file of its own, so that quality can be judged before anyone knows them. It needs only Python, sends nothing anywhere, drops no session and tests nothing.
+
 ## What is where
 
 | Path | Contents |
@@ -70,6 +88,9 @@ The event CSV and JSON `eventAudit` include all six scheduled events, even after
 | `tools/bundle.mjs` | builds `index.html` from the source: `node tools/bundle.mjs` |
 | `tools/bake/` | programs that made the images in `source/assets/` |
 | `tools/people/` | turns Microsoft Rocketbox avatars (MIT) into the figures |
+| `source/recovery.js` | keeps sessions in the browser until they are downloaded |
+| `source/ratings.js` | the optional questions after a session |
+| `tools/analyse/` | joins and checks the files of many sessions |
 | `source/measures.js` | provisional measures and the rule for overdue events |
 | `evidence/` | pictures, clips and the list of visual defects per version |
 | `tools/test/` | automated checks (Python with Playwright) |
@@ -87,12 +108,16 @@ python3 tools/test/scrub.py /tmp/dev                # poses depend only on sessi
 node tools/test/measures.mjs                        # provisional measures, interruptions, deadline
 node tools/test/cues.mjs                            # cue sheets: what is refused
 python3 tools/test/tour.py /tmp/dev iwer.min.js     # the guided headset test in a simulated headset
+python3 tools/test/recordings.py /tmp/dev <mp3 folder>  # the released recordings with their cue sheets
 python3 tools/test/windows.py /tmp/dev              # differences between conditions over time and per event
 node tools/test/session-audit.mjs                   # timing, coverage, CSV and speech callbacks
 python3 tools/test/river.py /tmp/dev                # river: boulder fixed, hands on it, drift with the water, arms on one path
 python3 tools/test/sync.py /tmp/dev                 # garden: the tippers fall into step; light pack only in Orientation
 python3 tools/test/timing.py /tmp/dev               # movement against narration at all lengths and with cue sheets
 python3 tools/test/pair.py /tmp/dev                 # two recordings, hidden random condition
+python3 tools/test/recover.py .                     # crash, closed page, second tab, no storage: sessions are kept
+python3 tools/test/ratings.py .                     # questions after a session: hidden condition, saving, missing answers
+python3 tools/test/combine_test.py <session files>  # the joining tool on damaged and mixed folders
 python3 tools/test/ui.py /tmp/dev                   # recording, cue sheet, warnings, diagnostics
 python3 tools/test/compare.py /tmp/dev              # distance, size, contrast, movement; what following the figure does to the measures
 python3 tools/test/match.py /tmp/dev                # how much the two arms of each theme differ in the picture

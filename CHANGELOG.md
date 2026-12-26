@@ -1,5 +1,44 @@
 # Changes
 
+## 0.19 (December 2026)
+
+Scripts, conditions, the six events, 10 Hz sampling and scoring are unchanged. The times of the events are unchanged unless the new quiet stretch is chosen.
+
+- **River: the floating man can be seen.** The current now eases about 6 m below the boulder instead of 9.5 m, and the pool moves at 0.08 m/s instead of 0.11. He floats 7 to 11 m from the seat (before: up to 15 m) and lies 3.5 cm higher, so his chest, face and arms are visible, and in the shallows his shadow on the bed. He still moves at exactly the speed of the water, and the control wades the same path at the same times. Head movements in this scene are not comparable with those of earlier versions.
+- **Robin:** soft down with an uneven outline instead of a smooth painted body; slightly larger eyes, a clearer beak. Poses, size and timing are the same.
+- **Garden:** the shed has upright planks and the grain of all wood runs along the boards; trees stand in the woods and along the hedges of the far slope (before: a flat, smeared pattern). The field pattern is now calculated with whole numbers, so every headset draws the same fields. The same in both conditions.
+- **The narrator's real voice.** `tools/cues/` holds cue sheets for the ten released theme recordings, so the figures follow the voice in every scene. A second set (`same_times`) starts each action at the same second in both conditions. The times were found in two independent ways that agreed for 209 of 212 sentences; nobody has checked them by ear.
+- **Same loudness for every recording.** The released control recordings are 8 to 13 LU louder than the mindfulness ones. Recordings are now played at −25 LUFS, with the steady sounds of the place 8 dB lower, equally in both conditions. Saved in `meta.narrationLevel`; `?level=0` switches it off.
+- **Quiet stretch after the recording** (tick box, or `?quiet=1`; off by default). With the released recordings the voice covers the bird calls and the chimes, and not equally in both conditions. With the box ticked they come 8, 23 and 38 s after the recording, in 50 s of quiet, at the same seconds in both conditions. Saved as `meta.quietTailS`. Without it, do not compare orienting between conditions. See `tools/cues/README.md`.
+- **Optional questions after a session** (tick box, or `?ratings=1`; off by default): discomfort, tension, pleasantness, unease, perceived effort of the figure, clarity, presence, and how much sense the exercise made, each from 0 to 10. **Draft wording, not a validated scale.** While they are open, everything that could name the condition is hidden. The answers are saved in the summary (`meta.ratings`) and kept with the session. From 5 on for discomfort, the page asks the participant to tell the researcher.
+- **`tools/analyse/combine.py`** joins the files of many sessions into tables, lists everything that needs a look, and codes the conditions X and Y with the key in a separate file. It excludes and tests nothing.
+
+**New checks:** `ratings.py`, `combine_test.py`, `recordings.py`.
+**Not tested:** a physical headset.
+
+## 0.18 (December 2026)
+
+Data safety only. Scenes, scripts, events, timing, sampling and scoring are unchanged.
+
+- **Sessions survive a crash or a closed page.** Every 10 s the new samples go into this browser's own storage, with a full copy at the end. When the page is opened again it lists sessions that were not fully downloaded, to open or delete. Before, closing the browser or starting the next participant lost everything that had not been downloaded.
+- A recovered session is marked: `meta.recoveredFromBrowser`, `completed: false`, end reason "the page closed during the session".
+- The list never names the condition, and a hidden condition stays hidden after recovery.
+- The copy is cleared once the summary (JSON) and the head samples (CSV) have both been downloaded and the next session starts or the page is reopened.
+- **Page:** the 3D view no longer slides over the results on a computer screen (before: up to 572 pixels were covered). The page now credits the people to Microsoft Rocketbox instead of MakeHuman.
+- If the browser refuses storage, the session runs as before and the page says that no copy is kept.
+
+**New check:** `recover.py` (18 checks, including a real browser crash). 49 full sessions, 0 failed.
+**Not tested:** a physical headset.
+
+## 0.17 (December 2026)
+
+Picture only, the same in both conditions of every scene. Scripts, events, timing, sampling and scoring are unchanged.
+
+- **People:** rounder outlines of head, shoulders and knees (also the participant's own lap); quieter shoes and a collar with room for the bent head on the bench; the backpack straps lie on top of the hoodie.
+- **Kitchen garden:** a closed dry-stone wall with rounded stones and cap stones (before: loose blocks with gaps), lettuces and cabbages with veined, frilled leaves.
+- **Veranda:** pale raked gravel with clear but soft furrows and rings around the stones, moss in cushions.
+- **Rocks:** no more stretched streaks on slanted sides.
+
 ## 0.16 (December 2026)
 
 - **New people in all scenes.** The figures now come from the Microsoft Rocketbox library: artist-made avatars released for research and virtual reality (MIT licence). Faces, hair, clothes and hands are modelled and textured as one piece. Blink, lids that follow the eyes, effort and ease use the avatars' own face shapes. They replace the MakeHuman figures of 0.15.

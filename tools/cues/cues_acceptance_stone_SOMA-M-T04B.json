@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "script": "SOMA-M-T04B",
+ "theme": "acceptance_stone",
+ "condition": "mindfulness",
+ "recording": {
+  "id": "a25337aa37e10a8b",
+  "durationS": 120.033,
+  "file": "SOMA-M-T04B.mp3"
+ },
+ "cues": [
+  {
+   "line": 1,
+   "text": "Welcome to this practice. Today we will explore Acceptance.",
+   "t": 1.73
+  },
+  {
+   "line": 2,
+   "text": "Acceptance is a word we hear often, but it is easy to misunderstand.",
+   "t": 8.63
+  },
+  {
+   "line": 3,
+   "text": "We often think it means agreeing with everything, or liking everything.",
+   "t": 16.26
+  },
+  {
+   "line": 4,
+   "text": "But in this approach, acceptance is simply the opposite of resistance.",
+   "t": 21.83
+  },
+  {
+   "line": 5,
+   "text": "Imagine holding a small object in your hand, like a stone.",
+   "t": 30.37
+  },
+  {
+   "line": 6,
+   "text": "If you squeeze your hand into a tight fist, your muscles get tired.",
+   "t": 36.68
+  },
+  {
+   "line": 7,
+   "text": "You feel tension moving up your arm.",
+   "t": 42.62
+  },
+  {
+   "line": 8,
+   "text": "This is what we do when we resist our experience. We tighten up around it.",
+   "t": 46.55
+  },
+  {
+   "line": 9,
+   "text": "Now, imagine opening your hand. The stone is still there.",
+   "t": 55.59
+  },
+  {
+   "line": 10,
+   "text": "You haven't thrown it away. But the tension is gone.",
+   "t": 61.1
+  },
+  {
+   "line": 11,
+   "text": "The stone has not changed. But your feeling about it has changed.",
+   "t": 66.5
+  },
+  {
+   "line": 12,
+   "text": "The struggle is gone. Your hand is open, holding the object gently.",
+   "t": 71.45
+  },
+  {
+   "line": 13,
+   "text": "This is Acceptance.",
+   "t": 79.0
+  },
+  {
+   "line": 14,
+   "text": "Acceptance is the willingness to open your hand.",
+   "t": 82.79
+  },
+  {
+   "line": 15,
+   "text": "It is the willingness to let your experience be there, without squeezing it and without fighting it.",
+   "t": 87.77
+  },
+  {
+   "line": 16,
+   "text": "When we practice this quality, we stop wasting our energy on resistance.",
+   "t": 96.83
+  },
+  {
+   "line": 17,
+   "text": "We simply rest with an open awareness, allowing the moment to be exactly as it is.",
+   "t": 103.2
+  },
+  {
+   "line": 18,
+   "text": "Now, we will move into a short practice to explore this.",
+   "t": 113.97
+  }
+ ]
+}

@@ -1,6 +1,7 @@
 // A small songbird (a European robin, rounded and soft) for the Gentleness themes. One skinned mesh for the feathered
 // body (vertex colours + a feather pattern drawn in the shader from the rest-pose position) and one small glossy mesh
-// for the eyes and beak tip. Everything moves through bones, so the bird costs 2 draw calls and ~5k triangles.
+// for the eyes and beak tip. A third mesh, a few thin see-through layers over the body, gives it down and a soft outline.
+// Everything moves through bones. 3 draw calls.
 //
 // Bird frame: beak along +Z, up +Y, origin under the belly where it rests on a surface. Length beak to tail ~12 cm.
 import * as THREE from '../../vendor/three.module.js';
@@ -35,7 +36,7 @@ export function createBird(ctx, o = {}) {
   // ---------- skeleton ----------
   const bones = [], B = (parent, x, y, z) => { const b = new THREE.Bone(); b.position.set(x, y, z); if (parent) parent.add(b); bones.push(b); return b; };
   const root = B(null, 0, 0, 0), body = B(root, 0, 0.03, -0.002), head = B(root, 0, 0.052, 0.016);
-  const EYE = [new V3(0.0126, 0.0676, 0.0338), new V3(-0.0126, 0.0676, 0.0338)];
+  const EYE = [new V3(0.0133, 0.0664, 0.0335), new V3(-0.0133, 0.0664, 0.0335)];
   const eyeL = B(head, EYE[0].x, EYE[0].y - 0.052, EYE[0].z - 0.016), eyeR = B(head, EYE[1].x, EYE[1].y - 0.052, EYE[1].z - 0.016);
   const SH = [new V3(0.0175, 0.047, 0.01), new V3(-0.0175, 0.047, 0.01)];
   const wingL = B(body, SH[0].x, SH[0].y - 0.03, SH[0].z + 0.002), handL = B(wingL, -0.002, -0.004, -0.032);
@@ -124,7 +125,7 @@ export function createBird(ctx, o = {}) {
 
   // ---------- eyes and catchlights ----------
   const eyeGeos = [];
-  const eyeR0 = o.eyeR || 0.0041;
+  const eyeR0 = o.eyeR || 0.0045;
   EYE.forEach((e, i) => {
     const g = new THREE.SphereGeometry(eyeR0, 14, 10); g.deleteAttribute('uv'); g.translate(e.x, e.y, e.z);
     const part = geoPart(g, i ? BB.eyeR : BB.eyeL, C.eye);
@@ -142,8 +143,8 @@ export function createBird(ctx, o = {}) {
       const pp = g.attributes.position; for (let i = 0; i < pp.count; i++) { const yy = pp.getY(i), t = (yy + len / 2) / len; pp.setY(i, yy); pp.setZ(i, pp.getZ(i) * sy); pp.setX(i, pp.getX(i) * (1 - 0.15 * t)); }
       g.rotateX(Math.PI / 2 + pitch); g.translate(0, y, z + len / 2 * Math.cos(pitch)); g.computeVertexNormals(); return g;
     };
-    eyeGeos.push(geoPart(beak(0.0158, 0.0031, 0.0652, 0.0378, 0.16, 0.8), BB.head, lin(0x33291f)));
-    eyeGeos.push(geoPart(beak(0.0118, 0.0024, 0.0626, 0.038, 0.06, 0.7), BB.head, lin(0x4a3a2c)));
+    eyeGeos.push(geoPart(beak(0.0178, 0.0030, 0.0650, 0.0385, 0.15, 0.85), BB.head, lin(0x33291f)));
+    eyeGeos.push(geoPart(beak(0.0140, 0.0025, 0.0626, 0.0385, 0.05, 0.75), BB.head, lin(0x4a3a2c)));
   }
   const eyeGeo = mergeParts(eyeGeos);
 
@@ -196,6 +197,35 @@ export function createBird(ctx, o = {}) {
   const eyes = new THREE.SkinnedMesh(eyeGeo, eyeMat); eyes.bind(skel, mesh.bindMatrix); eyes.frustumCulled = false;
   mesh.add(eyes);
 
+  // ---------- down: layers of the same surface, each a little further out and thinner, combed towards the tail ----------
+  const LAYERS = o.down ?? 6; let down = null;
+  if (LAYERS > 0) {
+    const nV = geo.attributes.position.count, src = geo.index.array, pat = geo.attributes.aPat.array, keep = [];
+    for (let i = 0; i < src.length; i += 3) if (pat[src[i]] < 1.5 && pat[src[i + 1]] < 1.5 && pat[src[i + 2]] < 1.5) keep.push(src[i], src[i + 1], src[i + 2]);
+    const g = new THREE.BufferGeometry(), idx = new Uint32Array(keep.length * LAYERS), lay = new Float32Array(nV * LAYERS);
+    for (const [k, a] of Object.entries(geo.attributes)) { const A = new a.array.constructor(a.array.length * LAYERS); for (let l = 0; l < LAYERS; l++) A.set(a.array, l * a.array.length); g.setAttribute(k, new THREE.BufferAttribute(A, a.itemSize, a.normalized)); }
+    for (let l = 0; l < LAYERS; l++) { lay.fill((l + 1) / LAYERS, l * nV, (l + 1) * nV); for (let i = 0; i < keep.length; i++) idx[l * keep.length + i] = keep[i] + l * nV; }   // inner layers first, so that they blend in the right order
+    g.setAttribute('aLay', new THREE.BufferAttribute(lay, 1)); g.setIndex(new THREE.BufferAttribute(idx, 1));
+    const dm = ctx.stdMat({ vertexColors: true, roughness: 1, metalness: 0, envMapIntensity: 0.8, transparent: true, depthWrite: false });
+    dm.onBeforeCompile = sh => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aRest; attribute float aPat, aLay; varying vec3 vRest; varying float vLay, vThin;')
+        .replace('#include <begin_vertex>', `#include <begin_vertex>
+          vRest = aRest; vLay = aLay; float face = smoothstep( 0.028, 0.036, aRest.z ) * smoothstep( 0.052, 0.06, aRest.y );   // short on the face, longer on breast and flanks
+          vThin = aPat > 0.5 ? 0.35 : 1.0 - 0.72 * face; transformed += ( normal * 0.0034 + vec3( 0.0, -0.0010, -0.0024 ) * aLay ) * aLay * vThin;`);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+        varying vec3 vRest; varying float vLay, vThin;
+        float h3( vec3 p ) { p = fract( p * vec3( 0.1031, 0.1030, 0.0973 ) ); p += dot( p, p.yzx + 33.33 ); return fract( ( p.x + p.y ) * p.z ); }
+        float n3( vec3 p ) { vec3 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
+          return mix( mix( mix( h3( i ), h3( i + vec3( 1, 0, 0 ) ), f.x ), mix( h3( i + vec3( 0, 1, 0 ) ), h3( i + vec3( 1, 1, 0 ) ), f.x ), f.y ), mix( mix( h3( i + vec3( 0, 0, 1 ) ), h3( i + vec3( 1, 0, 1 ) ), f.x ), mix( h3( i + vec3( 0, 1, 1 ) ), h3( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }`)
+        .replace('#include <color_fragment>', `#include <color_fragment>
+          { vec3 q = vRest * vec3( 1300.0, 1300.0, 420.0 ) + 40.0; float st = n3( q ), tuft = n3( vRest * vec3( 330.0, 330.0, 190.0 ) + 9.0 );
+            float len = 0.35 + 0.5 * tuft + 0.35 * st; diffuseColor.a = smoothstep( vLay - 0.22, vLay + 0.12, len ) * ( 0.72 - 0.42 * vLay );
+            diffuseColor.rgb *= ( 0.92 + 0.42 * vLay ) * ( 0.82 + 0.36 * st ); }`);
+    };
+    dm.customProgramCacheKey = () => 'gentle-bird-down';
+    down = new THREE.SkinnedMesh(g, dm); down.bind(skel, mesh.bindMatrix); down.frustumCulled = false; down.castShadow = false; down.receiveShadow = true; down.renderOrder = 2; mesh.add(down);
+  }
+
   // ---------- pose ----------
   const rest = bones.map(b => ({ p: b.position.clone(), q: b.quaternion.clone() }));
   const _e = new THREE.Euler(), _q = new Q4();
@@ -224,6 +254,6 @@ export function createBird(ctx, o = {}) {
     tail.scale.multiplyScalar(1 / fl);
   }
   setPose({});
-  const stats = () => ({ triangles: (geo.index.count + eyeGeo.index.count) / 3 });
-  return { mesh, eyes, bones, setPose, stats, root };
+  const stats = () => ({ triangles: (geo.index.count + eyeGeo.index.count + (down ? down.geometry.index.count : 0)) / 3 });
+  return { mesh, eyes, down, bones, setPose, stats, root };
 }
