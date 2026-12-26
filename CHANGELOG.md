@@ -1,6 +1,6 @@
 # Changes
 
-## 0.19 (draft, December 2026, local)
+## 0.19 (December 2026)
 
 Scripts, conditions, the six events, 10 Hz sampling and scoring are unchanged. The times of the events are unchanged unless the new quiet stretch is chosen.
 
@@ -16,7 +16,7 @@ Scripts, conditions, the six events, 10 Hz sampling and scoring are unchanged. T
 **New checks:** `ratings.py`, `combine_test.py`, `recordings.py`.
 **Not tested:** a physical headset.
 
-## 0.18 (draft, December 2026)
+## 0.18 (December 2026)
 
 Data safety only. Scenes, scripts, events, timing, sampling and scoring are unchanged.
 
