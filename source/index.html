@@ -230,6 +230,7 @@ code{font-family:var(--font-mono);font-size:.85em}
             <option value="45">45 s technical check</option>
             <option value="120">2 min theme introduction</option>
             <option value="180" selected>3 min theme introduction, slower</option>
+            <option value="600">10 min, full practice (practice scenes)</option>
             <option value="720">12 min, the same introduction with long pauses</option>
             <option value="audio" id="optAudioDur" disabled>Length of uploaded audio</option>
           </select>
@@ -426,9 +427,10 @@ import patienceFlock from './themes/patience_flock.js';
 import gentlenessLab from './themes/gentleness_lab.js';
 import lettingGoFlight from './themes/letting_go_flight.js';
 import acceptanceArchive from './themes/acceptance_archive.js';
+import { practiceRoom } from './themes/practice_room.js';
 import acceptanceStone from './themes/acceptance_stone.js';
 // Theme modules: each owns one file in themes/ (see themes/README.md for the contract)
-const THEME_MODS = Object.fromEntries([lettingGo, gentlenessHands, gentlenessFigure, lettingGoRiver, patienceSeed, lettingGoFlight, patienceFlock, gentlenessLab, acceptanceArchive, acceptanceStone].map(m => [m.id, m]));
+const THEME_MODS = Object.fromEntries([lettingGo, gentlenessHands, gentlenessFigure, lettingGoRiver, patienceSeed, lettingGoFlight, patienceFlock, gentlenessLab, acceptanceArchive, acceptanceStone, ...['A', 'C', 'K', 'L'].map(practiceRoom)].map(m => [m.id, m]));
 
 // Graphics budget. Add ?q=low to the address to switch to the lighter set without editing anything; the version
 // string saved with each session records which one was used.
@@ -1281,7 +1283,7 @@ const themeCtx = {
 themeCtx.grove = createConifers(themeCtx, A); themeCtx.tufts = createTufts(themeCtx, A);
 themeCtx.tufts(garden, gardenGrass, { every: 3, height: 1.2 }); gardenGrass = null;
 const themeInst = {};
-function cuesForTheme(id, cond) { const m = THEME_MODS[id]; return m ? cuesFromLines(m.lines[cond]) : CUES[cond]; }
+function cuesForTheme(id, cond) { const m = THEME_MODS[id]; return m ? (m.plan ? m.lines[cond].map((l, i) => [m.plan[cond][i], l]) : cuesFromLines(m.lines[cond])) : CUES[cond]; }
 // The clock that ties each scene's movements to its narration (themes/timeline.js); one per theme, condition and length
 const tlCache = new Map();
 function timelineFor(id, cond, dur) {
@@ -1540,7 +1542,7 @@ function sheetProblems(q, m) { const o = [], n = m.lines[q.cond].length; if (q.g
 let cueSheet = null, cueRaw = null;   // the cue sheet that belongs to the uploaded recording, checked against theme and condition
 function checkCueSheet() {
   const n = $('#cueNote'), id = $('#theme').value, cond = $('#cond').value, m = THEME_MODS[id]; cueSheet = null; $('#cueFile').disabled = !narrationBuf || S.state === 'running';
-  $('#lenNote').textContent = $('#dur').value === 'audio' ? '' : ($('#dur').value === '720' ? 'Not a full SOMA practice: only the introduction is spoken, with long quiet stretches. ' : '') + (m ? 'The captions are the introduction and bridge of the SOMA script. A full practice needs its own recording.' : 'This theme has placeholder narration.');
+  $('#lenNote').textContent = $('#dur').value === 'audio' ? '' : m && m.practiceS ? (+$('#dur').value < m.practiceS ? 'This is a full practice of 10 minutes; in a shorter session the captions go by too fast to follow.' : 'The captions are the full SOMA practice, with its silences.') : ($('#dur').value === '600' ? 'Only the introduction is spoken, with long quiet stretches. ' : '') + ($('#dur').value === '720' ? 'Not a full SOMA practice: only the introduction is spoken, with long quiet stretches. ' : '') + (m ? 'The captions are the introduction and bridge of the SOMA script. A full practice needs its own recording.' : 'This theme has placeholder narration.');
   $('#cueTpl').hidden = !(narrationBuf && m && cond !== 'random');
   if (pair) {
     if (!pairOn()) { n.hidden = false; n.textContent = 'The two loaded recordings belong to another scene. Load the ones for this scene, or go back.'; if (narrationBuf && [pair.mindfulness.info, pair.control.info].includes(recordingInfo)) { narrationBuf = null; recordingInfo = null; } return; }
@@ -2200,6 +2202,8 @@ function syncTheme() {
   activateTheme($('#theme').value); drawTicks();
 }
 $('#theme').addEventListener('change', syncTheme);
+// a practice needs its ten minutes; the theme scenes go back to theirs
+$('#theme').addEventListener('change', () => { const m = THEME_MODS[$('#theme').value], d = $('#dur'); if (d.value === 'audio') return; if (m && m.practiceS) d.value = '600'; else if (d.value === '600') d.value = '180'; else return; d.dispatchEvent(new Event('change')); });
 syncTheme();
 $('#soundCheck').addEventListener('click', () => {
   if (!ensureCtx()) return; actx.resume().catch(() => {});
