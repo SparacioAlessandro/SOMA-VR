@@ -425,9 +425,10 @@ import patienceSeed from './themes/patience_seed.js';
 import patienceFlock from './themes/patience_flock.js';
 import gentlenessLab from './themes/gentleness_lab.js';
 import lettingGoFlight from './themes/letting_go_flight.js';
+import acceptanceArchive from './themes/acceptance_archive.js';
 import acceptanceStone from './themes/acceptance_stone.js';
 // Theme modules: each owns one file in themes/ (see themes/README.md for the contract)
-const THEME_MODS = Object.fromEntries([lettingGo, gentlenessHands, gentlenessFigure, lettingGoRiver, patienceSeed, lettingGoFlight, patienceFlock, gentlenessLab, acceptanceStone].map(m => [m.id, m]));
+const THEME_MODS = Object.fromEntries([lettingGo, gentlenessHands, gentlenessFigure, lettingGoRiver, patienceSeed, lettingGoFlight, patienceFlock, gentlenessLab, acceptanceArchive, acceptanceStone].map(m => [m.id, m]));
 
 // Graphics budget. Add ?q=low to the address to switch to the lighter set without editing anything; the version
 // string saved with each session records which one was used.
@@ -2050,7 +2051,7 @@ function diagRow(now) {
 }
 // Guided headset test (?headsettest=1): one press shows every scene in both conditions for 12 s each, at its liveliest moment,
 // and then says scene by scene whether the headset kept up. Nothing about the wearer is recorded.
-const TOUR_S = 12, TOUR_AT = { letting_go: 56, letting_go_river: 62, patience_seed: 8, gentleness_hands: 46, gentleness_figure: 46, acceptance_stone: 46, opening: 45, patience_flock: 8, gentleness_lab: 56, letting_go_flight: 70 };
+const TOUR_S = 12, TOUR_AT = { letting_go: 56, letting_go_river: 62, patience_seed: 8, gentleness_hands: 46, gentleness_figure: 46, acceptance_stone: 46, opening: 45, patience_flock: 8, gentleness_lab: 56, letting_go_flight: 70, acceptance_archive: 60 };
 let tour = null;
 function tourStart() { const L = []; for (const id of ['opening', ...Object.keys(THEME_MODS)]) for (const cond of ['mindfulness', 'control']) L.push({ id, cond }); tour = { L, i: -1, now: L[0], from: 0, view: $('#theme').value, heap0: null }; }
 function tourFrame(now) {

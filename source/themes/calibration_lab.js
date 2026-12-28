@@ -18,25 +18,27 @@ export const BAL = { x: 0, z: -0.43, w: 0.2, d: 0.27, h: 0.062, panR: 0.05, panZ
 const PAN = new V3(BAL.x, TOP + BAL.h + 0.0125, BAL.z + BAL.panZ);
 const CASE = new V3(0.185, TOP, -0.475);
 
-function buildRoom(ctx, group) {
-  const { stdMat, M, Q } = ctx, W = 3.3, Z0 = -1.72, Z1 = 3.4, HH = 2.75;
+// The room: white walls with wide openings, a wooden floor, a stool. lab: with the bench and its things and the shelf at the back.
+export function buildRoom(ctx, group, { lab = true, wall = 0xe9e6de } = {}) {
+  const { stdMat, M } = ctx, W = 3.3, Z0 = -1.72, Z1 = 3.4, HH = 2.75;
   const white = [], wood = [], dark = [];
   const box = (L, w, h, d, x, y, z, hex) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); const n = g.toNonIndexed(); L.push(hex != null ? paint((n.deleteAttribute('uv'), n), hex) : n); };
   // walls: low sills with wide openings, so that the trees of the bird calls and the fields can be seen
-  const WALL = 0xe9e6de, SILL = 0.86, HEAD = 2.36;
+  const WALL = wall, SILL = 0.86, HEAD = 2.36;
   box(white, 2 * W + 0.2, HH, 0.12, 0, HH / 2, Z1, WALL);
   for (const s of [-1, 1]) { box(white, 0.12, SILL, Z1 - Z0, s * W, SILL / 2, (Z0 + Z1) / 2, WALL); box(white, 0.12, HH - HEAD, Z1 - Z0, s * W, (HH + HEAD) / 2, (Z0 + Z1) / 2, WALL); for (const z of [Z0 + 0.06, 0.85, Z1 - 0.3]) box(white, 0.12, HEAD - SILL, z > 3 ? 0.6 : 0.12, s * W, (HEAD + SILL) / 2, z, WALL); }
   box(white, 2 * W, 0.62, 0.12, 0, 0.31, Z0, WALL); box(white, 2 * W, HH - HEAD, 0.12, 0, (HH + HEAD) / 2, Z0, WALL);
   box(white, 2 * W + 0.9, 0.12, Z1 - Z0 + 0.9, 0, HH + 0.06, (Z0 + Z1) / 2, 0xf1efe9);
   for (const x of [-1.75, 1.75]) box(white, 0.07, HEAD - 0.62, 0.09, x, (HEAD + 0.62) / 2, Z0, 0xd9d6cd);
   { const m = new THREE.Mesh(mergeAll(white), stdMat({ vertexColors: true, roughness: 0.95, envMapIntensity: 0.4, emissive: 0xfff6e8, emissiveIntensity: 0.1 })); m.castShadow = m.receiveShadow = true; group.add(m); }
-  { const L = [], sh = (y, n, sd) => { box(L, 1.9, 0.03, 0.26, -0.9, y, Z1 - 0.2, 0xb48a5e); for (let i = 0; i < n; i++) { const w = 0.1 + 0.07 * ((i * 37 + sd) % 5) / 4, hh = 0.16 + 0.11 * ((i * 53 + sd) % 7) / 6; box(L, w, hh, 0.18, -1.7 + i * 0.2, y + 0.015 + hh / 2, Z1 - 0.19, [0x5f7f8c, 0xd9d2c2, 0x8a9a78, 0xb7654a, 0xe6e0d2, 0x46586a][(i * 5 + sd) % 6]); } };
+  if (lab) { const L = [], sh = (y, n, sd) => { box(L, 1.9, 0.03, 0.26, -0.9, y, Z1 - 0.2, 0xb48a5e); for (let i = 0; i < n; i++) { const w = 0.1 + 0.07 * ((i * 37 + sd) % 5) / 4, hh = 0.16 + 0.11 * ((i * 53 + sd) % 7) / 6; box(L, w, hh, 0.18, -1.7 + i * 0.2, y + 0.015 + hh / 2, Z1 - 0.19, [0x5f7f8c, 0xd9d2c2, 0x8a9a78, 0xb7654a, 0xe6e0d2, 0x46586a][(i * 5 + sd) % 6]); } };
     sh(1.05, 9, 2); sh(1.5, 8, 5); sh(1.95, 9, 1); box(L, 0.92, 2.05, 0.05, 1.5, 1.03, Z1 - 0.07, 0xc9b28f); box(L, 0.03, 0.03, 0.08, 1.14, 1.02, Z1 - 0.12, 0x55595f);
     const m = new THREE.Mesh(mergeAll(L), stdMat({ vertexColors: true, roughness: 0.8, envMapIntensity: 0.5 })); m.receiveShadow = true; m.castShadow = true; group.add(m); }
   // floor, bench top with its frame, stool of the participant, window boards
   box(wood, 2 * W, 0.05, Z1 - Z0, 0, 0.005, (Z0 + Z1) / 2); box(wood, 2 * W - 0.14, 0.035, 0.16, 0, 0.64, Z0 + 0.08);
   box(wood, 0.42, 0.05, 0.36, 0, 0.445, 0.1); for (const sx of [-0.16, 0.16]) for (const sz of [-0.02, 0.22]) box(wood, 0.035, 0.42, 0.035, sx, 0.21, sz);
   { const m = new THREE.Mesh(mergeAll(wood), M.wood); m.castShadow = m.receiveShadow = true; group.add(m); }
+  if (!lab) return { W, Z0, Z1, HH };
   const bench = []; box(bench, 3.4, 0.035, 0.74, 0, TOP - 0.0175, -0.6, 0xd7dad8); box(bench, 3.4, 0.05, 0.02, 0, TOP - 0.06, -0.25, 0xb9bdbb);
   for (const sx of [-1.62, 1.62]) for (const sz of [-0.28, -0.92]) box(bench, 0.05, TOP - 0.03, 0.05, sx, (TOP - 0.03) / 2, sz, 0x9aa09e);
   { const m = new THREE.Mesh(mergeAll(bench), stdMat({ vertexColors: true, roughness: 0.42 })); m.castShadow = m.receiveShadow = true; group.add(m); }
