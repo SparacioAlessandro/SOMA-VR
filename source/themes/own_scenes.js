@@ -3,7 +3,8 @@
 // update(st, tl, idle), focus(v), dev } }. Both places are built, and their materials compiled, before a session can start.
 import * as THREE from '../../vendor/three.module.js';
 export function ownScenes(mind, o) {
-  return { ...mind, id: o.id, label: o.label, menu: 'Own scenes: ' + o.label, metaLabel: o.label + ' (a scene for each theme; control: ' + o.place + ')', separateScenes: true, role: 'main',
+  return { ...mind, id: o.id, label: o.label, menu: 'Own scenes: ' + o.label, metaLabel: o.label + ' (a scene for each theme; control: ' + o.place + ')', separateScenes: true, role: 'main', sheetsOf: mind.id,   // cue sheets made for the shared-place version fit: same scripts, same lines
+   
     acts: { mindfulness: mind.acts.mindfulness, control: o.acts || mind.acts.control },
     build(ctx) {
       const group = new THREE.Group(); ctx.scene.add(group); const A = mind.build(ctx); group.add(A.group); const B = o.build(ctx, group), scene = ctx.scene;

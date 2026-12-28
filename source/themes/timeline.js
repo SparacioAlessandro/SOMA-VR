@@ -66,12 +66,12 @@ export function timingIssues(tl) {
 }
 // An empty sheet for a recording, to be filled in: every line with its words, times left open
 export const cueTemplate = ({ lines, script, theme, cond, recording }) => ({ version: 1, script, theme, condition: cond, recording, cues: lines.map((l, i) => ({ line: i + 1, text: l, t: null })) });
-export function readCueSheet(json, { lines, script, dur, acts = [], theme = null, cond = null, recording = null }) {
+export function readCueSheet(json, { lines, script, dur, acts = [], theme = null, alsoTheme = null, cond = null, recording = null }) {
   const err = [], warn = []; let d = json;
   if (typeof json === 'string') { try { d = JSON.parse(json); } catch (e) { return { ok: false, errors: ['The cue sheet is not valid JSON.'], warnings: [] }; } }
   if (!d || typeof d !== 'object' || !Array.isArray(d.cues) || !d.cues.length) return { ok: false, errors: ['The cue sheet has no "cues" list.'], warnings: [] };
   if (d.script && script && d.script !== script) err.push(`The cue sheet is for ${d.script}, but the chosen condition uses ${script}.`);
-  if (d.theme && theme && d.theme !== theme) err.push(`The cue sheet is for the scene "${d.theme}", not "${theme}".`);
+  if (d.theme && theme && d.theme !== theme && d.theme !== alsoTheme) err.push(`The cue sheet is for the scene "${d.theme}", not "${theme}".`);
   if (d.condition && cond && d.condition !== cond) err.push(`The cue sheet is for the ${d.condition} condition, not ${cond}.`);
   const R = d.recording && typeof d.recording === 'object' ? d.recording : null; let bound = false;
   if (R && recording) {

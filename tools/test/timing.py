@@ -10,7 +10,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
 h = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=sys.argv[1])); threading.Thread(target=h.serve_forever, daemon=True).start()
 JS = '''([id, cond, jobs, sheet]) => { const T = __dev.THREE, I = __dev.themeInst[id] || (__dev.seek(id, 0, 120, cond), __dev.themeInst[id]), v = new T.Vector3();
   __dev.setSheet(id, cond, sheet);
-  const pose = (st, dur) => { I.update(st, dur, cond, st); I.group.updateMatrixWorld(true); const o = [], seen = new Set(); if (id === 'letting_go_river') { const d = I.dev(), p = d.pelvis.getWorldPosition(v); for (let i = 0; i < 6; i++) o.push(p.x, p.y, p.z); return o; }
+  const pose = (st, dur) => { I.update(st, dur, cond, st); I.group.updateMatrixWorld(true); const o = [], seen = new Set(); if (id === 'letting_go_river' || id === 'letting_go_flight' && cond === 'mindfulness') { const d = I.dev(), p = d.pelvis.getWorldPosition(v); for (let i = 0; i < 6; i++) o.push(p.x, p.y, p.z); return o; }
     I.group.traverse(n => { if (n.isSkinnedMesh) n.skeleton.bones.forEach(b => { if (!seen.has(b)) { seen.add(b); v.setFromMatrixPosition(b.matrixWorld); o.push(v.x, v.y, v.z); } }); }); return o; };
   const diff = (a, b) => { let m = 0; for (let i = 0; i < a.length; i += 3) m = Math.max(m, Math.hypot(a[i] - b[i], a[i + 1] - b[i + 1], a[i + 2] - b[i + 2])); return m; };
   return jobs.map(([b, st, dur, naive]) => { const ref = pose(b, 120); return { n: ref.length / 3, d: diff(ref, pose(st, dur)), naive: naive == null ? null : diff(ref, pose(naive, dur)) }; }); }'''

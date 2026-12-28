@@ -11,6 +11,7 @@ def t(n, ok, note=''):
 def lufs(f): return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', f, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr)[-1])
 S = {}
 for f in sorted(glob.glob(C + '/*.json')): d = json.load(open(f, encoding='utf-8')); S.setdefault(d['theme'], []).append((f, d, os.path.join(A, d['script'] + '.mp3')))
+for new, old in (('letting_go_flight', 'letting_go_river'), ('patience_flock', 'patience_seed'), ('gentleness_lab', 'gentleness_hands'), ('acceptance_archive', 'acceptance_stone')): S[new] = S[old]   # scenes of their own use the sheets of the shared-place version
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required']); pg = b.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(f'http://127.0.0.1:{h.server_address[1]}/source/index.html?q=low'); pg.wait_for_function('window.__dev', timeout=180000); pg.click('#soundCheck'); pg.wait_for_timeout(500)

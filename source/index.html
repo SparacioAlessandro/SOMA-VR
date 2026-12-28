@@ -178,8 +178,8 @@ code{font-family:var(--font-mono);font-size:.85em}
 <header class="top">
   <div class="wrap">
     <span class="mark">SOMA-VR</span>
-    <span class="tag">Prototype 0.19 · themes</span>
-    <p class="sub">Seated scenes for short SOMA sessions. Both conditions share the same place; the narration and one key action differ. Head direction is logged at 10 Hz.</p>
+    <span class="tag">Prototype 0.20 draft · themes</span>
+    <p class="sub">Seated scenes for short SOMA sessions. In most scenes both conditions share the same place, and the narration and one key action differ; under “Own scenes” each condition has its own place. Head direction is logged at 10 Hz.</p>
   </div>
 </header>
 
@@ -342,7 +342,7 @@ code{font-family:var(--font-mono);font-size:.85em}
 
   <section class="notes" aria-label="About this prototype">
     <h2>About this prototype</h2>
-    <p>Version 0.19. In the river scene the man now floats near enough to be seen well. Short questions can be asked after a session (tick the box or add <code>?ratings=1</code>; draft wording, not a validated scale). Every session is kept in this browser until its files have been downloaded. Orienting is now scored from the two bird calls and the chimes; the butterfly is reported separately. The bench is the main Gentleness scene. Two recordings with their cue sheets allow a hidden random condition. Add <code>?headsettest=1</code> to the address for a 3-minute headset test and <code>?strict=1</code> for research mode. It is a prototype for checking the design and the data pipeline, not yet for data collection. People: Microsoft Rocketbox avatars, Copyright (c) 2020 Microsoft, MIT licence (full text in CREDITS.md).</p>
+    <p>Version 0.20, draft. Four themes can now be shown with a scene for each condition (<b>Own scenes</b> in the list): the control follows the images of its own script instead of sharing the place of the mindfulness scene. Short questions can be asked after a session (tick the box or add <code>?ratings=1</code>; draft wording, not a validated scale). Every session is kept in this browser until its files have been downloaded. Orienting is now scored from the two bird calls and the chimes; the butterfly is reported separately. The bench is the main Gentleness scene. Two recordings with their cue sheets allow a hidden random condition. Add <code>?headsettest=1</code> to the address for a 5-minute headset test and <code>?strict=1</code> for research mode. It is a prototype for checking the design and the data pipeline, not yet for data collection. People: Microsoft Rocketbox avatars, Copyright (c) 2020 Microsoft, MIT licence (full text in CREDITS.md).</p>
     <p>For every theme except Opening the Senses, start with the two-minute introduction. Longer settings stretch the same choreography and captions. Check the sound status before starting.</p>
     <h3>New themes</h3>
     <ul>
@@ -439,7 +439,7 @@ const QUALITY = {
 const qLow = new URLSearchParams(location.search).get('q') === 'low';
 const Q = qLow ? QUALITY.low : QUALITY.high;
 const HTEST = new URLSearchParams(location.search).get('headsettest') === '1', DIAG = HTEST || new URLSearchParams(location.search).get('diag') === '1';
-const VERSION = '0.19' + (qLow ? ' (low graphics)' : '');
+const VERSION = '0.20-draft' + (qLow ? ' (low graphics)' : '');
 const $ = s => document.querySelector(s);
 const R2D = 180 / Math.PI, D2R = Math.PI / 180;
 const V3 = THREE.Vector3;
@@ -1533,7 +1533,7 @@ async function preparePair() {
 }
 function pairUI() { const wait = pairOn() && !pair.ready; $('#startBtn').disabled = S.state === 'running' || wait; $('#vrBtn').disabled = S.state === 'running' || !xrOK || wait; $('#startBtn').textContent = wait ? 'Preparing the recording…' : 'Start on screen'; checkCueSheet(); drawTicks(); }
 function checkSheet(text, m, id, cond, info) {
-  const q = readCueSheet(text, { lines: m.lines[cond], script: m.scriptIds[cond], dur: info.durationS, acts: m.acts[cond], theme: id, cond, recording: info });
+  const q = readCueSheet(text, { lines: m.lines[cond], script: m.scriptIds[cond], dur: info.durationS, acts: m.acts[cond], theme: id, alsoTheme: m.sheetsOf, cond, recording: info });
   return q.ok ? { ...q, moved: timingIssues(makeTimeline({ lines: m.lines[cond], acts: m.acts[cond], dur: info.durationS, times: q.times, starts: q.starts })).map(x => x.text) } : q;
 }
 function sheetProblems(q, m) { const o = [], n = m.lines[q.cond].length; if (q.given < n) o.push(`${n - q.given} lines have no time`); if (!q.bound) o.push('the cue sheet does not name this recording'); if (q.version == null) o.push('the cue sheet has no version'); if (q.moved.length) o.push(q.moved.join(' ')); return o; }
@@ -2071,7 +2071,7 @@ function tourReport(whole) {
 }
 if (DIAG) {
   if (HTEST) {
-    const c = document.createElement('div'); c.className = 'review'; c.innerHTML = '<h3>Headset test</h3><ol><li>Sit down, put the headset on and look straight ahead.</li><li>Press the button. Every scene appears for 12 s in both conditions, about 3 minutes in all.</li><li>Turn your head slowly to both sides and look at your lap now and then.</li><li>Stop at any time by leaving VR. The result appears here.</li></ol><button class="btn primary" type="button" id="tourBtn">Start the headset test</button><div id="tourOut" role="status"></div>';
+    const c = document.createElement('div'); c.className = 'review'; c.innerHTML = '<h3>Headset test</h3><ol><li>Sit down, put the headset on and look straight ahead.</li><li>Press the button. Every scene appears for 12 s in both conditions, about 5 minutes in all.</li><li>Turn your head slowly to both sides and look at your lap now and then.</li><li>Stop at any time by leaving VR. The result appears here.</li></ol><button class="btn primary" type="button" id="tourBtn">Start the headset test</button><div id="tourOut" role="status"></div>';
     $('#setup').before(c); $('#tourBtn').addEventListener('click', () => { if (S.state === 'running' || tour) return; $('#tourOut').textContent = 'Running…'; if (xrOK) { wantTour = true; $('#vrBtn').click(); } else tourStart(); });
   }
   const p = document.createElement('pre'); p.className = 'diag'; p.id = 'diagPanel'; p.textContent = 'Measuring…'; viewport.appendChild(p);

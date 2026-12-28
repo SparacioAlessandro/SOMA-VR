@@ -8,7 +8,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 httpd = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=root)); port = httpd.server_address[1]
 threading.Thread(target=httpd.serve_forever, daemon=True).start()
-THEMES = os.environ.get('THEMES', 'opening,letting_go,gentleness_hands,gentleness_figure,letting_go_river,patience_seed,acceptance_stone').split(',')
+THEMES = os.environ.get('THEMES', 'opening,letting_go,gentleness_hands,gentleness_figure,letting_go_river,patience_seed,acceptance_stone,letting_go_flight,patience_flock,gentleness_lab,acceptance_archive').split(',')
 combos = []
 for th in THEMES:
     for cond in ['mindfulness', 'control']:
