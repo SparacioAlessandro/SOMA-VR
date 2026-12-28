@@ -1,0 +1,373 @@
+{
+ "version": 1,
+ "script": "SOMA-C-P11",
+ "theme": "practice_k",
+ "condition": "control",
+ "recording": {
+  "id": "745532c6aa57e1f3",
+  "durationS": 600.048,
+  "file": "SOMA-C-P11.mp3"
+ },
+ "cues": [
+  {
+   "line": 1,
+   "text": "When you are ready, let's begin this practice.",
+   "t": 1.76
+  },
+  {
+   "line": 2,
+   "text": "Today we will execute a Sound Mapping Exercise.",
+   "t": 6.73
+  },
+  {
+   "line": 3,
+   "text": "To use the concept of spatial orientation, we will process our environment as data.",
+   "t": 13.81
+  },
+  {
+   "line": 4,
+   "text": "We will treat sounds as specific information that defines our physical location.",
+   "t": 21.57
+  },
+  {
+   "line": 5,
+   "text": "We will use these sounds to build a mental map of the room, ensuring our tracking remains accurate and focused.",
+   "t": 30.32
+  },
+  {
+   "line": 6,
+   "text": "Before we start the scan, set your physical baseline.",
+   "t": 42.43
+  },
+  {
+   "line": 7,
+   "text": "Sit or stand with a straight spine to support high-level monitoring.",
+   "t": 48.69
+  },
+  {
+   "line": 8,
+   "text": "If you can, close your eyes.",
+   "t": 57.08
+  },
+  {
+   "line": 9,
+   "text": "This forces your mind to block out visual distractions and rely only on sound to calculate your position.",
+   "t": 60.81
+  },
+  {
+   "line": 10,
+   "text": "As you proceed, maintain a strict analytical focus.",
+   "t": 79.55
+  },
+  {
+   "line": 11,
+   "text": "Your goal is to identify each sound as a separate piece of information.",
+   "t": 85.01
+  },
+  {
+   "line": 12,
+   "text": "Set your current position as the center point.",
+   "t": 93.31
+  },
+  {
+   "line": 13,
+   "text": "Visualize a straight line running left to right and another running front to back.",
+   "t": 99.59
+  },
+  {
+   "line": 14,
+   "text": "This is your coordinate system.",
+   "t": 108.94
+  },
+  {
+   "line": 15,
+   "text": "Take a normal breath to mark your baseline and prepare for data collection.",
+   "t": 113.32
+  },
+  {
+   "line": 16,
+   "text": "Identify distinct sound sources.",
+   "t": 122.65
+  },
+  {
+   "line": 17,
+   "text": "Classify them as separate items.",
+   "t": 127.61
+  },
+  {
+   "line": 18,
+   "text": "If the room is very quiet, look for tiny sounds.",
+   "t": 132.4
+  },
+  {
+   "line": 19,
+   "text": "Listen for the hum of a vent, the sound of a clock, or the settling of the building structure.",
+   "t": 137.13
+  },
+  {
+   "line": 20,
+   "text": "These are all valid data points for this survey.",
+   "t": 145.48
+  },
+  {
+   "line": 21,
+   "text": "Identify Source A.",
+   "t": 150.54
+  },
+  {
+   "line": 22,
+   "text": "Is it a machine, a person, or the environment?",
+   "t": 153.27
+  },
+  {
+   "line": 23,
+   "text": "Next, find Source B.",
+   "t": 158.44
+  },
+  {
+   "line": 24,
+   "text": "Do not think about whether you like the sound or how it makes you feel.",
+   "t": 163.66
+  },
+  {
+   "line": 25,
+   "text": "Simply record where it comes from and what generated it.",
+   "t": 169.36
+  },
+  {
+   "line": 26,
+   "text": "Build a mental list of at least three distinct sounds.",
+   "t": 174.75
+  },
+  {
+   "line": 27,
+   "text": "Verify each one before moving on.",
+   "t": 181.01
+  },
+  {
+   "line": 28,
+   "text": "Now, organize the data.",
+   "t": 209.6
+  },
+  {
+   "line": 29,
+   "text": "Select one specific sound and analyze its properties.",
+   "t": 213.14
+  },
+  {
+   "line": 30,
+   "text": "Is the pitch high or low?",
+   "t": 218.85
+  },
+  {
+   "line": 31,
+   "text": "Is the sound constant, or does it start and stop?",
+   "t": 223.18
+  },
+  {
+   "line": 32,
+   "text": "Give this sound a clear label.",
+   "t": 229.11
+  },
+  {
+   "line": 33,
+   "text": "For example: \"Source A is low-frequency, constant, and steady.\" Verify that this label is correct.",
+   "t": 234.16
+  },
+  {
+   "line": 34,
+   "text": "Continue to monitor the signal.",
+   "t": 246.1
+  },
+  {
+   "line": 35,
+   "text": "Does the volume change?",
+   "t": 249.38
+  },
+  {
+   "line": 36,
+   "text": "If the sound changes, update your mental record immediately to keep the data accurate.",
+   "t": 252.9
+  },
+  {
+   "line": 37,
+   "text": "Shift your focus to Spatial Mapping.",
+   "t": 291.41
+  },
+  {
+   "line": 38,
+   "text": "Calculate where these sounds are located compared to your center point.",
+   "t": 296.23
+  },
+  {
+   "line": 39,
+   "text": "Select the clearest signal and estimate its distance and trajectory.",
+   "t": 302.98
+  },
+  {
+   "line": 40,
+   "text": "How many meters away is the source?",
+   "t": 311.46
+  },
+  {
+   "line": 41,
+   "text": "Is it within one meter, across the room, or outside the building?",
+   "t": 315.69
+  },
+  {
+   "line": 42,
+   "text": "Draw a mental line from your position to the sound.",
+   "t": 323.1
+  },
+  {
+   "line": 43,
+   "text": "Pinpoint its exact spot on your mental map.",
+   "t": 330.56
+  },
+  {
+   "line": 44,
+   "text": "If there are no clear sounds, map the distance to the four architectural walls of the room instead.",
+   "t": 334.98
+  },
+  {
+   "line": 45,
+   "text": "Calculate the distance to the wall in front of you and the wall behind you to complete the room's dimensions.",
+   "t": 346.23
+  },
+  {
+   "line": 46,
+   "text": "Now, test your ability to isolate a signal.",
+   "t": 386.21
+  },
+  {
+   "line": 47,
+   "text": "Select one specific target sound.",
+   "t": 391.24
+  },
+  {
+   "line": 48,
+   "text": "Treat all other sounds as \"static\" or background interference.",
+   "t": 395.65
+  },
+  {
+   "line": 49,
+   "text": "Your task is to filter your hearing until only that one sound remains.",
+   "t": 401.75
+  },
+  {
+   "line": 50,
+   "text": "Actively block out the interference.",
+   "t": 409.92
+  },
+  {
+   "line": 51,
+   "text": "If the room is nearly silent, use the faintest hum as your target.",
+   "t": 414.11
+  },
+  {
+   "line": 52,
+   "text": "Focus strictly on tracking that one steady sound for several seconds.",
+   "t": 420.94
+  },
+  {
+   "line": 53,
+   "text": "Maintain the integrity of your map by performing a cross-reference of the data.",
+   "t": 437.5
+  },
+  {
+   "line": 54,
+   "text": "Compare Source A and Source B to see if their volumes are matched.",
+   "t": 444.16
+  },
+  {
+   "line": 55,
+   "text": "Determine if one sound blocks your ability to track the other.",
+   "t": 452.49
+  },
+  {
+   "line": 56,
+   "text": "Check if the distance between these sources remains fixed or if the acoustic pattern is changing.",
+   "t": 459.67
+  },
+  {
+   "line": 57,
+   "text": "This update ensures that your record of the room remains current and accurate.",
+   "t": 468.08
+  },
+  {
+   "line": 58,
+   "text": "With every calculation, your mental map should become clearer.",
+   "t": 485.81
+  },
+  {
+   "line": 59,
+   "text": "You are learning your exact physical relation to the sounds around you.",
+   "t": 491.88
+  },
+  {
+   "line": 60,
+   "text": "Continue scanning for new sounds and add them to your map immediately.",
+   "t": 498.75
+  },
+  {
+   "line": 61,
+   "text": "Keep the map updated as new data enters the environment.",
+   "t": 505.0
+  },
+  {
+   "line": 62,
+   "text": "Now, perform a Volume Ranking.",
+   "t": 512.39
+  },
+  {
+   "line": 63,
+   "text": "Rank your sounds by how loud they are.",
+   "t": 516.16
+  },
+  {
+   "line": 64,
+   "text": "Identify the loudest and the quietest sources.",
+   "t": 520.55
+  },
+  {
+   "line": 65,
+   "text": "Compare the difference between them.",
+   "t": 525.67
+  },
+  {
+   "line": 66,
+   "text": "Try to find the absolute quietest sound in the room.",
+   "t": 530.43
+  },
+  {
+   "line": 67,
+   "text": "Map the very bottom layer of the sound in this space to find the foundational acoustic floor.",
+   "t": 536.31
+  },
+  {
+   "line": 68,
+   "text": "Finally, conclude the auditory scan and return to the center point.",
+   "t": 565.4
+  },
+  {
+   "line": 69,
+   "text": "Verify your position on the chair.",
+   "t": 574.32
+  },
+  {
+   "line": 70,
+   "text": "You are the fixed starting point of this map.",
+   "t": 578.1
+  },
+  {
+   "line": 71,
+   "text": "Take a standard breath to mark the end of the data collection, and then open your eyes.",
+   "t": 584.5
+  },
+  {
+   "line": 72,
+   "text": "Thank you for your practice.",
+   "t": 595.58
+  }
+ ]
+}

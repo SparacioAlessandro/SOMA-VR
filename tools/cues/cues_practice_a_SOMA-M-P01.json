@@ -1,0 +1,238 @@
+{
+ "version": 1,
+ "script": "SOMA-M-P01",
+ "theme": "practice_a",
+ "condition": "mindfulness",
+ "recording": {
+  "id": "15a00f1a16575044",
+  "durationS": 599.98,
+  "file": "SOMA-M-P01.mp3"
+ },
+ "cues": [
+  {
+   "line": 1,
+   "text": "When you're ready, let's begin this practice.",
+   "t": 1.56
+  },
+  {
+   "line": 2,
+   "text": "Find a position that feels steady and comfortable.",
+   "t": 6.79
+  },
+  {
+   "line": 3,
+   "text": "You can sit, stand, or lie down.",
+   "t": 13.3
+  },
+  {
+   "line": 4,
+   "text": "Try to stay awake.",
+   "t": 18.52
+  },
+  {
+   "line": 5,
+   "text": "If you are sitting, it may be helpful to have your legs uncrossed, and your feet placed flat on the floor.",
+   "t": 21.83
+  },
+  {
+   "line": 6,
+   "text": "If you need to move during this practice, that is fine.",
+   "t": 33.78
+  },
+  {
+   "line": 7,
+   "text": "You can wiggle your fingers or toes.",
+   "t": 38.19
+  },
+  {
+   "line": 8,
+   "text": "You can roll your shoulders.",
+   "t": 41.11
+  },
+  {
+   "line": 9,
+   "text": "Do what feels right for your body.",
+   "t": 43.54
+  },
+  {
+   "line": 10,
+   "text": "If you like, taking a deeper breath now and softening your gaze on an out-breath, without closing the eyes.",
+   "t": 56.77
+  },
+  {
+   "line": 11,
+   "text": "Beginning to pay attention to your surroundings.",
+   "t": 73.29
+  },
+  {
+   "line": 12,
+   "text": "Slowly, allowing your eyes to receive… different colors, different shapes, different objects… You might become aware that some objects are larger than others, and some things are positioned nearer or further away from you.",
+   "t": 78.71
+  },
+  {
+   "line": 13,
+   "text": "Do not search for anything special.",
+   "t": 122.38
+  },
+  {
+   "line": 14,
+   "text": "Just gently notice what you see.",
+   "t": 126.05
+  },
+  {
+   "line": 15,
+   "text": "Perhaps acknowledging a few different things, such as objects, textures, and colours.",
+   "t": 134.64
+  },
+  {
+   "line": 16,
+   "text": "Noticing, and then moving on to noticing something else that naturally comes into your visual attention.",
+   "t": 144.54
+  },
+  {
+   "line": 17,
+   "text": "Now when you're ready, allowing your attention to shift to the sense of touch.",
+   "t": 184.15
+  },
+  {
+   "line": 18,
+   "text": "Paying attention to any sense of physical contact that comes into your awareness.",
+   "t": 192.58
+  },
+  {
+   "line": 19,
+   "text": "Perhaps noticing the physical contact between your body and the ground you’re standing on, or the chair you’re sitting on.",
+   "t": 201.51
+  },
+  {
+   "line": 20,
+   "text": "You might bring your attention to where your hands are placed, and the texture of the surface they’re resting on.",
+   "t": 214.11
+  },
+  {
+   "line": 21,
+   "text": "What about the feel of your feet wrapped in your shoes, the touch of the clothes against your body, or the touch of the air against your skin?",
+   "t": 227.8
+  },
+  {
+   "line": 22,
+   "text": "You might also become aware of movements in the air, and the temperature of the space you’re in.",
+   "t": 248.96
+  },
+  {
+   "line": 23,
+   "text": "Taking the next few moments; engaging your sense of touch, and noticing things you’re in contact with.",
+   "t": 259.87
+  },
+  {
+   "line": 24,
+   "text": "Allowing this noticing to arise naturally, and only practicing as much or as little as feels comfortable to you.",
+   "t": 269.21
+  },
+  {
+   "line": 25,
+   "text": "When you’re ready, taking a deep breath in, and as you exhale, allowing your eyes to gently close, or lower your gaze to the floor.",
+   "t": 308.7
+  },
+  {
+   "line": 26,
+   "text": "And shifting your attention to the sense of hearing, allowing the ears to receive sounds around you.",
+   "t": 326.15
+  },
+  {
+   "line": 27,
+   "text": "What sounds are present in your environment?",
+   "t": 336.68
+  },
+  {
+   "line": 28,
+   "text": "You might notice more than one sound at once, and some sounds being louder or softer, nearer to you or further away.",
+   "t": 343.4
+  },
+  {
+   "line": 29,
+   "text": "Paying attention to the presence of sounds.",
+   "t": 356.08
+  },
+  {
+   "line": 30,
+   "text": "Acknowledging some sounds you hear.",
+   "t": 360.62
+  },
+  {
+   "line": 31,
+   "text": "If you notice the sound of traffic, simply acknowledging that the sound of traffic is here right now.",
+   "t": 364.85
+  },
+  {
+   "line": 32,
+   "text": "Then, move on to the next sound that arises in your awareness.",
+   "t": 374.3
+  },
+  {
+   "line": 33,
+   "text": "If it is silent in your immediate environment, noticing what silence may sound like, or being with the absence of sound.",
+   "t": 382.81
+  },
+  {
+   "line": 34,
+   "text": "And now, when you’re ready, bringing your attention to your sense of smell, whilst allowing the breath to be natural.",
+   "t": 424.42
+  },
+  {
+   "line": 35,
+   "text": "Can you smell anything?",
+   "t": 437.35
+  },
+  {
+   "line": 36,
+   "text": "Maybe it is a pleasant smell.",
+   "t": 442.85
+  },
+  {
+   "line": 37,
+   "text": "Maybe it is an unpleasant smell.",
+   "t": 445.13
+  },
+  {
+   "line": 38,
+   "text": "Or, maybe it is a neutral smell.",
+   "t": 448.05
+  },
+  {
+   "line": 39,
+   "text": "If no smell comes up for you, then that too is perfectly valid as your present experience.",
+   "t": 451.41
+  },
+  {
+   "line": 40,
+   "text": "Simply acknowledging that.",
+   "t": 459.2
+  },
+  {
+   "line": 41,
+   "text": "And now, when you are ready, bringing your attention, to your sense of taste.",
+   "t": 472.22
+  },
+  {
+   "line": 42,
+   "text": "Sensing the presence of any taste in your mouth, as it is right now.",
+   "t": 479.65
+  },
+  {
+   "line": 43,
+   "text": "You might sense a sweet taste, a sour taste, a bitter taste, or even a neutral one.",
+   "t": 488.86
+  },
+  {
+   "line": 44,
+   "text": "Here too, there is no need to know what you’re tasting at the moment.",
+   "t": 500.68
+  },
+  {
+   "line": 52,
+   "text": "Thank you for your practice.",
+   "t": 596.09
+  }
+ ]
+}

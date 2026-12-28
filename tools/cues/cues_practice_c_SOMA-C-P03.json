@@ -1,0 +1,388 @@
+{
+ "version": 1,
+ "script": "SOMA-C-P03",
+ "theme": "practice_c",
+ "condition": "control",
+ "recording": {
+  "id": "a092c9bb5816321f",
+  "durationS": 599.88,
+  "file": "SOMA-C-P03.mp3"
+ },
+ "cues": [
+  {
+   "line": 1,
+   "text": "When you're ready, let's begin this practice.",
+   "t": 1.63
+  },
+  {
+   "line": 2,
+   "text": "Today we will execute the practice of categorizing our environment and sequencing our actions.",
+   "t": 6.32
+  },
+  {
+   "line": 3,
+   "text": "We will do this by intentionally engaging our analytical mind with a directive focus, from item to item.",
+   "t": 15.83
+  },
+  {
+   "line": 4,
+   "text": "This is a mental simulation.",
+   "t": 25.69
+  },
+  {
+   "line": 5,
+   "text": "You do not require physical tools.",
+   "t": 28.09
+  },
+  {
+   "line": 6,
+   "text": "We will practice this way of assessing what is around us—looking at facts, figures, and categories.",
+   "t": 31.84
+  },
+  {
+   "line": 7,
+   "text": "You can expect to hear a sequence of directives, each followed by some time to analyze.",
+   "t": 41.5
+  },
+  {
+   "line": 8,
+   "text": "Starting with your position.",
+   "t": 49.5
+  },
+  {
+   "line": 9,
+   "text": "Adopt a posture that supports alertness and mental focus – sitting or standing, or lying down.",
+   "t": 51.92
+  },
+  {
+   "line": 10,
+   "text": "Keeping your eyes open is recommended to maintain an analytical mindset.",
+   "t": 62.62
+  },
+  {
+   "line": 11,
+   "text": "If you are sitting, have your legs uncrossed, and your feet placed flat on the floor for stability.",
+   "t": 69.94
+  },
+  {
+   "line": 12,
+   "text": "If you prefer to adjust your position during this practice to stay alert, do so immediately.",
+   "t": 79.2
+  },
+  {
+   "line": 13,
+   "text": "Adjust your shoulders to make sure your spine is straight.",
+   "t": 86.54
+  },
+  {
+   "line": 14,
+   "text": "If any part of your position becomes inefficient, correct your posture to maintain a flat, even base.",
+   "t": 91.38
+  },
+  {
+   "line": 15,
+   "text": "Now, focus your eyes on the physical room.",
+   "t": 110.03
+  },
+  {
+   "line": 16,
+   "text": "Take the next few moments to make a clear mental list of the objects you see.",
+   "t": 115.91
+  },
+  {
+   "line": 17,
+   "text": "Scan the walls, the floor, and the furniture to build a complete record of this space.",
+   "t": 121.98
+  },
+  {
+   "line": 18,
+   "text": "Furniture, windows, objects… Construct a list, analyzing the specific location of each item.",
+   "t": 134.95
+  },
+  {
+   "line": 19,
+   "text": "Estimate the physical dimensions of the largest object.",
+   "t": 144.92
+  },
+  {
+   "line": 20,
+   "text": "Classify items by their material: wood, plastic, metal, or fabric.",
+   "t": 151.87
+  },
+  {
+   "line": 21,
+   "text": "Next, estimate the physical weight of the objects you see.",
+   "t": 165.93
+  },
+  {
+   "line": 22,
+   "text": "Identify the heaviest item and the lightest item in the room.",
+   "t": 170.6
+  },
+  {
+   "line": 23,
+   "text": "Compare their mass and record this data mentally.",
+   "t": 176.38
+  },
+  {
+   "line": 24,
+   "text": "Close your eyes if it helps you visualize, or keep them open to scan.",
+   "t": 206.24
+  },
+  {
+   "line": 25,
+   "text": "When you are ready, switch to procedural sequencing.",
+   "t": 211.62
+  },
+  {
+   "line": 26,
+   "text": "Purposefully review the specific actions you took earlier today, in chronological order.",
+   "t": 217.45
+  },
+  {
+   "line": 27,
+   "text": "Direct the mind to list the steps of your morning routine.",
+   "t": 225.09
+  },
+  {
+   "line": 28,
+   "text": "Do not focus on feelings; focus on the mechanics.",
+   "t": 229.33
+  },
+  {
+   "line": 29,
+   "text": "First, you woke up.",
+   "t": 233.86
+  },
+  {
+   "line": 30,
+   "text": "Then, you moved to a specific room.",
+   "t": 235.76
+  },
+  {
+   "line": 31,
+   "text": "Then, you performed a specific action.",
+   "t": 238.75
+  },
+  {
+   "line": 32,
+   "text": "List the sequence clearly.",
+   "t": 241.52
+  },
+  {
+   "line": 33,
+   "text": "Did you drink water?",
+   "t": 244.69
+  },
+  {
+   "line": 34,
+   "text": "Did you open a door?",
+   "t": 246.43
+  },
+  {
+   "line": 35,
+   "text": "Did you pick up an object?",
+   "t": 248.09
+  },
+  {
+   "line": 36,
+   "text": "Verify the order of events.",
+   "t": 250.51
+  },
+  {
+   "line": 37,
+   "text": "Identify the very first thing you did, and the very last thing you did before arriving here.",
+   "t": 253.35
+  },
+  {
+   "line": 38,
+   "text": "Ensure the timeline is logical.",
+   "t": 259.29
+  },
+  {
+   "line": 39,
+   "text": "And now, a directive to bring your attention to Geometric Analysis.",
+   "t": 288.94
+  },
+  {
+   "line": 40,
+   "text": "Calculate the shapes and angles in your space, utilizing active mental inventory.",
+   "t": 296.87
+  },
+  {
+   "line": 41,
+   "text": "Be analytical about the structure of the room you are occupying.",
+   "t": 306.85
+  },
+  {
+   "line": 42,
+   "text": "Identify the corners of the room.",
+   "t": 317.56
+  },
+  {
+   "line": 43,
+   "text": "Count them.",
+   "t": 320.11
+  },
+  {
+   "line": 44,
+   "text": "Calculate the approximate distance between yourself and the nearest wall.",
+   "t": 323.98
+  },
+  {
+   "line": 45,
+   "text": "Then, compare that to the distance to the farthest corner.",
+   "t": 331.04
+  },
+  {
+   "line": 46,
+   "text": "Identify the shapes of the objects near you.",
+   "t": 338.73
+  },
+  {
+   "line": 47,
+   "text": "Are they rectangular, circular, or square?",
+   "t": 343.11
+  },
+  {
+   "line": 48,
+   "text": "Estimate the height of the ceiling.",
+   "t": 351.68
+  },
+  {
+   "line": 49,
+   "text": "Next, shift your focus to the light sources.",
+   "t": 366.36
+  },
+  {
+   "line": 50,
+   "text": "Count how many lights are currently active.",
+   "t": 370.25
+  },
+  {
+   "line": 51,
+   "text": "Look at the shadows cast by the objects around you.",
+   "t": 376.95
+  },
+  {
+   "line": 52,
+   "text": "Trace the solid edge of one shadow to see exactly where it ends.",
+   "t": 383.37
+  },
+  {
+   "line": 53,
+   "text": "Estimate the total length of that shadow in centimeters.",
+   "t": 393.89
+  },
+  {
+   "line": 54,
+   "text": "Assess the layout of the space.",
+   "t": 405.54
+  },
+  {
+   "line": 55,
+   "text": "Determine if the furniture is arranged symmetrically or asymmetrically.",
+   "t": 408.33
+  },
+  {
+   "line": 56,
+   "text": "Bring your attention to the patterns in the floor or walls.",
+   "t": 419.1
+  },
+  {
+   "line": 57,
+   "text": "Are there lines, tiles, or solid colors?",
+   "t": 424.71
+  },
+  {
+   "line": 58,
+   "text": "One object at a time, purposefully identifying any and all geometric variables that may be present.",
+   "t": 436.45
+  },
+  {
+   "line": 59,
+   "text": "A method of measuring the space, identifying the physics of the room.",
+   "t": 445.79
+  },
+  {
+   "line": 60,
+   "text": "Full intentional and strategic awareness of the architecture, from corner to corner.",
+   "t": 454.23
+  },
+  {
+   "line": 61,
+   "text": "Remember that you are simply collecting data points about the physical space.",
+   "t": 463.9
+  },
+  {
+   "line": 62,
+   "text": "While you are sorting, you might start thinking about other plans.",
+   "t": 494.5
+  },
+  {
+   "line": 63,
+   "text": "If this happens, drop those thoughts immediately.",
+   "t": 499.61
+  },
+  {
+   "line": 64,
+   "text": "They are not part of your current job.",
+   "t": 504.0
+  },
+  {
+   "line": 65,
+   "text": "Bring your focus straight back to the physical items in the room.",
+   "t": 507.19
+  },
+  {
+   "line": 66,
+   "text": "Look at the objects, pick up exactly where you left off, and continue putting them into their correct groups.",
+   "t": 514.3
+  },
+  {
+   "line": 67,
+   "text": "One item at a time.",
+   "t": 533.25
+  },
+  {
+   "line": 68,
+   "text": "Paying strict attention, deliberately, to the facts around you.",
+   "t": 535.25
+  },
+  {
+   "line": 69,
+   "text": "Organizing this data.",
+   "t": 540.35
+  },
+  {
+   "line": 70,
+   "text": "Just as a list needs to be.",
+   "t": 542.38
+  },
+  {
+   "line": 71,
+   "text": "Analyzing with precision.",
+   "t": 545.03
+  },
+  {
+   "line": 72,
+   "text": "Identifying any and all categories.",
+   "t": 548.27
+  },
+  {
+   "line": 73,
+   "text": "And now, we will bring this sorting session to a close.",
+   "t": 562.99
+  },
+  {
+   "line": 74,
+   "text": "Review the full mental list you have constructed and then open your eyes if they were closed.",
+   "t": 568.18
+  },
+  {
+   "line": 75,
+   "text": "Thank you for your practice.",
+   "t": 594.96
+  }
+ ]
+}

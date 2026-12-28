@@ -2055,7 +2055,7 @@ function diagRow(now) {
 // and then says scene by scene whether the headset kept up. Nothing about the wearer is recorded.
 const TOUR_S = 12, TOUR_AT = { letting_go: 56, letting_go_river: 62, patience_seed: 8, gentleness_hands: 46, gentleness_figure: 46, acceptance_stone: 46, opening: 45, patience_flock: 8, gentleness_lab: 56, letting_go_flight: 70, acceptance_archive: 60 };
 let tour = null;
-function tourStart() { const L = []; for (const id of ['opening', ...Object.keys(THEME_MODS)]) for (const cond of ['mindfulness', 'control']) L.push({ id, cond }); tour = { L, i: -1, now: L[0], from: 0, view: $('#theme').value, heap0: null }; }
+function tourStart() { const L = []; for (const id of ['opening', ...Object.keys(THEME_MODS)]) for (const cond of ['mindfulness', 'control']) if ((THEME_MODS[id] || {}).role !== 'practice' || id === 'practice_a' && cond === 'mindfulness') L.push({ id, cond }); /* the practices share one room: once is enough */ tour = { L, i: -1, now: L[0], from: 0, view: $('#theme').value, heap0: null }; }
 function tourFrame(now) {
   if (tour.i < 0 || now - tour.from >= TOUR_S) { if (++tour.i >= tour.L.length) { const xs = renderer.xr.getSession(); tourEnd(); if (xs) xs.end().catch(() => {}); return null; } tour.now = tour.L[tour.i]; tour.from = now; $('#theme').value = tour.now.id; activateTheme(tour.now.id); refreshPlace(tour.now.cond); }
   return { st: (TOUR_AT[tour.now.id] || 45) + now - tour.from, cond: tour.now.cond };

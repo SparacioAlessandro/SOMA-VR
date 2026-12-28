@@ -1,0 +1,318 @@
+{
+ "version": 1,
+ "script": "SOMA-M-P12",
+ "theme": "practice_l",
+ "condition": "mindfulness",
+ "recording": {
+  "id": "81c20aa242cf2ee3",
+  "durationS": 600.072,
+  "file": "SOMA-M-P12.mp3"
+ },
+ "cues": [
+  {
+   "line": 1,
+   "text": "When you're ready, let's begin this practice.",
+   "t": 1.74
+  },
+  {
+   "line": 2,
+   "text": "Today we will explore this practice of tuning in to sounds.",
+   "t": 6.44
+  },
+  {
+   "line": 3,
+   "text": "Wherever you are right now, sounds are a part of your environment.",
+   "t": 12.62
+  },
+  {
+   "line": 4,
+   "text": "Some sounds may be clearer and easier to notice, while others may be faint and in the background.",
+   "t": 19.44
+  },
+  {
+   "line": 5,
+   "text": "Often, we hear without paying much attention, or we notice sounds only when they feel distracting or unpleasant.",
+   "t": 27.86
+  },
+  {
+   "line": 6,
+   "text": "You do not need silence for this practice.",
+   "t": 38.82
+  },
+  {
+   "line": 7,
+   "text": "You may not even need quiet.",
+   "t": 42.28
+  },
+  {
+   "line": 8,
+   "text": "In fact, the busyness of everyday life offers many opportunities for tuning in.",
+   "t": 45.24
+  },
+  {
+   "line": 9,
+   "text": "You may be indoors or outdoors, seated, walking, or in the middle of a task.",
+   "t": 51.69
+  },
+  {
+   "line": 10,
+   "text": "Wherever you are, this practice can accompany you.",
+   "t": 59.03
+  },
+  {
+   "line": 11,
+   "text": "Please ensure that the environment you are in is safe.",
+   "t": 64.59
+  },
+  {
+   "line": 12,
+   "text": "Now, take a moment to settle where you are.",
+   "t": 70.67
+  },
+  {
+   "line": 13,
+   "text": "Notice how your body is positioned.",
+   "t": 77.84
+  },
+  {
+   "line": 14,
+   "text": "You may feel your feet on the ground, your back supported, or your hands resting.",
+   "t": 83.88
+  },
+  {
+   "line": 15,
+   "text": "There is no need to change anything in your experience.",
+   "t": 98.3
+  },
+  {
+   "line": 16,
+   "text": "Allow yourself to arrive with your senses in the present moment.",
+   "t": 104.05
+  },
+  {
+   "line": 17,
+   "text": "When you're ready, begin by noticing the presence of sound around you.",
+   "t": 114.5
+  },
+  {
+   "line": 18,
+   "text": "Without straining your ears, allow yourself to be open to whatever sound is here.",
+   "t": 126.07
+  },
+  {
+   "line": 19,
+   "text": "Sounds may come from near or far, from outside your space, or within it.",
+   "t": 137.06
+  },
+  {
+   "line": 20,
+   "text": "You might start with what feels most noticeable.",
+   "t": 148.8
+  },
+  {
+   "line": 21,
+   "text": "Perhaps a voice, a hum from a machine or device, someone walking, the movement of air.",
+   "t": 152.14
+  },
+  {
+   "line": 22,
+   "text": "Allow your attention to rest here for a few moments, attending to qualities such as loudness, softness, rhythm, or tone.",
+   "t": 161.39
+  },
+  {
+   "line": 23,
+   "text": "If focusing on one sound feels difficult, you can let your attention rest lightly, as if floating from one sound to another.",
+   "t": 184.07
+  },
+  {
+   "line": 24,
+   "text": "You do not need to hold your focus on anything in particular.",
+   "t": 194.75
+  },
+  {
+   "line": 25,
+   "text": "The practice is about noticing what is present, without needing to hold on to what you are noticing.",
+   "t": 199.33
+  },
+  {
+   "line": 26,
+   "text": "Now, gently expanding your awareness to notice if there are any sounds in the background.",
+   "t": 226.42
+  },
+  {
+   "line": 27,
+   "text": "Some of these sounds may be faint but steady, like a clock ticking, or distant traffic.",
+   "t": 235.73
+  },
+  {
+   "line": 28,
+   "text": "Other sounds may appear and disappear quickly.",
+   "t": 243.77
+  },
+  {
+   "line": 29,
+   "text": "Allow them all to be a part of your soundscape.",
+   "t": 247.57
+  },
+  {
+   "line": 30,
+   "text": "Let sounds be as they are, even if they feel distracting, unexpected, or unpleasant.",
+   "t": 262.23
+  },
+  {
+   "line": 31,
+   "text": "If a sound is sudden or harsh, notice any reaction – perhaps your body tenses up momentarily, or your mind resists.",
+   "t": 273.2
+  },
+  {
+   "line": 32,
+   "text": "See if you can meet the sound and the experience with openness, acknowledging its presence without pushing it away.",
+   "t": 285.51
+  },
+  {
+   "line": 33,
+   "text": "A sound may also feel pleasant, like a bird song or gentle music.",
+   "t": 317.14
+  },
+  {
+   "line": 34,
+   "text": "Notice that as well, if it arises.",
+   "t": 322.98
+  },
+  {
+   "line": 35,
+   "text": "Acknowledge how the body responds – perhaps with warmth, ease, or calm.",
+   "t": 326.85
+  },
+  {
+   "line": 36,
+   "text": "Allow the presence of these sounds without needing to hold on to them or make them last longer.",
+   "t": 334.86
+  },
+  {
+   "line": 37,
+   "text": "You may become aware of emotions arising with sounds.",
+   "t": 345.1
+  },
+  {
+   "line": 38,
+   "text": "Perhaps a sound brings a feeling of joy, curiosity, or discomfort.",
+   "t": 349.61
+  },
+  {
+   "line": 39,
+   "text": "All of these responses are natural.",
+   "t": 356.13
+  },
+  {
+   "line": 40,
+   "text": "Acknowledge them, and let them be part of your experience without needing to fix or change them.",
+   "t": 359.68
+  },
+  {
+   "line": 41,
+   "text": "At times you may notice several sounds at once.",
+   "t": 388.2
+  },
+  {
+   "line": 42,
+   "text": "You may choose to focus on one, or allow them to be together.",
+   "t": 392.97
+  },
+  {
+   "line": 43,
+   "text": "If your attention wanders into thoughts or emotions, this is normal.",
+   "t": 399.78
+  },
+  {
+   "line": 44,
+   "text": "When you notice the mind drifting, patiently bring your attention back to the sounds around you.",
+   "t": 405.78
+  },
+  {
+   "line": 45,
+   "text": "You may choose whichever sound feels easiest to connect with in this moment.",
+   "t": 413.54
+  },
+  {
+   "line": 46,
+   "text": "You may notice that some sounds are more readily received than others.",
+   "t": 430.36
+  },
+  {
+   "line": 47,
+   "text": "Perhaps louder sounds feel closer, and softer ones more distant.",
+   "t": 436.75
+  },
+  {
+   "line": 48,
+   "text": "Allow your attention to adjust naturally, without forcing it.",
+   "t": 446.17
+  },
+  {
+   "line": 49,
+   "text": "Your ears will pick up what they are ready to notice in this moment.",
+   "t": 450.85
+  },
+  {
+   "line": 50,
+   "text": "There may also be moments of silence or quiet spaces between sounds.",
+   "t": 459.26
+  },
+  {
+   "line": 51,
+   "text": "Allow these pauses to also be a part of the soundscape.",
+   "t": 466.55
+  },
+  {
+   "line": 52,
+   "text": "Sometimes, the sounds of your own body may come into your awareness.",
+   "t": 492.58
+  },
+  {
+   "line": 53,
+   "text": "You might hear your breath or your stomach rumbling.",
+   "t": 498.52
+  },
+  {
+   "line": 54,
+   "text": "You might hear your clothes rustling or your footsteps.",
+   "t": 504.29
+  },
+  {
+   "line": 55,
+   "text": "Allow these inner sounds to be part of what you hear.",
+   "t": 510.51
+  },
+  {
+   "line": 56,
+   "text": "Notice the difference between sounds inside you and sounds outside.",
+   "t": 519.2
+  },
+  {
+   "line": 57,
+   "text": "Simply observe how your attention shifts back and forth.",
+   "t": 528.97
+  },
+  {
+   "line": 58,
+   "text": "Spend a few more moments tuning in to sounds, allowing sounds to come and go in your awareness.",
+   "t": 544.84
+  },
+  {
+   "line": 59,
+   "text": "Allow this practice to come to a close when you are ready.",
+   "t": 576.1
+  },
+  {
+   "line": 60,
+   "text": "Take a deep breath, if you like.",
+   "t": 584.57
+  },
+  {
+   "line": 61,
+   "text": "Thank you for your practice.",
+   "t": 595.07
+  }
+ ]
+}

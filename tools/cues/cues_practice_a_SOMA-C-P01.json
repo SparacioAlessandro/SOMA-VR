@@ -1,0 +1,368 @@
+{
+ "version": 1,
+ "script": "SOMA-C-P01",
+ "theme": "practice_a",
+ "condition": "control",
+ "recording": {
+  "id": "445b32f993ffcdef",
+  "durationS": 600.048,
+  "file": "SOMA-C-P01.mp3"
+ },
+ "cues": [
+  {
+   "line": 1,
+   "text": "When you are ready, let's begin this practice.",
+   "t": 0.59
+  },
+  {
+   "line": 2,
+   "text": "Today we will explore the practice of an Environmental Survey.",
+   "t": 4.87
+  },
+  {
+   "line": 3,
+   "text": "You can sit, stand, or lie down.",
+   "t": 10.97
+  },
+  {
+   "line": 4,
+   "text": "Maintain a sharp focus throughout the session.",
+   "t": 15.21
+  },
+  {
+   "line": 5,
+   "text": "If you are sitting, make sure your legs are uncrossed.",
+   "t": 20.54
+  },
+  {
+   "line": 6,
+   "text": "Place your feet flat on the floor to establish a stable baseline.",
+   "t": 25.44
+  },
+  {
+   "line": 7,
+   "text": "If you need to adjust your posture during this task, do so immediately.",
+   "t": 32.64
+  },
+  {
+   "line": 8,
+   "text": "Check that your spine is straight.",
+   "t": 39.68
+  },
+  {
+   "line": 9,
+   "text": "Make whatever practical adjustments to ensure your body is securely positioned.",
+   "t": 43.42
+  },
+  {
+   "line": 10,
+   "text": "Take a normal breath now.",
+   "t": 54.47
+  },
+  {
+   "line": 11,
+   "text": "Direct your gaze forward.",
+   "t": 63.89
+  },
+  {
+   "line": 12,
+   "text": "Keep your eyes open as you prepare for an ordered visual survey.",
+   "t": 67.41
+  },
+  {
+   "line": 13,
+   "text": "Begin to conduct a visual inventory of the room.",
+   "t": 74.68
+  },
+  {
+   "line": 14,
+   "text": "Move your eyes to identify specific colors, distinct shapes, and solid objects.",
+   "t": 79.69
+  },
+  {
+   "line": 15,
+   "text": "Estimate the relative size of the furniture around you.",
+   "t": 91.96
+  },
+  {
+   "line": 16,
+   "text": "Note the exact distance between yourself and the nearest wall.",
+   "t": 98.31
+  },
+  {
+   "line": 17,
+   "text": "Look for right angles.",
+   "t": 104.76
+  },
+  {
+   "line": 18,
+   "text": "Check where the walls meet the ceiling and the floor.",
+   "t": 107.94
+  },
+  {
+   "line": 19,
+   "text": "Trace the geometric lines in the room.",
+   "t": 117.65
+  },
+  {
+   "line": 20,
+   "text": "Follow the vertical edges of the doors, windows, or large furniture.",
+   "t": 122.02
+  },
+  {
+   "line": 21,
+   "text": "Check whether they appear parallel to one another.",
+   "t": 131.45
+  },
+  {
+   "line": 22,
+   "text": "Count the total number of corners visible from your current vantage point.",
+   "t": 137.72
+  },
+  {
+   "line": 23,
+   "text": "One, two, three.",
+   "t": 145.01
+  },
+  {
+   "line": 24,
+   "text": "Assess the overall layout of the space.",
+   "t": 150.28
+  },
+  {
+   "line": 25,
+   "text": "Your goal is to categorize what you see.",
+   "t": 160.24
+  },
+  {
+   "line": 26,
+   "text": "Organize the items into logical groups.",
+   "t": 163.87
+  },
+  {
+   "line": 27,
+   "text": "You might sort objects by their practical function or tally items by their primary color.",
+   "t": 168.02
+  },
+  {
+   "line": 28,
+   "text": "Identify each category and then immediately move to the next section of the room.",
+   "t": 176.0
+  },
+  {
+   "line": 29,
+   "text": "Now, shift your attention to evaluating physical weight distribution.",
+   "t": 214.38
+  },
+  {
+   "line": 30,
+   "text": "Direct your focus to identify the structural contact points supporting your body.",
+   "t": 221.3
+  },
+  {
+   "line": 31,
+   "text": "Find the exact spot where your weight pushes down the hardest on the floor or your chair.",
+   "t": 230.51
+  },
+  {
+   "line": 32,
+   "text": "In your mind, name the materials around you.",
+   "t": 240.61
+  },
+  {
+   "line": 33,
+   "text": "Ask yourself if your seat is made of wood, metal, or another material.",
+   "t": 244.92
+  },
+  {
+   "line": 34,
+   "text": "Calculate if your physical weight is distributed symmetrically, or if it is shifted.",
+   "t": 256.22
+  },
+  {
+   "line": 35,
+   "text": "Note the exact placement of your hands.",
+   "t": 269.03
+  },
+  {
+   "line": 36,
+   "text": "Identify the specific material they are currently in contact with.",
+   "t": 274.18
+  },
+  {
+   "line": 37,
+   "text": "Next, evaluate the position of your feet on the ground.",
+   "t": 279.98
+  },
+  {
+   "line": 38,
+   "text": "Compare the two points of contact.",
+   "t": 285.75
+  },
+  {
+   "line": 39,
+   "text": "Estimate the current ambient temperature of the room in degrees.",
+   "t": 290.09
+  },
+  {
+   "line": 40,
+   "text": "Verify if the structural support is stronger on the left side of your body or the right side.",
+   "t": 297.35
+  },
+  {
+   "line": 41,
+   "text": "Take the next few moments to complete this structural analysis.",
+   "t": 307.64
+  },
+  {
+   "line": 42,
+   "text": "Build a mental checklist of the primary load-bearing points.",
+   "t": 313.27
+  },
+  {
+   "line": 43,
+   "text": "Conduct this evaluation efficiently.",
+   "t": 320.02
+  },
+  {
+   "line": 44,
+   "text": "Organize these spatial details clearly in your mind.",
+   "t": 323.24
+  },
+  {
+   "line": 45,
+   "text": "Shift your focus to the sounds around you.",
+   "t": 358.81
+  },
+  {
+   "line": 46,
+   "text": "Direct your mind to pick out the different noises in the room.",
+   "t": 362.7
+  },
+  {
+   "line": 47,
+   "text": "What background sounds are currently active?",
+   "t": 370.14
+  },
+  {
+   "line": 48,
+   "text": "Try to find more than one source of noise if there are several happening at once.",
+   "t": 374.87
+  },
+  {
+   "line": 49,
+   "text": "Sort these sounds by how loud they are: which ones are louder and which are softer?",
+   "t": 383.52
+  },
+  {
+   "line": 50,
+   "text": "Organize them by how far away they seem: are they close to you or further out in the distance?",
+   "t": 391.34
+  },
+  {
+   "line": 51,
+   "text": "Identify where the sound is coming from—is it on your left, your right, or directly behind you?",
+   "t": 401.71
+  },
+  {
+   "line": 52,
+   "text": "Focus on whether the noise is a steady hum or if it follows a specific rhythm.",
+   "t": 413.18
+  },
+  {
+   "line": 53,
+   "text": "Mentally check off every sound source you find as if you are completing a list.",
+   "t": 421.05
+  },
+  {
+   "line": 54,
+   "text": "If the environment is quiet, estimate the duration of the silence in seconds.",
+   "t": 431.59
+  },
+  {
+   "line": 55,
+   "text": "Or classify the current state as: \"Zero audio detected.\"",
+   "t": 438.72
+  },
+  {
+   "line": 56,
+   "text": "And now, direct your attention to the room's ventilation.",
+   "t": 474.28
+  },
+  {
+   "line": 57,
+   "text": "Can you determine the direction of the airflow?",
+   "t": 479.86
+  },
+  {
+   "line": 58,
+   "text": "Test the air quality in your immediate vicinity.",
+   "t": 483.78
+  },
+  {
+   "line": 59,
+   "text": "Is the air circulating well, or does the space seem enclosed?",
+   "t": 488.19
+  },
+  {
+   "line": 60,
+   "text": "If you cannot detect any drafts, that is a valid data point.",
+   "t": 494.34
+  },
+  {
+   "line": 61,
+   "text": "Simply record that absence in your mental checklist.",
+   "t": 500.13
+  },
+  {
+   "line": 62,
+   "text": "Next, do a quick temperature check of the room.",
+   "t": 516.33
+  },
+  {
+   "line": 63,
+   "text": "You might notice the floor is cooler, while the air near the ceiling is warmer.",
+   "t": 520.78
+  },
+  {
+   "line": 64,
+   "text": "The goal is to measure your space quickly.",
+   "t": 527.65
+  },
+  {
+   "line": 65,
+   "text": "Guess the exact temperature of the room in degrees, or rate it on a scale from 1 to 10.",
+   "t": 530.51
+  },
+  {
+   "line": 66,
+   "text": "We will now end this practice.",
+   "t": 558.52
+  },
+  {
+   "line": 67,
+   "text": "Do one last check of your physical position.",
+   "t": 561.93
+  },
+  {
+   "line": 68,
+   "text": "Are you sitting, standing, or lying down?",
+   "t": 565.38
+  },
+  {
+   "line": 69,
+   "text": "Take one or two breaths to mark the end of this exercise.",
+   "t": 569.46
+  },
+  {
+   "line": 70,
+   "text": "Now bring this analysis to a close.",
+   "t": 572.69
+  },
+  {
+   "line": 71,
+   "text": "Thank you for your practice.",
+   "t": 595.7
+  }
+ ]
+}

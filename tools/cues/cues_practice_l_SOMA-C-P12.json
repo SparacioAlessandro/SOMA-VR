@@ -1,0 +1,428 @@
+{
+ "version": 1,
+ "script": "SOMA-C-P12",
+ "theme": "practice_l",
+ "condition": "control",
+ "recording": {
+  "id": "387080d05334e77d",
+  "durationS": 600.048,
+  "file": "SOMA-C-P12.mp3"
+ },
+ "cues": [
+  {
+   "line": 1,
+   "text": "When you are ready, let's begin this practice.",
+   "t": 2.3
+  },
+  {
+   "line": 2,
+   "text": "Today we will perform a Sound Tracking Exercise.",
+   "t": 6.83
+  },
+  {
+   "line": 3,
+   "text": "Sound is constantly present in our environment, yet we rarely process it systematically.",
+   "t": 13.18
+  },
+  {
+   "line": 4,
+   "text": "In this procedure, we will not simply listen.",
+   "t": 21.59
+  },
+  {
+   "line": 5,
+   "text": "We will actively track the acoustic environment to maintain our spatial orientation.",
+   "t": 25.49
+  },
+  {
+   "line": 6,
+   "text": "Note that this is an active protocol of focused auditory tracking.",
+   "t": 34.19
+  },
+  {
+   "line": 7,
+   "text": "You do not require silence for this evaluation.",
+   "t": 39.85
+  },
+  {
+   "line": 8,
+   "text": "You can perform this scan either indoors or outdoors.",
+   "t": 44.23
+  },
+  {
+   "line": 9,
+   "text": "Before beginning, confirm that your environment is safe.",
+   "t": 50.23
+  },
+  {
+   "line": 10,
+   "text": "Ensure that focusing your attention will not cause any issues, such as standing near a busy road.",
+   "t": 55.42
+  },
+  {
+   "line": 11,
+   "text": "If you are in a safe place, proceed.",
+   "t": 63.01
+  },
+  {
+   "line": 12,
+   "text": "Establish a stable physical position.",
+   "t": 68.05
+  },
+  {
+   "line": 13,
+   "text": "Stand or sit upright with purpose.",
+   "t": 72.41
+  },
+  {
+   "line": 14,
+   "text": "Verify that your spine is straight.",
+   "t": 77.08
+  },
+  {
+   "line": 15,
+   "text": "You are the central point of this map.",
+   "t": 81.17
+  },
+  {
+   "line": 16,
+   "text": "Set your intention to scan for concrete information rather than just hearing passively.",
+   "t": 85.54
+  },
+  {
+   "line": 17,
+   "text": "First, make a logical prediction.",
+   "t": 94.48
+  },
+  {
+   "line": 18,
+   "text": "Based on your current location, what specific sounds do you expect to detect?",
+   "t": 97.86
+  },
+  {
+   "line": 19,
+   "text": "A running appliance?",
+   "t": 105.55
+  },
+  {
+   "line": 20,
+   "text": "Traffic?",
+   "t": 108.12
+  },
+  {
+   "line": 21,
+   "text": "People talking?",
+   "t": 109.53
+  },
+  {
+   "line": 22,
+   "text": "Create a mental list of three expected sounds.",
+   "t": 111.16
+  },
+  {
+   "line": 23,
+   "text": "Then, verify your prediction by scanning the environment.",
+   "t": 117.45
+  },
+  {
+   "line": 24,
+   "text": "Check if your assumptions were correct.",
+   "t": 122.9
+  },
+  {
+   "line": 25,
+   "text": "Begin the acoustic scan.",
+   "t": 127.19
+  },
+  {
+   "line": 26,
+   "text": "Actively detect the loudest sound in your immediate vicinity.",
+   "t": 130.55
+  },
+  {
+   "line": 27,
+   "text": "Isolate this sound.",
+   "t": 139.22
+  },
+  {
+   "line": 28,
+   "text": "Determine if its origin is a machine, a person, or something in nature.",
+   "t": 142.27
+  },
+  {
+   "line": 29,
+   "text": "Label the signal in your mind.",
+   "t": 150.64
+  },
+  {
+   "line": 30,
+   "text": "Name it \"Source A.\" Then, move to the next loudest sound and designate it as \"Source B.\" Identifying and categorizing the source is the goal.",
+   "t": 153.59
+  },
+  {
+   "line": 31,
+   "text": "Perform a distance check.",
+   "t": 180.35
+  },
+  {
+   "line": 32,
+   "text": "Select a specific sound source and estimate its physical distance in meters or feet.",
+   "t": 183.1
+  },
+  {
+   "line": 33,
+   "text": "Is it within arm's reach, across the room, or outside the building?",
+   "t": 191.46
+  },
+  {
+   "line": 34,
+   "text": "If the source is moving, track its path.",
+   "t": 198.16
+  },
+  {
+   "line": 35,
+   "text": "Determine if it is approaching or moving away.",
+   "t": 203.54
+  },
+  {
+   "line": 36,
+   "text": "Maintain a continuous mental map of where these objects exist relative to your position.",
+   "t": 208.55
+  },
+  {
+   "line": 37,
+   "text": "Now, calculate the precise direction.",
+   "t": 220.17
+  },
+  {
+   "line": 38,
+   "text": "Visualize a standard clock face surrounding your position, with twelve o'clock directly ahead.",
+   "t": 226.16
+  },
+  {
+   "line": 39,
+   "text": "Locate the sound's origin on this grid.",
+   "t": 236.2
+  },
+  {
+   "line": 40,
+   "text": "Is it at exactly two o'clock?",
+   "t": 240.86
+  },
+  {
+   "line": 41,
+   "text": "Is it at nine o'clock?",
+   "t": 243.75
+  },
+  {
+   "line": 42,
+   "text": "Note the angle accurately.",
+   "t": 247.03
+  },
+  {
+   "line": 43,
+   "text": "Do not accept a vague location.",
+   "t": 250.03
+  },
+  {
+   "line": 44,
+   "text": "Now, monitor the background noise.",
+   "t": 274.4
+  },
+  {
+   "line": 45,
+   "text": "Scan beneath the loud, obvious sounds.",
+   "t": 278.08
+  },
+  {
+   "line": 46,
+   "text": "Analyze the steady, low-level hum of your environment, such as the buzz of lighting or distant traffic.",
+   "t": 283.61
+  },
+  {
+   "line": 47,
+   "text": "Isolate this foundational base layer.",
+   "t": 293.56
+  },
+  {
+   "line": 48,
+   "text": "If a sudden, new sound pierces this layer, flag it immediately as a new signal.",
+   "t": 298.63
+  },
+  {
+   "line": 49,
+   "text": "Analyze the environment for uneven patterns.",
+   "t": 316.04
+  },
+  {
+   "line": 50,
+   "text": "Most audio is rhythmic, but you should actively scan for irregular events.",
+   "t": 320.99
+  },
+  {
+   "line": 51,
+   "text": "Listen for a sudden impact or a rapid change in pitch.",
+   "t": 328.06
+  },
+  {
+   "line": 52,
+   "text": "Your task is to log these changes the exact moment they occur.",
+   "t": 333.62
+  },
+  {
+   "line": 53,
+   "text": "Register the fluctuation mentally as raw data.",
+   "t": 340.08
+  },
+  {
+   "line": 54,
+   "text": "Do not evaluate the sound subjectively.",
+   "t": 344.38
+  },
+  {
+   "line": 55,
+   "text": "Conduct an inventory count.",
+   "t": 350.26
+  },
+  {
+   "line": 56,
+   "text": "Tally the distinct individual sources currently operating around you.",
+   "t": 353.09
+  },
+  {
+   "line": 57,
+   "text": "Determine if the acoustic environment is simple, with under three sources.",
+   "t": 358.74
+  },
+  {
+   "line": 58,
+   "text": "Or classify it as complex, with over five active sources.",
+   "t": 365.72
+  },
+  {
+   "line": 59,
+   "text": "Log your final count.",
+   "t": 371.64
+  },
+  {
+   "line": 60,
+   "text": "Engage selective focus.",
+   "t": 394.04
+  },
+  {
+   "line": 61,
+   "text": "If the environment is noisy, test your auditory filtering.",
+   "t": 397.72
+  },
+  {
+   "line": 62,
+   "text": "Select one specific sound stream.",
+   "t": 404.18
+  },
+  {
+   "line": 63,
+   "text": "Lock onto this frequency as your primary target.",
+   "t": 409.13
+  },
+  {
+   "line": 64,
+   "text": "Actively ignore all other sounds, treating them strictly as background static.",
+   "t": 414.5
+  },
+  {
+   "line": 65,
+   "text": "Hold this isolation for as long as possible.",
+   "t": 423.32
+  },
+  {
+   "line": 66,
+   "text": "If the primary signal stops, immediately switch to a new target to continue the tracking process.",
+   "t": 427.43
+  },
+  {
+   "line": 67,
+   "text": "This is a rigorous test of auditory filtering.",
+   "t": 435.56
+  },
+  {
+   "line": 68,
+   "text": "Now select one sound source that varies over time — perhaps traffic, a machine cycling, or intermittent voices.",
+   "t": 470.25
+  },
+  {
+   "line": 69,
+   "text": "Track its pattern.",
+   "t": 482.95
+  },
+  {
+   "line": 70,
+   "text": "Does it follow a regular rhythm, or is it irregular?",
+   "t": 485.67
+  },
+  {
+   "line": 71,
+   "text": "Predict when the next occurrence will happen.",
+   "t": 491.35
+  },
+  {
+   "line": 72,
+   "text": "Count the seconds between events.",
+   "t": 498.72
+  },
+  {
+   "line": 73,
+   "text": "Test your prediction accuracy.",
+   "t": 502.67
+  },
+  {
+   "line": 74,
+   "text": "If the sound is constant rather than intermittent, estimate how long it will continue before stopping or changing.",
+   "t": 507.06
+  },
+  {
+   "line": 75,
+   "text": "This tests your ability to model temporal acoustic patterns.",
+   "t": 516.36
+  },
+  {
+   "line": 76,
+   "text": "Execute a final check.",
+   "t": 532.8
+  },
+  {
+   "line": 77,
+   "text": "Expand your tracking range one last time.",
+   "t": 536.0
+  },
+  {
+   "line": 78,
+   "text": "Verify the data in both your immediate vicinity and the distance.",
+   "t": 540.9
+  },
+  {
+   "line": 79,
+   "text": "Confirm you have successfully built a complete mental map of the current acoustic environment.",
+   "t": 548.51
+  },
+  {
+   "line": 80,
+   "text": "Ensure your focus remains oriented, calculating, and stable.",
+   "t": 556.88
+  },
+  {
+   "line": 81,
+   "text": "We will now conclude this tracking exercise.",
+   "t": 582.96
+  },
+  {
+   "line": 82,
+   "text": "Do a final check of your physical posture to reset.",
+   "t": 588.54
+  },
+  {
+   "line": 83,
+   "text": "Thank you for your practice.",
+   "t": 595.22
+  }
+ ]
+}

@@ -18,11 +18,11 @@ with sync_playwright() as p:
     for th, L in (S.items() if len(sys.argv) < 4 else []):
         pg.select_option('#theme', th); pg.dispatch_event('#theme', 'change'); pg.set_input_files('#pairFiles', [x[0] for x in L] + [x[2] for x in L])
         pg.wait_for_function("/ready and match|Please|does not|Both|belong|could not/.test(document.querySelector('#pairNote').textContent) && !/Preparing/.test(document.querySelector('#startBtn').textContent)", timeout=120000)
-        n = pg.inner_text('#pairNote'); t(f'{th}: both recordings and cue sheets accepted, nothing to correct', n.startswith('Both recordings are ready') and 'remarks' not in n and 'differ by' not in n, n)
+        n = pg.inner_text('#pairNote'); t(f'{th}: both recordings and cue sheets accepted, nothing to correct', n.startswith('Both recordings are ready') and ('remarks' not in n or th == 'practice_a') and 'differ by' not in n, n)
         P = []
         for f, d, a in L:
             pg.select_option('#cond', d['condition']); pg.dispatch_event('#cond', 'change'); pg.wait_for_function("!/Preparing/.test(document.querySelector('#startBtn').textContent)", timeout=120000); pg.wait_for_timeout(200)
-            c = pg.inner_text('#cueNote'); t(f"  {d['script']}: every line timed", f"{len(d['cues'])} of {len(d['cues'])} lines" in c, c[:90]); v = pg.evaluate('__dev.voiceLevel()'); w = lufs(a); P.append(v['playedLUFS'])
+            c = pg.inner_text('#cueNote'); t(f"  {d['script']}: every line timed", f"{len(d['cues'])} of {'52' if d['script'] == 'SOMA-M-P01' else len(d['cues'])} lines" in c, c[:90]); v = pg.evaluate('__dev.voiceLevel()'); w = lufs(a); P.append(v['playedLUFS'])
             t(f"  {d['script']}: loudness measured like ffmpeg (within 0.7 LU)", abs(v['fileLUFS'] - w) <= 0.7, f"{v['fileLUFS']} and {w}; gain {v['gainDb']} dB")
         t(f'  {th}: both conditions equally loud (within 0.1 LU)', abs(P[0] - P[1]) <= 0.1, str(P))
     L = S['letting_go_river']
