@@ -26,7 +26,7 @@ with sync_playwright() as p:
     pg.goto(f'http://127.0.0.1:{h.server_address[1]}/source/index.html'); pg.wait_for_function('window.__dev', timeout=120000); pg.evaluate('__dev.stop(); __dev.renderer.setSize(16, 16, false)')
     TH = pg.evaluate('Object.entries(__dev.THEME_MODS).map(([id, m]) => ({ id, lines: m.lines, acts: m.acts }))'); EV = pg.evaluate('__dev.EVENTS.filter(e => e.spatial).map(e => [e.id, e.f, e.win])')
     over = {}
-    for t in TH:
+    for t in [t for t in TH if t['acts']['control']]:   # the practices have no movement to time
         for c in ('mindfulness', 'control'):
             L, A = t['lines'][c], t['acts'][c]; nom = [f * 120 for f in fr(L)]
             for a in A: ck(f"{t['id']} {c} {a['id']}: act starts within 9 s of its line at 120 s", abs(a['from'] - nom[a['line']]) < 9 or a['from'] < 3, f"line {a['line'] + 1} at {nom[a['line']]:.1f}, act {a['from']}-{a['to']}")
