@@ -423,9 +423,10 @@ import gentlenessFigure from './themes/gentleness_figure.js';
 import lettingGoRiver from './themes/letting_go_river.js';
 import patienceSeed from './themes/patience_seed.js';
 import patienceFlock from './themes/patience_flock.js';
+import gentlenessLab from './themes/gentleness_lab.js';
 import acceptanceStone from './themes/acceptance_stone.js';
 // Theme modules: each owns one file in themes/ (see themes/README.md for the contract)
-const THEME_MODS = Object.fromEntries([lettingGo, gentlenessHands, gentlenessFigure, lettingGoRiver, patienceSeed, patienceFlock, acceptanceStone].map(m => [m.id, m]));
+const THEME_MODS = Object.fromEntries([lettingGo, gentlenessHands, gentlenessFigure, lettingGoRiver, patienceSeed, patienceFlock, gentlenessLab, acceptanceStone].map(m => [m.id, m]));
 
 // Graphics budget. Add ?q=low to the address to switch to the lighter set without editing anything; the version
 // string saved with each session records which one was used.

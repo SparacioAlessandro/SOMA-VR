@@ -20,14 +20,16 @@ export function together(b) {
 }
 
 export const LAKE = { y: -0.55, z0: -17 };   // water level; the near shore runs about 17 m in front of the seat
-const shore = x => LAKE.z0 - 1.6 * Math.sin(x * 0.07 + 0.6) - 0.9 * Math.sin(x * 0.19 + 2.1);
+const shoreOf = x => LAKE.z0 - 1.6 * Math.sin(x * 0.07 + 0.6) - 0.9 * Math.sin(x * 0.19 + 2.1);
 const FAR_SHORE = x => -205 - 22 * Math.sin(x * 0.011 + 1.0);
 
-function buildLake(ctx, group) {
+// Open country for the scenes of the control themes: a grassy bank with a lake, or (lake: false) a meadow. keep(x, z): no grass here.
+export function buildLand(ctx, group, { lake = true, keep = null, seat = true } = {}) {
+  const shore = lake ? shoreOf : () => -150;   // without a lake the meadow runs on to the far fields
   const { stdMat, Q, M, T } = ctx, { mulberry32, fbm, nA, nB, nC, canvasToTex } = ctx.helpers, LOW = (Q.leaves || 1) < 0.9;
   const H = (x, z) => {
     const near = z - shore(x), far = FAR_SHORE(x) - z, r = Math.hypot(x, z);
-    let y = near > 0 ? -0.62 + 0.62 * smooth(near / 9) : far > 0 ? -0.62 + 0.035 * far + 0.00006 * far * far : -1.2;
+    let y = near > 0 ? (lake ? -0.62 + 0.62 * smooth(near / 9) : 0) : far > 0 ? (lake ? -0.62 : 0) + 0.035 * far + 0.00006 * far * far : lake ? -1.2 : 0;
     if (near > 0) y += (fbm(nB, x * 0.08 + 3, z * 0.08 + 8, 4096, 3) - 0.5) * 0.7 * smooth((r - 4) / 12);
     if (far > 0) y += (fbm(nA, x * 0.006 + 2, z * 0.006 + 5, 4096, 3) - 0.5) * 26 * smooth(far / 260);
     if (z > 20) y += 0.02 * (z - 20);
@@ -40,7 +42,7 @@ function buildLake(ctx, group) {
       const rr = i ? RMAX * Math.pow(i / RINGS, 2.35) : 0, a = (j + (i % 2) * 0.5) / SEGS * Math.PI * 2, x = Math.sin(a) * rr, z = Math.cos(a) * rr, near = z - shore(x);
       pos.push(x, H(x, z), z); uv.push(x * 0.45, z * 0.45);
       const n = fbm(nA, x * 0.05 + 40, z * 0.05 + 40, 64, 3); c.copy(A).lerp(DRY, clamp01((n - 0.42) * 2.4)).multiplyScalar(0.9 + 0.2 * nC(x * 0.4 + 5, z * 0.4 + 5, 64));
-      if (near > 0) c.lerp(WET, 0.8 * (1 - smooth(near / 6))); if (Math.abs(near) < 1.6) c.lerp(MUD, 0.7 * (1 - Math.abs(near) / 1.6));
+      if (lake && near > 0) c.lerp(WET, 0.8 * (1 - smooth(near / 6))); if (lake && Math.abs(near) < 1.6) c.lerp(MUD, 0.7 * (1 - Math.abs(near) / 1.6));
       c.lerp(FAR, 0.8 * smooth((rr - 25) / 160)); c.lerp(HILL, 0.85 * smooth((rr - 260) / 900)); col.push(c.r, c.g, c.b);
     }
     for (let i = 0; i < RINGS; i++) for (let j = 0; j < SEGS; j++) { const a = i * SEGS + j, b = i * SEGS + (j + 1) % SEGS, d = a + SEGS, e = b + SEGS; if (!i) idx.push(a, d, e); else idx.push(a, d, b, b, d, e); }
@@ -62,21 +64,21 @@ function buildLake(ctx, group) {
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }` });
-  { const g = new THREE.PlaneGeometry(900, 260, 1, 1).rotateX(-Math.PI / 2); g.translate(0, LAKE.y, -135); const m = new THREE.Mesh(g, water); m.receiveShadow = false; group.add(m); }
+  if (lake) { const g = new THREE.PlaneGeometry(900, 260, 1, 1).rotateX(-Math.PI / 2); g.translate(0, LAKE.y, -135); const m = new THREE.Mesh(g, water); m.receiveShadow = false; group.add(m); }
   /* Grass on the bank, reeds along the water */
   {
     const r = mulberry32(411), off = [], shp = [], tnt = [], N = LOW ? 7000 : 17000; let n = 0, k = 0;
-    while (n < N && k++ < N * 5) { const rr = 0.7 + Math.pow(r(), 0.7) * 24, a = r() * Math.PI * 2, x = Math.sin(a) * rr, z = Math.cos(a) * rr; if (z - shore(x) < 0.9 || (Math.abs(x) < 1.1 && z > -0.3 && z < 0.6)) continue;
+    while (n < N && k++ < N * 5) { const rr = 0.7 + Math.pow(r(), 0.7) * 24, a = r() * Math.PI * 2, x = Math.sin(a) * rr, z = Math.cos(a) * rr; if (z - shore(x) < 0.9 || (Math.abs(x) < 1.1 && z > -0.3 && z < 0.6) || (keep && keep(x, z))) continue;
       off.push(x, H(x, z), z); shp.push(0.009 + r() * 0.006, (0.06 + r() * 0.1) * (0.7 + 0.7 * fbm(nB, x * 0.3, z * 0.3, 64, 2)), r() * Math.PI, r() * 6.28); const d = clamp01((fbm(nA, x * 0.05 + 40, z * 0.05 + 40, 64, 3) - 0.42) * 2.4), s = 0.85 + 0.3 * r(); tnt.push((0.16 + 0.16 * d) * s, (0.19 + 0.10 * d) * s, (0.07 + 0.05 * d) * s); n++; }
     ctx.tufts(group, { off, shp, tnt }, { every: 1, width: 0.26, height: 1.3 });
-    const o2 = [], s2 = [], t2 = []; for (let i = 0; i < (LOW ? 1500 : 3600); i++) { const x = (r() - 0.5) * 90, z = shore(x) + (r() - 0.6) * 3.6; if (Math.abs(x) < 9 && r() < 0.8 || fbm(nC, x * 0.12 + 4, 3, 64, 2) < 0.47) continue; o2.push(x, Math.max(H(x, z), LAKE.y - 0.2), z); s2.push(0.010 + r() * 0.008, (0.35 + r() * 0.75) * (0.7 + 0.6 * fbm(nB, x * 0.2, 7, 64, 2)), r() * Math.PI, r() * 6.28); const s = 0.8 + 0.4 * r(); t2.push(0.27 * s, 0.25 * s, 0.11 * s); }
-    ctx.tufts(group, { off: o2, shp: s2, tnt: t2 }, { every: 1, width: 0.3, height: 1.2 });
+    if (lake) { const o2 = [], s2 = [], t2 = []; for (let i = 0; i < (LOW ? 1500 : 3600); i++) { const x = (r() - 0.5) * 90, z = shore(x) + (r() - 0.6) * 3.6; if (Math.abs(x) < 9 && r() < 0.8 || fbm(nC, x * 0.12 + 4, 3, 64, 2) < 0.47) continue; o2.push(x, Math.max(H(x, z), LAKE.y - 0.2), z); s2.push(0.010 + r() * 0.008, (0.35 + r() * 0.75) * (0.7 + 0.6 * fbm(nB, x * 0.2, 7, 64, 2)), r() * Math.PI, r() * 6.28); const s = 0.8 + 0.4 * r(); t2.push(0.27 * s, 0.25 * s, 0.11 * s); }
+    ctx.tufts(group, { off: o2, shp: s2, tnt: t2 }, { every: 1, width: 0.3, height: 1.2 }); }
   }
   /* Trees that hold the two bird calls, a few at the back, a bench and the post of the chimes */
   ctx.vegetation(group, ({ tree }) => { const S = LOW ? 0.6 : 1; tree(-7.0, 1.0, 0.95, 11, Math.round(380 * S), false, 'round'); tree(8.0, -6.0, 0.95, 23, Math.round(380 * S), false, 'round'); tree(-12.5, 6.5, 1.0, 37, Math.round(280 * S), false, 'oak'); tree(12.5, 4.5, 1.0, 41, Math.round(280 * S), false, 'oak'); tree(2.0, 13, 1.1, 53, Math.round(260 * S), false, 'round');
     const r = mulberry32(9); for (let i = 0; i < (LOW ? 14 : 30); i++) { const x = (r() - 0.5) * 520, z = FAR_SHORE(x) - 8 - 60 * r(); tree(x, z, 1.4 + r() * 0.9, 500 + i, 46, true, r() < 0.5 ? 'round' : 'oak', H(x, z)); } });
   const wood = [], box = (w, h, d, x, y, z, rx = 0) => { const g = new THREE.BoxGeometry(w, h, d); g.rotateX(rx); g.translate(x, y, z); wood.push(g.toNonIndexed()); };
-  box(1.9, 0.06, 0.2, 0, 0.45, -0.02); box(1.9, 0.06, 0.2, 0, 0.452, 0.19); for (const s of [-0.72, 0.72]) { box(0.1, 0.42, 0.1, s, 0.21, -0.04); box(0.1, 0.42, 0.1, s, 0.21, 0.24); box(0.09, 0.62, 0.09, s, 0.72, 0.36, -0.16); } box(1.9, 0.12, 0.05, 0, 0.74, 0.4, -0.16); box(1.9, 0.12, 0.05, 0, 0.92, 0.43, -0.16);
+  if (seat) { box(1.9, 0.06, 0.2, 0, 0.45, -0.02); box(1.9, 0.06, 0.2, 0, 0.452, 0.19); for (const s of [-0.72, 0.72]) { box(0.1, 0.42, 0.1, s, 0.21, -0.04); box(0.1, 0.42, 0.1, s, 0.21, 0.24); box(0.09, 0.62, 0.09, s, 0.72, 0.36, -0.16); } box(1.9, 0.12, 0.05, 0, 0.74, 0.4, -0.16); box(1.9, 0.12, 0.05, 0, 0.92, 0.43, -0.16); }
   { const P = ctx.CHIME_POS; box(0.13, 2.95, 0.13, P.x + 0.72, 1.4, P.z); box(0.86, 0.07, 0.08, P.x + 0.36, 2.37, P.z); }
   { const m = new THREE.Mesh(mergeAll(wood), M.wood); m.castShadow = m.receiveShadow = true; group.add(m); }
 }
@@ -126,7 +128,7 @@ export function buildBirds(ctx, group) {
 }
 
 export function buildFlock(ctx, parent) {
-  const group = new THREE.Group(); parent.add(group); buildLake(ctx, group); const birds = buildBirds(ctx, group);
+  const group = new THREE.Group(); parent.add(group); buildLand(ctx, group); const birds = buildBirds(ctx, group);
   const scene = ctx.scene, MIST = { color: new THREE.Color(0xc3cdd2), near: 70, far: 2600 }; let own = false, saved = null;
   const mist = on => { if (on === own || !scene.fog) return; const g = scene.fog; if (on) { saved = [g.color.clone(), g.near, g.far]; g.color.copy(MIST.color); g.near = MIST.near; g.far = MIST.far; } else { g.color.copy(saved[0]); g.near = saved[1]; g.far = saved[2]; } own = on; };
   return { group, birds, mist, update(st, tl) { birds.update(st, tl ? tl.base(st) : st, tl ? (tl.base(st + 0.2) - tl.base(Math.max(0, st - 0.2))) / Math.min(0.4, st + 0.2) : 1); } };
