@@ -7,18 +7,16 @@
 // A screen behind the balance draws the same error as a line, so the change can be followed without bending the head.
 // Reading, beats and cues are those of the shared-place version (gentleness_common.js). Pure function of session time.
 import * as THREE from '../../vendor/three.module.js';
-import { createHand, skinMaterial, createSeatedBody, mergeStatic, HB, FINGERS, THUMB, HP, mixHP, smooth, lerp } from './hands.js';
-import { KEY, WEIGHT_T, scaleReading, createScaleProp, measureRefs, handQuat, tripTarget, env, track } from './gentleness_common.js';
+import { mergeStatic } from './hands.js';
+import { createDeskHands } from './desk_hands.js';
+import { KEY, WEIGHT_T, scaleReading, createScaleProp, tripTarget, track } from './gentleness_common.js';
 import { buildLand } from './flock.js';
 import { mergeAll, paint } from './patience_seed_place.js';
-const V3 = THREE.Vector3, Q4 = THREE.Quaternion;
+const V3 = THREE.Vector3;
 const TOP = 0.735;                                             // bench top
 export const BAL = { x: 0, z: -0.43, w: 0.2, d: 0.27, h: 0.062, panR: 0.05, panZ: -0.055 };   // balance on the bench
 const PAN = new V3(BAL.x, TOP + BAL.h + 0.0125, BAL.z + BAL.panZ);
 const CASE = new V3(0.185, TOP, -0.475);
-const POINT = HP({ f: [[0.2, 0.22, 0.12], [1.0, 1.25, 0.6], [1.1, 1.35, 0.7], [1.15, 1.35, 0.7]], spread: [-0.08, 0, 0.08, 0.16], th: [0.5, 0.35, 0.35, 0.3], arch: 0.15 });
-const FLAT = HP({ f: [[0.16, 0.26, 0.14], [0.14, 0.26, 0.14], [0.15, 0.27, 0.15], [0.18, 0.3, 0.16]], spread: [-0.1, 0, 0.1, 0.22], th: [0.12, 0.1, 0.12, 0.12], arch: 0.08 });
-const E_POINT = [-0.62, 0.22, 2.95], REST = { R: { p: [0.235, TOP + 0.031, -0.195], e: [0.02, 0.3, Math.PI - 0.06] }, L: { p: [0.2, TOP + 0.031, -0.215], e: [0.02, 0.32, Math.PI - 0.06] } };
 
 function buildRoom(ctx, group) {
   const { stdMat, M, Q } = ctx, W = 3.3, Z0 = -1.72, Z1 = 3.4, HH = 2.75;
@@ -106,31 +104,21 @@ export function buildLab(ctx, parent) {
   const group = new THREE.Group(); parent.add(group); const low = (ctx.Q.leaves || 1) < 0.9;
   buildLand(ctx, group, { lake: false, seat: false, keep: (x, z) => Math.abs(x) < 3.7 && z > -2.1 && z < 3.9 }); buildRoom(ctx, group);
   const bal = buildBalance(ctx, group), screen = buildScreen(ctx, group), prop = createScaleProp(ctx), { weight, caseG } = prop; group.add(weight, caseG); caseG.position.copy(CASE); caseG.scale.setScalar(1.15); weight.scale.setScalar(1.15);
-  const seat = caseG.userData.seat.clone().multiplyScalar(1.15).add(CASE), body = createSeatedBody(ctx); group.add(body.mesh);
-  const skin = skinMaterial(ctx.stdMat), h = low ? 0.0042 : 0.0036, hands = { R: createHand(ctx, { side: 1, mat: skin, h }), L: createHand(ctx, { side: -1, mat: skin, h }) }; group.add(hands.R.mesh, hands.L.mesh);
-  const refs = measureRefs(hands.R, HB, FINGERS, THUMB), tipOf = () => hands.R.bones[HB.fingers[0][2]].localToWorld(new V3(0, 0.004, -(FINGERS[0].len[2] + 0.004)));
-  hands.R.setPose(POINT); hands.R.placeWrist(new V3(), new Q4()); hands.R.mesh.updateMatrixWorld(true); refs.point = tipOf().applyMatrix4(new THREE.Matrix4().copy(hands.R.mesh.matrixWorld).invert());
-  const S0 = { R: body.shoulders[1], L: body.shoulders[0] }, pole = { R: new V3(0.75, -0.6, 0.35).normalize(), L: new V3(-0.75, -0.6, 0.35).normalize() };
+  const seat = caseG.userData.seat.clone().multiplyScalar(1.15).add(CASE), desk = createDeskHands(ctx, group, { top: TOP }), { hands, refs } = desk;
   group.updateMatrixWorld(true); const keyTop = b => b.localToWorld(new V3(0, 0.005, 0)), TARE = keyTop(bal.tare), POWER = keyTop(bal.power);
-  const G = { birdYaw: 0, birdPos: new V3(), caseSeat: seat, panTop: PAN }, q = new Q4(), qe = new Q4(), W = new V3(), KN = 0.028 * 0.15;
-  const press = (tl, f, dt, target, st) => { const k = tl.k, s = (st - tl.at(f)) / k; if (s < 0 || s > dt + 2.2) return null;   // reach, press at dt, back
-    const w = track(s, [[0, 0], [dt - 0.3, 1], [dt + 0.7, 1], [dt + 2.2, 0]]), down = env(s, dt - 0.25, 0.25, 0.22, 0.3); return { w, grip: target.clone().add(new V3(0, 0.02 * (1 - down) - 0.0015 * down, 0.006 * (1 - down))), e: E_POINT, hp: POINT, ref: 'point', down }; };
-  function place(nm, p, e, hp) { const sd = nm === 'R' ? 1 : -1; hands[nm].setPose(hp); hands[nm].placeArm(S0[nm], W.set(p[0] * sd, p[1], p[2]), handQuat(e, sd, q), pole[nm]); }
-  const dev = {};
+  const G = { birdYaw: 0, birdPos: new V3(), caseSeat: seat, panTop: PAN }, KN = 0.028 * 0.15, dev = {};
   function update(st, tl) {
-    const vis = st != null; for (const m of [hands.R.mesh, hands.L.mesh, body.mesh, weight, caseG]) m.visible = vis; if (!vis) { bal.setReading({ on: false }); return; }
-    const k = tl.k, br = 0.0012 * Math.sin(st * 1.35);
-    place('L', [REST.L.p[0], REST.L.p[1] + br * 0.3, REST.L.p[2]], REST.L.e, FLAT);
+    const vis = st != null; desk.show(vis); weight.visible = caseG.visible = vis; if (!vis) { bal.setReading({ on: false }); return; }
+    const k = tl.k;
     const tP = tl.at(KEY.PLACE), tC = tl.at(KEY.CARE), trip = (t0, end, lead) => track(st - t0, [[0, 0], [1.6 * k, 1], [lead * k, 1], [end * k, 0]]), wP = trip(tP, 8.8, 6.6), wC = trip(tC, 8.6, 6.4);
-    let T = press(tl, KEY.LIFT, 1.2, POWER, st) || press(tl, KEY.TARE, 1.1, TARE, st), w = T ? T.w : 0;
+    let T = desk.press(st, tl.at(KEY.LIFT), k, 1.2, POWER) || desk.press(st, tl.at(KEY.TARE), k, 1.1, TARE), w = T ? T.w : 0;
     bal.power.position.y = -0.0022 * (T && st < tl.at(KEY.LOOSE) ? T.down : 0); bal.tare.position.y = -0.0022 * (T && st > tl.at(KEY.LOOSE) ? T.down : 0);
     if (!T && wP > 0) { T = tripTarget({ mode: 'place', w: wP, s: st - tP, k }, G); w = wP; } else if (!T && wC > 0) { T = tripTarget({ mode: 'remove', w: wC, s: st - tC, k }, G); w = wC; }
-    let p = REST.R.p, e = REST.R.e, hp = FLAT;
-    if (T) { if (T.ref === 'pinch') T.grip.y += KN; const wr = T.grip.clone().sub(refs[T.ref].clone().applyQuaternion(handQuat(T.e, 1, qe))), lift = 4 * w * (1 - w) * 0.035; p = [lerp(p[0], wr.x, w), lerp(p[1], wr.y, w) + lift, lerp(p[2], wr.z, w)]; e = e.map((v, i) => lerp(v, T.e[i], w)); hp = mixHP(FLAT, T.hp, w); }
-    place('R', p, e, hp); dev.T = T; dev.w = w;
+    if (T && T.ref === 'pinch') T.grip.y += KN;
+    desk.pose(st, T, w); dev.T = T; dev.w = w;
     if (T && T.attach) { hands.R.mesh.updateMatrixWorld(true); group.updateWorldMatrix(true, false); weight.position.copy(refs.pinch).applyMatrix4(hands.R.wrist.matrixWorld); weight.position.y -= weight.userData.knob.y * 1.15; }
     else weight.position.copy(st > tP + WEIGHT_T.land * k && st < tC + 2 * k ? PAN : seat);
     bal.setReading(scaleReading(st, tl)); screen.update(st, tl);
   }
-  return { group, update, focus: o => o.set(BAL.x, TOP + 0.09, BAL.z), dev: { group, hands, refs, weight, PAN, seat, TARE, POWER, bal, state: dev, tip: tipOf } };
+  return { group, update, focus: o => o.set(BAL.x, TOP + 0.09, BAL.z), dev: { group, hands, refs, weight, PAN, seat, TARE, POWER, bal, state: dev, tip: desk.tip } };
 }

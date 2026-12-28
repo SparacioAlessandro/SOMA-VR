@@ -129,7 +129,5 @@ export function buildBirds(ctx, group) {
 
 export function buildFlock(ctx, parent) {
   const group = new THREE.Group(); parent.add(group); buildLand(ctx, group); const birds = buildBirds(ctx, group);
-  const scene = ctx.scene, MIST = { color: new THREE.Color(0xc3cdd2), near: 70, far: 2600 }; let own = false, saved = null;
-  const mist = on => { if (on === own || !scene.fog) return; const g = scene.fog; if (on) { saved = [g.color.clone(), g.near, g.far]; g.color.copy(MIST.color); g.near = MIST.near; g.far = MIST.far; } else { g.color.copy(saved[0]); g.near = saved[1]; g.far = saved[2]; } own = on; };
-  return { group, birds, mist, update(st, tl) { birds.update(st, tl ? tl.base(st) : st, tl ? (tl.base(st + 0.2) - tl.base(Math.max(0, st - 0.2))) / Math.min(0.4, st + 0.2) : 1); } };
+  return { group, birds, update(st, tl) { birds.update(st, tl ? tl.base(st) : st, tl ? (tl.base(st + 0.2) - tl.base(Math.max(0, st - 0.2))) / Math.min(0.4, st + 0.2) : 1); } };
 }

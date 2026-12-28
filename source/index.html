@@ -424,9 +424,10 @@ import lettingGoRiver from './themes/letting_go_river.js';
 import patienceSeed from './themes/patience_seed.js';
 import patienceFlock from './themes/patience_flock.js';
 import gentlenessLab from './themes/gentleness_lab.js';
+import lettingGoFlight from './themes/letting_go_flight.js';
 import acceptanceStone from './themes/acceptance_stone.js';
 // Theme modules: each owns one file in themes/ (see themes/README.md for the contract)
-const THEME_MODS = Object.fromEntries([lettingGo, gentlenessHands, gentlenessFigure, lettingGoRiver, patienceSeed, patienceFlock, gentlenessLab, acceptanceStone].map(m => [m.id, m]));
+const THEME_MODS = Object.fromEntries([lettingGo, gentlenessHands, gentlenessFigure, lettingGoRiver, patienceSeed, lettingGoFlight, patienceFlock, gentlenessLab, acceptanceStone].map(m => [m.id, m]));
 
 // Graphics budget. Add ?q=low to the address to switch to the lighter set without editing anything; the version
 // string saved with each session records which one was used.
@@ -1288,6 +1289,10 @@ function timelineFor(id, cond, dur) {
   if (!tl) { if (tlCache.size > 12) tlCache.clear(); tl = makeTimeline({ lines: m.lines[cond], acts: m.acts[cond], dur, times: sh && sh.times, starts: sh && sh.starts }); tl.busy = EVENTS.filter(e => e.spatial).map(e => [eventAt(e, dur, tail), eventAt(e, dur, tail) + e.win]); tlCache.set(key, tl); }
   return tl;
 }
+// Which condition the picture shows: the running or finished session's, before that the one chosen in the form ("random" shows the
+// mindfulness scene, so that the choice stays hidden). Some themes have a place for each condition (separateScenes).
+const condShown = () => S.cond || ($('#cond').value === 'control' ? 'control' : 'mindfulness');
+function refreshPlace(cond) { const i = activeInst(), m = THEME_MODS[$('#theme').value]; if (i && m && m.separateScenes) { i.update(null, S.dur || 120, cond, 0); activateTheme(m.id); } }
 function activateTheme(id) {
   const m = THEME_MODS[id];
   if (m && !themeInst[id]) { const inst = m.build(themeCtx), raw = inst.update; inst.update = (st, dur, cond, t) => raw(st, dur, cond, t, st == null ? null : timelineFor(id, cond, dur)); themeInst[id] = inst; }
@@ -1608,7 +1613,7 @@ function startSession(mode) {
   S.rate = Math.min(1.25, Math.max(0.88, S.cues.reduce((n, c) => n + c[1].split(' ').length, 0) / (0.9 * S.dur) / 2.5 * 1.12));
   try { speechSynthesis.cancel(); } catch (e) {}
   look.yaw = 0; look.pitch = 0; if (mode === 'desktop') camera.rotation.set(0, 0, 0); perf = null;   // no trace of how the preview was dragged
-  hideCaption(); startAmbience();
+  hideCaption(); refreshPlace(cond); startAmbience();
   if (voice === 'audio') playNarration();
   setRunningUI(true);
   els.stCond.textContent = S.blinded ? 'Hidden' : COND_LABEL[cond];
@@ -2045,11 +2050,11 @@ function diagRow(now) {
 }
 // Guided headset test (?headsettest=1): one press shows every scene in both conditions for 12 s each, at its liveliest moment,
 // and then says scene by scene whether the headset kept up. Nothing about the wearer is recorded.
-const TOUR_S = 12, TOUR_AT = { letting_go: 56, letting_go_river: 62, patience_seed: 8, gentleness_hands: 46, gentleness_figure: 46, acceptance_stone: 46, opening: 45 };
+const TOUR_S = 12, TOUR_AT = { letting_go: 56, letting_go_river: 62, patience_seed: 8, gentleness_hands: 46, gentleness_figure: 46, acceptance_stone: 46, opening: 45, patience_flock: 8, gentleness_lab: 56, letting_go_flight: 70 };
 let tour = null;
 function tourStart() { const L = []; for (const id of ['opening', ...Object.keys(THEME_MODS)]) for (const cond of ['mindfulness', 'control']) L.push({ id, cond }); tour = { L, i: -1, now: L[0], from: 0, view: $('#theme').value, heap0: null }; }
 function tourFrame(now) {
-  if (tour.i < 0 || now - tour.from >= TOUR_S) { if (++tour.i >= tour.L.length) { const xs = renderer.xr.getSession(); tourEnd(); if (xs) xs.end().catch(() => {}); return null; } tour.now = tour.L[tour.i]; tour.from = now; $('#theme').value = tour.now.id; activateTheme(tour.now.id); }
+  if (tour.i < 0 || now - tour.from >= TOUR_S) { if (++tour.i >= tour.L.length) { const xs = renderer.xr.getSession(); tourEnd(); if (xs) xs.end().catch(() => {}); return null; } tour.now = tour.L[tour.i]; tour.from = now; $('#theme').value = tour.now.id; activateTheme(tour.now.id); refreshPlace(tour.now.cond); }
   return { st: (TOUR_AT[tour.now.id] || 45) + now - tour.from, cond: tour.now.cond };
 }
 function tourEnd() { if (!tour) return; diagRow(performance.now() / 1000); const back = tour.view, whole = tour.i >= tour.L.length; tour = null; DG.key = ''; $('#theme').value = back; activateTheme(back); tourReport(whole); }
@@ -2109,7 +2114,7 @@ function frame(_time, xf) {
     if (st >= S.dur) endSession('completed');
   }
   const tr = tour ? tourFrame(now) : null;
-  const ti = activeInst(); if (ti && tr) ti.update(tr.st, 120, tr.cond, t); else if (ti) ti.update(S.theme === $('#theme').value ? (S.state === 'running' ? figureTime(Math.min(now - S.t0, S.dur)) : S.state === 'done' ? S.endFig ?? S.endSt : null) : null, S.dur || 120, S.cond || 'mindfulness', t);
+  const ti = activeInst(); if (ti && tr) ti.update(tr.st, 120, tr.cond, t); else if (ti) ti.update(S.theme === $('#theme').value ? (S.state === 'running' ? figureTime(Math.min(now - S.t0, S.dur)) : S.state === 'done' ? S.endFig ?? S.endSt : null) : null, S.dur || 120, condShown(), t);
   // cloud across the sun: shade follows how close it is to the sun
   placeSunCloud(cloudOff);
   const shade = 1 - 0.62 * smooth(1 - Math.abs(cloudOff) / 95);
@@ -2181,6 +2186,7 @@ viewport.addEventListener('keydown', e => {
 $('#fsBtn').addEventListener('click', () => {
   try { if (document.fullscreenElement) document.exitFullscreen(); else { const p = viewport.requestFullscreen && viewport.requestFullscreen(); if (p && p.catch) p.catch(() => {}); } } catch (e) {}
 });
+$('#cond').addEventListener('change', () => { if (S.state !== 'running') refreshPlace(condShown()); });
 $('#setup').addEventListener('submit', e => { e.preventDefault(); startSession('desktop'); viewport.focus(); });
 $('#stopBtn').addEventListener('click', () => endSession('stopped by experimenter'));
 $('#dur').addEventListener('change', drawTicks);
