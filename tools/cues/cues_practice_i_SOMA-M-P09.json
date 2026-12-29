@@ -1,0 +1,298 @@
+{
+ "version": 1,
+ "script": "SOMA-M-P09",
+ "theme": "practice_i",
+ "condition": "mindfulness",
+ "recording": {
+  "id": "61a3d341cd72173a",
+  "durationS": 599.952,
+  "file": "SOMA-M-P09.mp3"
+ },
+ "cues": [
+  {
+   "line": 1,
+   "text": "When you're ready, let's begin this practice.",
+   "t": 0.81
+  },
+  {
+   "line": 2,
+   "text": "Today we explore the practice of being aware of our body.",
+   "t": 4.74
+  },
+  {
+   "line": 3,
+   "text": "Our body is here with us through every moment of life.",
+   "t": 10.3
+  },
+  {
+   "line": 4,
+   "text": "Often, we move through the day without noticing it, or we may notice it only when there is discomfort.",
+   "t": 15.04
+  },
+  {
+   "line": 5,
+   "text": "This practice is an invitation to slow down and meet the body with awareness, curiosity, and care.",
+   "t": 22.62
+  },
+  {
+   "line": 6,
+   "text": "During the practice, your body may feel restless or calm, light or heavy, tense or relaxed.",
+   "t": 32.68
+  },
+  {
+   "line": 7,
+   "text": "Explore meeting your body as it is, without changing the experience.",
+   "t": 42.43
+  },
+  {
+   "line": 8,
+   "text": "Your mind’s attention may wander, and that is normal.",
+   "t": 49.85
+  },
+  {
+   "line": 9,
+   "text": "If that happens, gently bring your attention back to the body.",
+   "t": 53.93
+  },
+  {
+   "line": 10,
+   "text": "Now, begin by finding a posture that works for you, whether sitting or lying down, or even standing.",
+   "t": 60.99
+  },
+  {
+   "line": 11,
+   "text": "You may choose to close your eyes, or soften and lower your gaze.",
+   "t": 71.64
+  },
+  {
+   "line": 12,
+   "text": "Start by noticing how your body is being supported.",
+   "t": 78.34
+  },
+  {
+   "line": 13,
+   "text": "Feel the chair, floor, or surface beneath you.",
+   "t": 83.85
+  },
+  {
+   "line": 14,
+   "text": "Notice where there is weight, where there is pressure, where there is softness.",
+   "t": 88.42
+  },
+  {
+   "line": 15,
+   "text": "Bring attention to the feet.",
+   "t": 106.38
+  },
+  {
+   "line": 16,
+   "text": "Notice the contact they are making with the floor or the surface.",
+   "t": 109.92
+  },
+  {
+   "line": 17,
+   "text": "There may be sensations of warmth, coolness, tingling.",
+   "t": 115.4
+  },
+  {
+   "line": 18,
+   "text": "Perhaps there is little or no sensation at all.",
+   "t": 122.0
+  },
+  {
+   "line": 19,
+   "text": "Notice the toes, heels, and soles.",
+   "t": 127.92
+  },
+  {
+   "line": 20,
+   "text": "You might feel subtle differences between the left and right foot.",
+   "t": 135.94
+  },
+  {
+   "line": 21,
+   "text": "Whatever is present for you is acceptable.",
+   "t": 141.43
+  },
+  {
+   "line": 22,
+   "text": "When you feel ready, gently move your attention to the legs.",
+   "t": 164.31
+  },
+  {
+   "line": 23,
+   "text": "Notice any sensations at the calves, the knees, the thighs.",
+   "t": 170.05
+  },
+  {
+   "line": 24,
+   "text": "You might also notice how the legs feel in relation to the feet – perhaps connected, grounded, or supported.",
+   "t": 180.62
+  },
+  {
+   "line": 25,
+   "text": "Allow any sensations of pressure or contact to be acknowledged.",
+   "t": 189.9
+  },
+  {
+   "line": 26,
+   "text": "Now, bring your awareness to the torso – the belly, chest, and back.",
+   "t": 215.27
+  },
+  {
+   "line": 27,
+   "text": "Notice the rise and fall of the chest and belly with each breath.",
+   "t": 227.22
+  },
+  {
+   "line": 28,
+   "text": "There is no need to control the breath; simply allow it to come and go at its own natural rhythm.",
+   "t": 233.9
+  },
+  {
+   "line": 29,
+   "text": "You may notice warmth or coolness, tightness or ease, heaviness or lightness.",
+   "t": 245.17
+  },
+  {
+   "line": 30,
+   "text": "The back may feel the support of the chair or floor.",
+   "t": 255.59
+  },
+  {
+   "line": 31,
+   "text": "Each sensation is part of the present experience, and all are allowed to be here.",
+   "t": 262.2
+  },
+  {
+   "line": 32,
+   "text": "If your body is asking for movement, adjust your posture gently, with awareness.",
+   "t": 270.4
+  },
+  {
+   "line": 33,
+   "text": "Gently bring attention to the arms.",
+   "t": 297.91
+  },
+  {
+   "line": 34,
+   "text": "Notice their position – resting on the lap, by your sides, or perhaps touching a surface.",
+   "t": 302.74
+  },
+  {
+   "line": 35,
+   "text": "Sense the weight of the arms, the temperature of the skin, and any sensations in the hands, wrists, and fingers.",
+   "t": 312.17
+  },
+  {
+   "line": 36,
+   "text": "You might notice how the arms feel when relaxed, or if there is tension that could soften.",
+   "t": 331.55
+  },
+  {
+   "line": 37,
+   "text": "Observe the space between the arms and torso, and allow your arms to rest comfortably without judgment.",
+   "t": 341.6
+  },
+  {
+   "line": 38,
+   "text": "Now, expand your awareness to the head, face, and neck.",
+   "t": 371.82
+  },
+  {
+   "line": 39,
+   "text": "Notice sensations in the scalp, forehead, jaw, cheeks, and around the eyes.",
+   "t": 379.4
+  },
+  {
+   "line": 40,
+   "text": "Perhaps there is tension, warmth, or lightness.",
+   "t": 391.02
+  },
+  {
+   "line": 41,
+   "text": "Notice the tongue and mouth, the sensation of breathing through the nose or mouth, and how the neck supports the head.",
+   "t": 399.51
+  },
+  {
+   "line": 42,
+   "text": "Invite curiosity to any expression your face may have – relaxed, tense, or neutral – and allow it to be as it is.",
+   "t": 413.85
+  },
+  {
+   "line": 43,
+   "text": "Now, expanding your awareness to the whole body.",
+   "t": 446.57
+  },
+  {
+   "line": 44,
+   "text": "Notice how some parts may have more sensations, while some have fewer.",
+   "t": 453.43
+  },
+  {
+   "line": 45,
+   "text": "Some areas may feel more comfortable, and others less so.",
+   "t": 461.08
+  },
+  {
+   "line": 46,
+   "text": "Some parts may call more strongly for attention, while others reside in the background.",
+   "t": 468.76
+  },
+  {
+   "line": 47,
+   "text": "Welcome any sensation to be a part of your experience.",
+   "t": 476.23
+  },
+  {
+   "line": 48,
+   "text": "If thoughts, memories, or emotions arise, notice how they may appear as sensations in part of the body.",
+   "t": 500.65
+  },
+  {
+   "line": 49,
+   "text": "Perhaps tension in the shoulders is connected to a thought, or warmth in the chest is tied to a feeling.",
+   "t": 511.07
+  },
+  {
+   "line": 50,
+   "text": "Welcome these connections without judgment.",
+   "t": 521.81
+  },
+  {
+   "line": 51,
+   "text": "Your body and mind can be noticed together, allowing for understanding and gentleness.",
+   "t": 525.9
+  },
+  {
+   "line": 52,
+   "text": "Spend a few more moments resting with the body as a whole.",
+   "t": 535.57
+  },
+  {
+   "line": 53,
+   "text": "There is no need to reach a special state or experience specific feelings.",
+   "t": 540.12
+  },
+  {
+   "line": 54,
+   "text": "When you are ready, feel the support beneath the body once more.",
+   "t": 566.23
+  },
+  {
+   "line": 55,
+   "text": "If you like, gently wiggle the toes and fingers.",
+   "t": 575.01
+  },
+  {
+   "line": 56,
+   "text": "Take a slow, steady breath, and allow this practice to come to a close in your own time.",
+   "t": 583.66
+  },
+  {
+   "line": 57,
+   "text": "Thank you for your practice.",
+   "t": 596.47
+  }
+ ]
+}

@@ -1,0 +1,433 @@
+{
+ "version": 1,
+ "script": "SOMA-C-P09",
+ "theme": "practice_i",
+ "condition": "control",
+ "recording": {
+  "id": "2e9f245120bf24b8",
+  "durationS": 600.024,
+  "file": "SOMA-C-P09.mp3"
+ },
+ "cues": [
+  {
+   "line": 1,
+   "text": "When you're ready, let's begin this practice.",
+   "t": 0.23
+  },
+  {
+   "line": 2,
+   "text": "Today we will practice sorting and grouping.",
+   "t": 3.42
+  },
+  {
+   "line": 3,
+   "text": "Your task is to put different items into clear groups.",
+   "t": 7.65
+  },
+  {
+   "line": 4,
+   "text": "This is like how you might organize things at home to keep matching items together.",
+   "t": 12.22
+  },
+  {
+   "line": 5,
+   "text": "Find a comfortable position, sitting or standing.",
+   "t": 19.05
+  },
+  {
+   "line": 6,
+   "text": "You may close your eyes to concentrate on internal mental processing, or keep them open.",
+   "t": 22.88
+  },
+  {
+   "line": 7,
+   "text": "This exercise requires no external sensory input.",
+   "t": 27.64
+  },
+  {
+   "line": 8,
+   "text": "Let's start with kitchen items.",
+   "t": 44.0
+  },
+  {
+   "line": 9,
+   "text": "Generate a mental list of objects you might find in a kitchen environment.",
+   "t": 47.18
+  },
+  {
+   "line": 10,
+   "text": "Identify at least six different items.",
+   "t": 54.34
+  },
+  {
+   "line": 11,
+   "text": "A pot, a spoon, a plate — continue until you reach six.",
+   "t": 58.69
+  },
+  {
+   "line": 12,
+   "text": "Now sort these items into two categories.",
+   "t": 66.22
+  },
+  {
+   "line": 13,
+   "text": "Place things you eat or drink from in one category.",
+   "t": 72.3
+  },
+  {
+   "line": 14,
+   "text": "Place things you use for cooking in the other category.",
+   "t": 77.07
+  },
+  {
+   "line": 15,
+   "text": "Calculate how many items fall into each category.",
+   "t": 82.21
+  },
+  {
+   "line": 16,
+   "text": "Which category contains more items?",
+   "t": 87.43
+  },
+  {
+   "line": 17,
+   "text": "Are there any items that could reasonably fit into both categories?",
+   "t": 91.94
+  },
+  {
+   "line": 18,
+   "text": "This overlap is acceptable — some objects serve multiple functions.",
+   "t": 97.08
+  },
+  {
+   "line": 19,
+   "text": "Analyze your typical morning routine.",
+   "t": 127.83
+  },
+  {
+   "line": 20,
+   "text": "What are the different activities you perform to prepare for your day?",
+   "t": 131.81
+  },
+  {
+   "line": 21,
+   "text": "Generate a mental list of at least five activities.",
+   "t": 136.59
+  },
+  {
+   "line": 22,
+   "text": "Brushing teeth, getting dressed, eating breakfast, checking messages — whatever constitutes your normal routine.",
+   "t": 141.68
+  },
+  {
+   "line": 23,
+   "text": "Now organize these activities by their physical location.",
+   "t": 152.59
+  },
+  {
+   "line": 24,
+   "text": "Which activities occur in the bathroom?",
+   "t": 157.36
+  },
+  {
+   "line": 25,
+   "text": "Which occur in the kitchen?",
+   "t": 160.26
+  },
+  {
+   "line": 26,
+   "text": "Which occur in the bedroom?",
+   "t": 162.35
+  },
+  {
+   "line": 27,
+   "text": "Assign each activity to its corresponding room.",
+   "t": 164.72
+  },
+  {
+   "line": 28,
+   "text": "Count how many tasks happen in each room.",
+   "t": 170.48
+  },
+  {
+   "line": 29,
+   "text": "Which room has the most morning activities?",
+   "t": 175.09
+  },
+  {
+   "line": 30,
+   "text": "If you do a task in different places, just pick the room where you usually do it.",
+   "t": 178.89
+  },
+  {
+   "line": 31,
+   "text": "Evaluate the objects you regularly carry or transport.",
+   "t": 210.19
+  },
+  {
+   "line": 32,
+   "text": "Your phone, your keys, a bag, a jacket, a water bottle, your wallet — everyday portable items.",
+   "t": 215.62
+  },
+  {
+   "line": 33,
+   "text": "List six things you carry or move around during a typical day.",
+   "t": 226.94
+  },
+  {
+   "line": 34,
+   "text": "Now classify them by physical dimension.",
+   "t": 253.02
+  },
+  {
+   "line": 35,
+   "text": "Which items fit in your pocket?",
+   "t": 257.64
+  },
+  {
+   "line": 36,
+   "text": "Which items are too large for your pocket but fit in a bag?",
+   "t": 260.83
+  },
+  {
+   "line": 37,
+   "text": "Which items exceed bag capacity?",
+   "t": 266.83
+  },
+  {
+   "line": 38,
+   "text": "Create three size-based categories: pocket-sized, bag-sized, and larger than a bag.",
+   "t": 271.53
+  },
+  {
+   "line": 39,
+   "text": "Count how many items fall into each dimensional group.",
+   "t": 280.96
+  },
+  {
+   "line": 40,
+   "text": "Most people carry predominantly pocket-sized and bag-sized items.",
+   "t": 285.94
+  },
+  {
+   "line": 41,
+   "text": "Determine whether your distribution matches this typical pattern.",
+   "t": 292.79
+  },
+  {
+   "line": 42,
+   "text": "Analyze different methods you use to communicate with other people.",
+   "t": 317.69
+  },
+  {
+   "line": 43,
+   "text": "Texting, calling, talking in person, sending messages, emails, video calls.",
+   "t": 323.63
+  },
+  {
+   "line": 44,
+   "text": "Whatever ways you maintain contact.",
+   "t": 331.09
+  },
+  {
+   "line": 45,
+   "text": "List six different communication methods you use.",
+   "t": 334.37
+  },
+  {
+   "line": 46,
+   "text": "Now classify them by frequency of use.",
+   "t": 341.84
+  },
+  {
+   "line": 47,
+   "text": "Which methods do you use every single day, typically multiple times?",
+   "t": 347.2
+  },
+  {
+   "line": 48,
+   "text": "Assign those to a \"daily\" category.",
+   "t": 353.54
+  },
+  {
+   "line": 49,
+   "text": "Which methods do you use occasionally, perhaps several times weekly?",
+   "t": 358.47
+  },
+  {
+   "line": 50,
+   "text": "Assign those to a \"weekly\" category.",
+   "t": 364.5
+  },
+  {
+   "line": 51,
+   "text": "Which methods do you rarely use, perhaps just occasionally?",
+   "t": 368.81
+  },
+  {
+   "line": 52,
+   "text": "Assign those to an \"infrequent\" category.",
+   "t": 374.1
+  },
+  {
+   "line": 53,
+   "text": "Calculate how many communication methods fall into each frequency category.",
+   "t": 381.16
+  },
+  {
+   "line": 54,
+   "text": "Most people maintain just a few daily communication channels and several infrequently-used methods.",
+   "t": 388.26
+  },
+  {
+   "line": 55,
+   "text": "Verify whether your pattern corresponds to this typical distribution.",
+   "t": 396.82
+  },
+  {
+   "line": 56,
+   "text": "Mentally scan the inventory of the objects in your home or room.",
+   "t": 427.64
+  },
+  {
+   "line": 57,
+   "text": "List six items you see there every day, like a chair, a lamp, or a clock.",
+   "t": 433.51
+  },
+  {
+   "line": 58,
+   "text": "Now, sort these into two groups based on what they do.",
+   "t": 441.65
+  },
+  {
+   "line": 59,
+   "text": "The first group is for Functional items.",
+   "t": 446.66
+  },
+  {
+   "line": 60,
+   "text": "These have a clear job, like helping you sit, see, or tell time.",
+   "t": 450.55
+  },
+  {
+   "line": 61,
+   "text": "The second group is for Decorative items.",
+   "t": 456.41
+  },
+  {
+   "line": 62,
+   "text": "These are used to make the room look nice or pretty.",
+   "t": 460.3
+  },
+  {
+   "line": 63,
+   "text": "Count how many items are in each group.",
+   "t": 464.48
+  },
+  {
+   "line": 64,
+   "text": "Decide which group is larger.",
+   "t": 467.84
+  },
+  {
+   "line": 65,
+   "text": "Every person has a different mix of items in their space.",
+   "t": 470.93
+  },
+  {
+   "line": 66,
+   "text": "Neither mix is better than the other.",
+   "t": 475.46
+  },
+  {
+   "line": 67,
+   "text": "For this final task, I will name a group of items.",
+   "t": 504.08
+  },
+  {
+   "line": 68,
+   "text": "Your job is to find the one that does not belong with the others.",
+   "t": 509.87
+  },
+  {
+   "line": 69,
+   "text": "Consider these four items: apple, banana, carrot, orange.",
+   "t": 515.38
+  },
+  {
+   "line": 70,
+   "text": "Three are fruits.",
+   "t": 523.38
+  },
+  {
+   "line": 71,
+   "text": "One is a vegetable.",
+   "t": 525.22
+  },
+  {
+   "line": 72,
+   "text": "The carrot represents the exception.",
+   "t": 527.2
+  },
+  {
+   "line": 73,
+   "text": "Now analyze this group: car, bicycle, bus, airplane.",
+   "t": 531.8
+  },
+  {
+   "line": 74,
+   "text": "Three travel on roads.",
+   "t": 540.5
+  },
+  {
+   "line": 75,
+   "text": "One travels in air.",
+   "t": 542.61
+  },
+  {
+   "line": 76,
+   "text": "The airplane differs from the others.",
+   "t": 545.2
+  },
+  {
+   "line": 77,
+   "text": "Final group: Monday, January, Wednesday, Friday.",
+   "t": 548.73
+  },
+  {
+   "line": 78,
+   "text": "Three are weekdays.",
+   "t": 555.39
+  },
+  {
+   "line": 79,
+   "text": "One is a month.",
+   "t": 557.43
+  },
+  {
+   "line": 80,
+   "text": "January represents the exception.",
+   "t": 559.19
+  },
+  {
+   "line": 81,
+   "text": "This pattern-finding is a mental tool for handling data.",
+   "t": 562.47
+  },
+  {
+   "line": 82,
+   "text": "You use it to filter information and make choices.",
+   "t": 568.1
+  },
+  {
+   "line": 83,
+   "text": "Your sorting and grouping exercise is complete.",
+   "t": 592.39
+  },
+  {
+   "line": 84,
+   "text": "Thank you for your practice.",
+   "t": 597.2
+  }
+ ]
+}

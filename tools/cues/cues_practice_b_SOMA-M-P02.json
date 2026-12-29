@@ -1,0 +1,313 @@
+{
+ "version": 1,
+ "script": "SOMA-M-P02",
+ "theme": "practice_b",
+ "condition": "mindfulness",
+ "recording": {
+  "id": "b3d796355bb4c25e",
+  "durationS": 600.456,
+  "file": "SOMA-M-P02.mp3"
+ },
+ "cues": [
+  {
+   "line": 1,
+   "text": "When you're ready, let's begin this practice.",
+   "t": 2.65
+  },
+  {
+   "line": 2,
+   "text": "Today we will explore the practice of being with the senses.",
+   "t": 8.33
+  },
+  {
+   "line": 3,
+   "text": "We will focus on shifting from a state of constant activity to a state of simple awareness, noticing each of our senses one at a time.",
+   "t": 15.43
+  },
+  {
+   "line": 4,
+   "text": "There is no need to do anything special to prepare.",
+   "t": 29.02
+  },
+  {
+   "line": 5,
+   "text": "You don’t have to change your surroundings or pause your day completely.",
+   "t": 33.66
+  },
+  {
+   "line": 6,
+   "text": "You might be indoors or outdoors.",
+   "t": 38.86
+  },
+  {
+   "line": 7,
+   "text": "You might be in the middle of a task, walking, eating, or simply resting.",
+   "t": 43.26
+  },
+  {
+   "line": 8,
+   "text": "When you're ready, begin by bringing awareness to the sense of sight.",
+   "t": 51.94
+  },
+  {
+   "line": 9,
+   "text": "You can look around softly, without trying to focus on anything.",
+   "t": 62.24
+  },
+  {
+   "line": 10,
+   "text": "Notice colours, shapes, patterns, light, or shadows.",
+   "t": 69.57
+  },
+  {
+   "line": 11,
+   "text": "Perhaps there are details you haven’t seen before – contrast of colours, interesting shapes.",
+   "t": 81.73
+  },
+  {
+   "line": 12,
+   "text": "You don’t need to name what you see.",
+   "t": 94.97
+  },
+  {
+   "line": 13,
+   "text": "If your eyes are feeling tired, it’s okay to close them or soften your gaze.",
+   "t": 99.06
+  },
+  {
+   "line": 14,
+   "text": "You may also look at one small area or glance around gently, whatever feels easiest.",
+   "t": 105.92
+  },
+  {
+   "line": 15,
+   "text": "Let what you see arrive naturally, at its own pace.",
+   "t": 114.72
+  },
+  {
+   "line": 16,
+   "text": "If your gaze becomes still, notice the stillness.",
+   "t": 121.64
+  },
+  {
+   "line": 17,
+   "text": "If your eyes move, notice the movements.",
+   "t": 126.52
+  },
+  {
+   "line": 18,
+   "text": "Nothing needs to be forced.",
+   "t": 130.46
+  },
+  {
+   "line": 19,
+   "text": "Now, gently shift to hearing.",
+   "t": 163.66
+  },
+  {
+   "line": 20,
+   "text": "Notice sounds nearer to you, or those further away.",
+   "t": 167.74
+  },
+  {
+   "line": 21,
+   "text": "Some sounds may be softer, some louder.",
+   "t": 175.54
+  },
+  {
+   "line": 22,
+   "text": "Perhaps some sounds feel nice or pleasant, and some uncomfortable, and that’s okay.",
+   "t": 182.68
+  },
+  {
+   "line": 23,
+   "text": "Notice that sounds are present, without avoiding or pushing them away.",
+   "t": 200.46
+  },
+  {
+   "line": 24,
+   "text": "Notice them one at a time, or more than one together.",
+   "t": 208.04
+  },
+  {
+   "line": 25,
+   "text": "You might even pay attention to silence in between sounds, or how the sounds come and go, rise and fade.",
+   "t": 213.27
+  },
+  {
+   "line": 26,
+   "text": "One moment at a time, gently attend to sounds in a way that feels safe and comfortable for you.",
+   "t": 223.49
+  },
+  {
+   "line": 27,
+   "text": "And now, invite awareness to the presence of smell.",
+   "t": 264.42
+  },
+  {
+   "line": 28,
+   "text": "Take a gentle breath through your nose, and notice any scents around you.",
+   "t": 270.59
+  },
+  {
+   "line": 29,
+   "text": "You may smell something strong, or subtle, or perhaps you smell nothing at all.",
+   "t": 288.0
+  },
+  {
+   "line": 30,
+   "text": "Some scents may feel familiar, and others new.",
+   "t": 295.87
+  },
+  {
+   "line": 31,
+   "text": "Attend to them lightly, without needing to identify them.",
+   "t": 301.17
+  },
+  {
+   "line": 32,
+   "text": "Now, gently bring awareness to touch.",
+   "t": 317.95
+  },
+  {
+   "line": 33,
+   "text": "Invite curiosity to how your body is meeting the surface beneath or around you – perhaps the chair, the table, the floor, or even the ground outside.",
+   "t": 324.64
+  },
+  {
+   "line": 34,
+   "text": "If you are moving or performing an activity, notice how different parts of your body feel as they move.",
+   "t": 341.67
+  },
+  {
+   "line": 35,
+   "text": "Explore any sensations on your skin.",
+   "t": 353.01
+  },
+  {
+   "line": 36,
+   "text": "Maybe there is warmth, coolness, tightness, relaxation, lightness, or heaviness.",
+   "t": 358.28
+  },
+  {
+   "line": 37,
+   "text": "Some sensations might feel pleasant, and some might not.",
+   "t": 374.77
+  },
+  {
+   "line": 38,
+   "text": "That’s okay too.",
+   "t": 380.09
+  },
+  {
+   "line": 39,
+   "text": "Explore being with the sense of touch, without avoiding or pushing anything away.",
+   "t": 382.75
+  },
+  {
+   "line": 40,
+   "text": "You may also bring attention to the internal sensations of the body, perhaps the rhythm of the breath, or your heartbeat.",
+   "t": 391.82
+  },
+  {
+   "line": 41,
+   "text": "Allow everything to be a part of this gentle noticing.",
+   "t": 401.11
+  },
+  {
+   "line": 42,
+   "text": "As you are being with the senses, you might notice your attention shifting, moving around.",
+   "t": 435.73
+  },
+  {
+   "line": 43,
+   "text": "That is completely normal, there is no need to try and control it.",
+   "t": 443.11
+  },
+  {
+   "line": 44,
+   "text": "Bring your attention to whichever sense feels the most comfortable for you in this moment.",
+   "t": 449.53
+  },
+  {
+   "line": 45,
+   "text": "You can see, hear, smell, or touch.",
+   "t": 455.43
+  },
+  {
+   "line": 46,
+   "text": "You can spend more time with one sense.",
+   "t": 462.05
+  },
+  {
+   "line": 47,
+   "text": "You can return to other senses later if you like.",
+   "t": 465.38
+  },
+  {
+   "line": 48,
+   "text": "If thoughts and feelings arise, that’s also normal.",
+   "t": 471.23
+  },
+  {
+   "line": 49,
+   "text": "You don’t need to push them away or judge them.",
+   "t": 476.12
+  },
+  {
+   "line": 50,
+   "text": "Notice them and return to the senses when you feel ready.",
+   "t": 480.52
+  },
+  {
+   "line": 51,
+   "text": "Invite curiosity to the senses and be with what is present, one moment at a time.",
+   "t": 497.77
+  },
+  {
+   "line": 52,
+   "text": "Sometimes you might notice more than one sense at the same time.",
+   "t": 505.62
+  },
+  {
+   "line": 53,
+   "text": "Perhaps you feel the air on your skin while you hear a sound.",
+   "t": 510.72
+  },
+  {
+   "line": 54,
+   "text": "Maybe you notice a smell and see movement at the same time.",
+   "t": 516.19
+  },
+  {
+   "line": 55,
+   "text": "There is no right or wrong way to experience this.",
+   "t": 523.13
+  },
+  {
+   "line": 56,
+   "text": "Attend to what is happening for you, in your own way.",
+   "t": 527.81
+  },
+  {
+   "line": 57,
+   "text": "When you’re ready, take a few deeper breaths if you like.",
+   "t": 543.24
+  },
+  {
+   "line": 58,
+   "text": "We will now take the remaining moments to allow the practice to end.",
+   "t": 557.08
+  },
+  {
+   "line": 59,
+   "text": "Each moment, the senses serve as a reminder to be more present, grounded and connected.",
+   "t": 564.26
+  },
+  {
+   "line": 60,
+   "text": "Thank you for your practice.",
+   "t": 597.7
+  }
+ ]
+}

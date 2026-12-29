@@ -1,0 +1,333 @@
+{
+ "version": 1,
+ "script": "SOMA-C-P02",
+ "theme": "practice_b",
+ "condition": "control",
+ "recording": {
+  "id": "3316b2d29208661a",
+  "durationS": 600.0,
+  "file": "SOMA-C-P02.mp3"
+ },
+ "cues": [
+  {
+   "line": 1,
+   "text": "When you're ready, let's begin this practice.",
+   "t": 0.68
+  },
+  {
+   "line": 2,
+   "text": "Today we will execute a Life logistic Planning.",
+   "t": 3.83
+  },
+  {
+   "line": 3,
+   "text": "There is no need for any special preparation.",
+   "t": 9.56
+  },
+  {
+   "line": 4,
+   "text": "You do not have to modify your environment or interrupt your schedule.",
+   "t": 13.37
+  },
+  {
+   "line": 5,
+   "text": "You can complete this indoors or outdoors.",
+   "t": 18.91
+  },
+  {
+   "line": 6,
+   "text": "You might be midway through a routine task, commuting, eating, or simply sitting idle.",
+   "t": 22.84
+  },
+  {
+   "line": 7,
+   "text": "Whatever your current activity is, briefly evaluate your physical position.",
+   "t": 31.26
+  },
+  {
+   "line": 8,
+   "text": "Whether you are standing, walking, or seated, simply ensure your posture is stable enough to support mental focus.",
+   "t": 38.36
+  },
+  {
+   "line": 9,
+   "text": "Direct your focus inward as you prepare for the cognitive exercise.",
+   "t": 62.54
+  },
+  {
+   "line": 10,
+   "text": "If your current environment is safe and allows for it, you may close your eyes to block out visual data and see your timeline more clearly.",
+   "t": 69.76
+  },
+  {
+   "line": 11,
+   "text": "However, if you are actively moving or working, simply keep your eyes open.",
+   "t": 83.88
+  },
+  {
+   "line": 12,
+   "text": "Maintain a steady, functional visual awareness of your surroundings as we initiate the mental sequence.",
+   "t": 90.62
+  },
+  {
+   "line": 13,
+   "text": "We will begin by constructing the framework of time.",
+   "t": 101.53
+  },
+  {
+   "line": 14,
+   "text": "Visualize a timeline stretching out in front of you, representing either the next few hours or the rest of today.",
+   "t": 107.14
+  },
+  {
+   "line": 15,
+   "text": "Imagine it as a ruler or a grid that is divided into hourly slots.",
+   "t": 118.42
+  },
+  {
+   "line": 16,
+   "text": "Populate the grid.",
+   "t": 128.22
+  },
+  {
+   "line": 17,
+   "text": "Mentally place the three main blocks of your day—Morning, Mid-day, and Evening—viewing them as distinct sections of time.",
+   "t": 130.1
+  },
+  {
+   "line": 18,
+   "text": "Identify the specific hours to determine when the \"Morning Block\" ends and when the \"Evening Block\" begins.",
+   "t": 145.41
+  },
+  {
+   "line": 19,
+   "text": "Define the boundaries clearly in your mind.",
+   "t": 156.98
+  },
+  {
+   "line": 20,
+   "text": "Set aside the specific tasks for now, directing yourself to focus purely on the structure of the clock.",
+   "t": 162.19
+  },
+  {
+   "line": 21,
+   "text": "Now, shift your focus to Movement Mapping to trace your physical path.",
+   "t": 203.46
+  },
+  {
+   "line": 22,
+   "text": "Visualize the location where you will start your next sequence, and then visualize the destination you need to reach next.",
+   "t": 212.4
+  },
+  {
+   "line": 23,
+   "text": "Trace the line.",
+   "t": 224.1
+  },
+  {
+   "line": 24,
+   "text": "Imagine the route between Point A and Point B, visualizing the streets, the hallways, or the path connecting them.",
+   "t": 226.61
+  },
+  {
+   "line": 25,
+   "text": "Is the line straight, or does it require turns?",
+   "t": 239.48
+  },
+  {
+   "line": 26,
+   "text": "Map the shape of the movement.",
+   "t": 245.39
+  },
+  {
+   "line": 27,
+   "text": "If you are staying home, visualize the path from one room to another, such as moving from the bedroom to the kitchen.",
+   "t": 249.19
+  },
+  {
+   "line": 28,
+   "text": "Sequence the movement.",
+   "t": 259.15
+  },
+  {
+   "line": 29,
+   "text": "First, I am here, then I move through this specific path, and finally, I arrive there.",
+   "t": 261.49
+  },
+  {
+   "line": 30,
+   "text": "Construct the mental map of your location.",
+   "t": 271.44
+  },
+  {
+   "line": 31,
+   "text": "Now, bring your attention to Object Preparation.",
+   "t": 306.6
+  },
+  {
+   "line": 32,
+   "text": "For every movement, there are physical objects required.",
+   "t": 311.92
+  },
+  {
+   "line": 33,
+   "text": "Without thinking about \"chores,\" simply list the items you will need.",
+   "t": 317.9
+  },
+  {
+   "line": 34,
+   "text": "Think of the next sequence and ask yourself what objects must be in your hands, such as keys, a bag, shoes, or a water bottle.",
+   "t": 324.74
+  },
+  {
+   "line": 35,
+   "text": "Now, we will perform a Gap Analysis.",
+   "t": 348.07
+  },
+  {
+   "line": 36,
+   "text": "Look at the space between your activities to identify the transition period that happens when one event ends and the next begins.",
+   "t": 352.99
+  },
+  {
+   "line": 37,
+   "text": "Measure the gap.",
+   "t": 365.86
+  },
+  {
+   "line": 38,
+   "text": "Determine how many minutes exist between the events, noting whether it is 10 minutes or 30 minutes.",
+   "t": 367.98
+  },
+  {
+   "line": 39,
+   "text": "Define the transition.",
+   "t": 378.15
+  },
+  {
+   "line": 40,
+   "text": "What is the specific action that bridges the gap?",
+   "t": 380.77
+  },
+  {
+   "line": 41,
+   "text": "Is it walking, waiting, or resting?",
+   "t": 384.84
+  },
+  {
+   "line": 42,
+   "text": "Give this transition period a label.",
+   "t": 389.58
+  },
+  {
+   "line": 43,
+   "text": "For example: \"Transition A is 'Moving to the next location'.\" or \"Transition B is 'Preparing food'.\" Ensure that the blocks of time do not overlap.",
+   "t": 393.08
+  },
+  {
+   "line": 44,
+   "text": "If they overlap mentally, adjust the timeline now by sliding the blocks apart so they sit in a perfect sequence.",
+   "t": 409.3
+  },
+  {
+   "line": 45,
+   "text": "As you construct this schedule, maintain your focus on the structure.",
+   "t": 450.46
+  },
+  {
+   "line": 46,
+   "text": "Only the time and the action are relevant.",
+   "t": 457.51
+  },
+  {
+   "line": 47,
+   "text": "If a worry appears, stop and neutralize the thought.",
+   "t": 463.19
+  },
+  {
+   "line": 48,
+   "text": "Convert the worry into a \"Time Block\" by giving it a start time and an end time on the grid.",
+   "t": 468.77
+  },
+  {
+   "line": 49,
+   "text": "Once it has a time slot, move to the next block.",
+   "t": 479.47
+  },
+  {
+   "line": 50,
+   "text": "Now, run a Final Simulation.",
+   "t": 494.23
+  },
+  {
+   "line": 51,
+   "text": "Fast-forward through the mental movie of your day as you see yourself moving through the sequence.",
+   "t": 498.32
+  },
+  {
+   "line": 52,
+   "text": "Start at Hour 1, move to Hour 2, and continue to Hour 3.",
+   "t": 506.23
+  },
+  {
+   "line": 53,
+   "text": "Watch the sequence unfold logically.",
+   "t": 514.25
+  },
+  {
+   "line": 54,
+   "text": "First X, then Y, then Z.",
+   "t": 518.52
+  },
+  {
+   "line": 55,
+   "text": "Confirm that the order makes sense.",
+   "t": 524.02
+  },
+  {
+   "line": 56,
+   "text": "Check for errors.",
+   "t": 528.82
+  },
+  {
+   "line": 57,
+   "text": "Is it physically possible to get from Location A to Location B in the time allowed?",
+   "t": 530.78
+  },
+  {
+   "line": 58,
+   "text": "Check the logic of the plan.",
+   "t": 538.07
+  },
+  {
+   "line": 59,
+   "text": "If the time is too short, expand the gap, or if the order is impossible, re-arrange the steps mentally now.",
+   "t": 541.49
+  },
+  {
+   "line": 60,
+   "text": "Ensure the plan holds together.",
+   "t": 552.2
+  },
+  {
+   "line": 61,
+   "text": "To conclude, bring your attention back.",
+   "t": 565.24
+  },
+  {
+   "line": 62,
+   "text": "Confirm that the structure is complete.",
+   "t": 569.49
+  },
+  {
+   "line": 63,
+   "text": "Bring this planning session to a close.",
+   "t": 573.29
+  },
+  {
+   "line": 64,
+   "text": "Thank you for your practice.",
+   "t": 595.41
+  }
+ ]
+}

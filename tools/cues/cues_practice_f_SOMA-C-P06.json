@@ -1,0 +1,393 @@
+{
+ "version": 1,
+ "script": "SOMA-C-P06",
+ "theme": "practice_f",
+ "condition": "control",
+ "recording": {
+  "id": "39ba8134c72e3ab6",
+  "durationS": 600.096,
+  "file": "SOMA-C-P06.mp3"
+ },
+ "cues": [
+  {
+   "line": 1,
+   "text": "When you're ready, let's begin this practice.",
+   "t": 0.45
+  },
+  {
+   "line": 2,
+   "text": "Today we will explore what it is like to track the timeline of your upcoming week.",
+   "t": 3.78
+  },
+  {
+   "line": 3,
+   "text": "The goal is to organize your schedule into specific, measurable time blocks.",
+   "t": 10.67
+  },
+  {
+   "line": 4,
+   "text": "You can use a mental calendar as your reference point.",
+   "t": 17.21
+  },
+  {
+   "line": 5,
+   "text": "Visualize the days ahead as distinct segments.",
+   "t": 21.29
+  },
+  {
+   "line": 6,
+   "text": "If tracking becomes difficult, you may zoom out to see the full week, or zoom in to analyze a single day.",
+   "t": 25.95
+  },
+  {
+   "line": 7,
+   "text": "You may find it helpful to imagine your week laid out horizontally, like a spreadsheet with seven columns, or vertically like a list.",
+   "t": 36.3
+  },
+  {
+   "line": 8,
+   "text": "Choose whichever format allows you to see the structure most clearly.",
+   "t": 46.92
+  },
+  {
+   "line": 9,
+   "text": "Find a position where you can think clearly.",
+   "t": 53.35
+  },
+  {
+   "line": 10,
+   "text": "Ensure your posture supports alert analysis.",
+   "t": 58.44
+  },
+  {
+   "line": 11,
+   "text": "Your eyes can be open or closed — test which supports better recall of your schedule.",
+   "t": 63.68
+  },
+  {
+   "line": 12,
+   "text": "Before we analyze specific activities, establish your baseline weekly structure.",
+   "t": 73.24
+  },
+  {
+   "line": 13,
+   "text": "Count the total number of days ahead that require planning.",
+   "t": 81.63
+  },
+  {
+   "line": 14,
+   "text": "For some, this will be a standard workweek of five days.",
+   "t": 86.87
+  },
+  {
+   "line": 15,
+   "text": "For others, it may include weekend commitments or span the full seven days.",
+   "t": 91.58
+  },
+  {
+   "line": 16,
+   "text": "Identify which days follow a fixed routine and which are variable.",
+   "t": 98.19
+  },
+  {
+   "line": 17,
+   "text": "Label each day mentally: Structured, Semi-Structured, or Open.",
+   "t": 105.81
+  },
+  {
+   "line": 18,
+   "text": "This framework will guide your analysis as we proceed through each segment.",
+   "t": 113.34
+  },
+  {
+   "line": 19,
+   "text": "Now, bring your attention to tomorrow morning.",
+   "t": 129.59
+  },
+  {
+   "line": 20,
+   "text": "Take a moment to identify your wake time.",
+   "t": 134.49
+  },
+  {
+   "line": 21,
+   "text": "Calculate your morning timing.",
+   "t": 148.51
+  },
+  {
+   "line": 22,
+   "text": "Count how many minutes pass from waking up to leaving.",
+   "t": 151.13
+  },
+  {
+   "line": 23,
+   "text": "Break this down into parts: getting ready, eating, and prep work.",
+   "t": 156.82
+  },
+  {
+   "line": 24,
+   "text": "Add them up to find the total time.",
+   "t": 165.68
+  },
+  {
+   "line": 25,
+   "text": "Spot any slow or rushed sections.",
+   "t": 170.88
+  },
+  {
+   "line": 26,
+   "text": "Check if this is your usual routine or an exception for tomorrow.",
+   "t": 177.44
+  },
+  {
+   "line": 27,
+   "text": "Note which days follow this pattern.",
+   "t": 182.73
+  },
+  {
+   "line": 28,
+   "text": "This shows your timing baseline.",
+   "t": 186.66
+  },
+  {
+   "line": 29,
+   "text": "Now shift to your work or primary daytime block.",
+   "t": 210.44
+  },
+  {
+   "line": 30,
+   "text": "Before counting tasks, classify them by priority level.",
+   "t": 216.38
+  },
+  {
+   "line": 31,
+   "text": "Identify which tasks are critical — those with fixed deadlines or consequences for non-completion.",
+   "t": 221.82
+  },
+  {
+   "line": 32,
+   "text": "Label these as Priority 1.",
+   "t": 230.14
+  },
+  {
+   "line": 33,
+   "text": "Next, identify important but flexible tasks.",
+   "t": 234.14
+  },
+  {
+   "line": 34,
+   "text": "Label these Priority 2.",
+   "t": 238.34
+  },
+  {
+   "line": 35,
+   "text": "Finally, identify optional or routine tasks.",
+   "t": 242.07
+  },
+  {
+   "line": 36,
+   "text": "Label these Priority 3.",
+   "t": 247.11
+  },
+  {
+   "line": 37,
+   "text": "Count how many tasks fall into each category.",
+   "t": 250.36
+  },
+  {
+   "line": 38,
+   "text": "Count the number of distinct tasks or meetings scheduled.",
+   "t": 265.87
+  },
+  {
+   "line": 39,
+   "text": "For each one, estimate duration in minutes.",
+   "t": 271.11
+  },
+  {
+   "line": 40,
+   "text": "Categorize: Are they short (under thirty minutes), medium, or long (over sixty minutes)?",
+   "t": 275.26
+  },
+  {
+   "line": 41,
+   "text": "Find the gaps in your schedule.",
+   "t": 284.62
+  },
+  {
+   "line": 42,
+   "text": "Measure how long these spaces are.",
+   "t": 287.78
+  },
+  {
+   "line": 43,
+   "text": "Are they short 15- minute breaks or long blocks of hours?",
+   "t": 291.33
+  },
+  {
+   "line": 44,
+   "text": "Decide if these gaps are planned rest or just empty time.",
+   "t": 296.71
+  },
+  {
+   "line": 45,
+   "text": "Label each gap as a Break, a Buffer, or Dead Time.",
+   "t": 302.43
+  },
+  {
+   "line": 46,
+   "text": "Count how many of each type you have.",
+   "t": 309.05
+  },
+  {
+   "line": 47,
+   "text": "This shows if your schedule has enough rest or if you are busy back-to-back all day.",
+   "t": 312.53
+  },
+  {
+   "line": 48,
+   "text": "Now, audit your evening.",
+   "t": 349.85
+  },
+  {
+   "line": 49,
+   "text": "What time does your work day usually end?",
+   "t": 352.96
+  },
+  {
+   "line": 50,
+   "text": "Track the tasks between work and sleep: travel time, cooking, exercise, and family time.",
+   "t": 357.56
+  },
+  {
+   "line": 51,
+   "text": "Measure the total time spent on each group.",
+   "t": 367.59
+  },
+  {
+   "line": 52,
+   "text": "Are you spending more time on needed tasks like eating and rest, or on choice tasks like hobbies and entertainment?",
+   "t": 371.93
+  },
+  {
+   "line": 53,
+   "text": "Maintaining your focus on this timeline, now compare Monday evening to Tuesday evening.",
+   "t": 391.73
+  },
+  {
+   "line": 54,
+   "text": "Identify any recurring patterns.",
+   "t": 400.59
+  },
+  {
+   "line": 55,
+   "text": "Do the same activities appear at similar times?",
+   "t": 404.82
+  },
+  {
+   "line": 56,
+   "text": "Measure the consistency.",
+   "t": 409.85
+  },
+  {
+   "line": 57,
+   "text": "Determine which evening commitments are fixed obligations versus those that are flexible choices.",
+   "t": 414.11
+  },
+  {
+   "line": 58,
+   "text": "This distinguishes routine from variation in your weekly structure.",
+   "t": 423.06
+  },
+  {
+   "line": 59,
+   "text": "Now expand to the full week.",
+   "t": 447.16
+  },
+  {
+   "line": 60,
+   "text": "Compare weekdays to weekend days.",
+   "t": 450.81
+  },
+  {
+   "line": 61,
+   "text": "Measure the difference in wake times.",
+   "t": 455.26
+  },
+  {
+   "line": 62,
+   "text": "Calculate the variance in free time available.",
+   "t": 459.08
+  },
+  {
+   "line": 63,
+   "text": "Identify your most time-intensive recurring commitment this week.",
+   "t": 464.07
+  },
+  {
+   "line": 64,
+   "text": "Is it work, a project, a social obligation?",
+   "t": 469.98
+  },
+  {
+   "line": 65,
+   "text": "Quantify: How many total hours across the week?",
+   "t": 474.61
+  },
+  {
+   "line": 66,
+   "text": "Now perform a bottleneck analysis.",
+   "t": 508.63
+  },
+  {
+   "line": 67,
+   "text": "Which day appears most densely packed?",
+   "t": 511.65
+  },
+  {
+   "line": 68,
+   "text": "Which day has the most flexibility?",
+   "t": 514.68
+  },
+  {
+   "line": 69,
+   "text": "Identify potential scheduling conflicts — tasks that may overlap or create time pressure.",
+   "t": 517.56
+  },
+  {
+   "line": 70,
+   "text": "Measure the balance of your week.",
+   "t": 544.49
+  },
+  {
+   "line": 71,
+   "text": "Calculate: What percentage is committed time versus open time?",
+   "t": 547.15
+  },
+  {
+   "line": 72,
+   "text": "Identify if your schedule allows adequate buffers for unexpected events, or if you are operating at maximum capacity.",
+   "t": 553.31
+  },
+  {
+   "line": 73,
+   "text": "We will now bring this planning session to a close.",
+   "t": 582.44
+  },
+  {
+   "line": 74,
+   "text": "Take a final view of your organized week.",
+   "t": 586.71
+  },
+  {
+   "line": 75,
+   "text": "Analyze any adjustments you might make to improve time allocation efficiency.",
+   "t": 590.45
+  },
+  {
+   "line": 76,
+   "text": "Thank you for your practice.",
+   "t": 596.93
+  }
+ ]
+}

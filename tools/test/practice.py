@@ -1,6 +1,6 @@
 # The practices in the living room: python3 practice.py <dev dir>. In pairs A, C, K, L the two conditions must give the same picture at the
 # same second; in B, F, I only the board may differ. In all of them the length follows the scene, the captions are the full script in order, with its silences.
-import sys, http.server, threading, functools
+import sys, json, os, http.server, threading, functools
 from playwright.sync_api import sync_playwright
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -28,5 +28,10 @@ with sync_playwright() as p:
         let away = 0; for (const [t, y] of [[200, 3.1], [430, 2.4]]) away += diff(shot(id, t, 'mindfulness', y), shot(id, t, 'control', y)); const a = shot(id, 300, 'control', 0); shot(id, 40, 'control', 0); const again = diff(a, shot(id, 300, 'control', 0));
         const T0 = plan.map(p => p.t), gaps = T0.slice(1).map((t, i) => t - T0[i]); o.push([id, { pictures: P.length, used: plan.length, order: gaps.every(x => x > 1.1), shortest: +Math.min(...gaps).toFixed(1), clash: plan.filter((p, i) => i && EV.some(e => p.t > e[0] - 1 && p.t < e[1])).length, odd: [...odd], out, away, again, late: +Math.max(...plan.map(p => p.t - m.plan.control[P[p.n][0]] * 600 - 0)).toFixed(1) }]); } return o; }''')
     for t, c in r: ck(t + ': board in order, not while an event is on, only words of the script, nothing cut off', c['order'] and not c['clash'] and not c['odd'] and not c['out'], str(c)); ck(t + ': the rest of the room is the same, the same second gives the same board', c['away'] == 0 and c['again'] == 0)
+    for k, n in (('b', 'P02'), ('f', 'P06'), ('i', 'P09')):   # with the times of the released recording
+        d = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'cues', f'cues_practice_{k}_SOMA-C-{n}.json'), encoding='utf-8'))
+        c = g.evaluate('''async ([k, T, D]) => { const M = await import('./themes/planning_board.js'), EV = [[0.17, 6], [0.41, 12], [0.65, 6], [0.79, 6]].map(e => [e[0] * D, e[0] * D + e[1]]), P = M.PICTURES[k], q = M.schedule(k, T, D, EV), t = q.map(x => x.t);
+          return { pictures: P.length, used: q.length, shortest: +Math.min(...t.slice(1).map((x, i) => x - t[i])).toFixed(1), clash: q.filter((p, i) => i && EV.some(e => p.t > e[0] - 1 && p.t < e[1])).length, early: q.filter((p, i) => i && p.t < T[P[p.n][0]] - 0.01).length, late: +Math.max(...q.map(p => p.t - T[P[p.n][0]])).toFixed(1) }; }''', [k.upper(), [x['t'] for x in d['cues']], d['recording']['durationS']])
+        ck(f'practice_{k}: with the recording {d["script"]}, the board keeps to the voice', c['shortest'] > 1.1 and not c['clash'] and not c['early'] and c['late'] < 14 and c['used'] >= c['pictures'] - 2, str(c))
     ck('no page errors', not err, str(err)); b.close()
 sys.exit(1 if bad else 0)

@@ -1,6 +1,8 @@
-# Cue sheets for the eight released practice recordings (pairs A, C, K, L). Times: align.py with the practice lines and the silences written in
-# the scripts; every sentence was then checked against its length (syllables per second of speech). In SOMA-M-P01 the last part of the recording
-# holds less speech than the script, so the lines after 8:20 are left without a time and the page places them in between.
+# Cue sheets for the released practice recordings (pairs A, B, C, F, I, K, L): python3 make_practice.py, in the folder with the results of align.py
+# (align.json, lines.json) and T.json, the time of every sentence. Times: align.py with the practice lines and the silences written in the scripts.
+# Where its two ways differed, the stretches of speech were read by hand (mostly lists, spoken with a pause at every comma). Every sentence was then
+# checked against its length (syllables per second of speech). In SOMA-M-P01 the last part of the recording holds less speech than the script, so
+# the lines after 8:20 are left without a time and the page places them in between.
 import json,hashlib,subprocess
 al=json.load(open('align.json')); L=json.load(open('lines.json')); T=json.load(open('T.json')); O='/home/claude/soma-vr-020/tools/cues'
 for th,v in L.items():
