@@ -1,13 +1,16 @@
-// Practices with one place for both conditions. In four SOMA pairs both scripts turn the person towards the place around them (A looks,
+// Practices in one living room. In four SOMA pairs both scripts turn the person towards the place around them (A looks,
 // K and L listen, C does both), so the picture is the same and only the voice differs. The control of pair A speaks of a room, the nearest
 // wall, right angles and furniture, and pairs C and K also name the room: hence a living room, open to a garden, and not the garden itself.
 // Nobody acts in it and nothing moves by itself except the light, the leaves and the six sensory events of every scene.
+// In three more pairs (B, F, I) the mindfulness script stays with the senses, the breath or the body, while the control script builds something in
+// the mind: the day as a ruler, the week as seven columns, things in groups. The room is the same; in the control a board draws that structure.
 import * as THREE from '../../vendor/three.module.js';
 import { PRACTICE } from './practice_lines.js';
 import { buildRoom } from './calibration_lab.js';
 import { createSeatedBody } from './hands.js';
 import { buildLand } from './flock.js';
 import { mergeAll, paint } from './patience_seed_place.js';
+import { createBoard } from './planning_board.js';
 
 function buildLivingRoom(ctx) {
   const { stdMat, M } = ctx, group = new THREE.Group(), r = buildRoom(ctx, group, { lab: false, wall: 0xe8e2d5 }), W = [], S = [], C = [];
@@ -45,16 +48,17 @@ function buildLivingRoom(ctx) {
   const body = createSeatedBody(ctx); group.add(body.mesh); return { group, body };
 }
 
-let shared = null;   // one room for all four practices
+let shared = null;   // one room for all practices
 const WPS = 2.35;    // words a second of the released recordings, for the planned captions
-const NAMES = { A: ['Opening the Senses', 'Environmental Survey', 'P01'], C: ['Being with the Present', 'Mental Filing', 'P03'], K: ['Listening Practice', 'Sound Mapping', 'P11'], L: ['Tuning in to Sounds', 'Sound Tracking', 'P12'] };
+const NAMES = { A: ['Opening the Senses', 'Environmental Survey', 'P01'], B: ['Being with the Senses', 'Life Logistics Planning', 'P02'], C: ['Being with the Present', 'Mental Filing', 'P03'], F: ['Awareness of Breath', 'Weekly Schedule Optimization', 'P06'], I: ['Awareness of Body', 'Sorting and Grouping', 'P09'], K: ['Listening Practice', 'Sound Mapping', 'P11'], L: ['Tuning in to Sounds', 'Sound Tracking', 'P12'] };
 // planned start of each sentence as a fraction of the session: speaking time by words, silences as the script gives them, stretched to the length
 function plan(L) { const w = L.map(l => l[0].split(/\s+/).length / WPS + 0.55), total = w.reduce((a, b) => a + b, 0) + L.reduce((a, l) => a + l[1], 0); let t = 0; return L.map((l, i) => { const f = 0.006 + 0.985 * t / total; t += w[i] + l[1]; return f; }); }
-export const practiceRoom = k => { const [m, c, p] = NAMES[k], P = PRACTICE[k], arm = a => P[a].map(l => l[0]);
-  return { id: 'practice_' + k.toLowerCase(), label: `${m} / ${c}, ${p}`, menu: `Practice ${k}, same room for both: ${m} / ${c}, ${p} (10 min)`, metaLabel: `${m} / ${c} (full practice ${p}, one living room for both conditions)`, role: 'practice', practiceS: 600,
+const BOARDS = { B: 'the day as a ruler', F: 'the week as seven columns', I: 'things in groups' };
+export const practiceRoom = k => { const [m, c, p] = NAMES[k], own = BOARDS[k], P = PRACTICE[k], arm = a => P[a].map(l => l[0]);
+  return { id: 'practice_' + k.toLowerCase(), label: `${m} / ${c}, ${p}`, menu: own ? `Practice ${k}, control with a board: ${m} / ${c}, ${p} (10 min)` : `Practice ${k}, same room for both: ${m} / ${c}, ${p} (10 min)`, metaLabel: `${m} / ${c} (full practice ${p}, one living room for both conditions${own ? '; control: a board with ' + own : ''})`, role: 'practice', separateScenes: !!own, practiceS: 600,
     scriptIds: { mindfulness: 'SOMA-M-' + p, control: 'SOMA-C-' + p }, condLabels: { mindfulness: `Mindfulness (${m}, M-${p})`, control: `Control (${c}, C-${p})` }, durationS: 600,
     lines: { mindfulness: arm('mindfulness'), control: arm('control') }, plan: { mindfulness: plan(P.mindfulness), control: plan(P.control) }, acts: { mindfulness: [], control: [] },
-    build(ctx) { if (!shared) shared = buildLivingRoom(ctx); const group = new THREE.Group(), scene = ctx.scene, HAZE = { color: new THREE.Color(0xc3cdd2), near: 70, far: 2600 }; scene.add(group); let on = false, saved = null;
-      return { group, ownPlace: true, backdrop: { map: 'hills', haze: 0.2, hazeColor: [0.80, 0.70, 0.55] }, ambience: { water: null },
-        update(st) { const v = group.visible; if (v && shared.group.parent !== group) group.add(shared.group); shared.body.mesh.visible = st != null;
+    build(ctx) { if (!shared) shared = buildLivingRoom(ctx); const group = new THREE.Group(), scene = ctx.scene, HAZE = { color: new THREE.Color(0xc3cdd2), near: 70, far: 2600 }; scene.add(group); let on = false, saved = null; const board = own ? createBoard(ctx, k) : null; if (board) { board.group.visible = false; group.add(board.group); }
+      return { group, board: () => board, ownPlace: true, backdrop: { map: 'hills', haze: 0.2, hazeColor: [0.80, 0.70, 0.55] }, ambience: { water: null },
+        update(st, dur, cond, t, tl) { const v = group.visible; if (board) { board.group.visible = cond === 'control'; if (v && board.group.visible) board.update(st, tl); } if (v && shared.group.parent !== group) group.add(shared.group); shared.body.mesh.visible = st != null;
           if (v !== on && scene.fog) { const f = scene.fog; if (v) { saved = [f.color.clone(), f.near, f.far]; f.color.copy(HAZE.color); f.near = HAZE.near; f.far = HAZE.far; } else { f.color.copy(saved[0]); f.near = saved[1]; f.far = saved[2]; } on = v; } } }; } }; };

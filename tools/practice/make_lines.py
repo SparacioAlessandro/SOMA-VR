@@ -1,6 +1,6 @@
 # Practice scripts for the practice scenes, taken word for word from the released PDFs: python3 make_lines.py <pdf folder> > source/themes/practice_lines.js
 import re, subprocess, sys, json
-PAIRS = {'A': 1, 'C': 3, 'K': 11, 'L': 12}; out = {}
+PAIRS = {'A': 1, 'B': 2, 'C': 3, 'F': 6, 'I': 9, 'K': 11, 'L': 12}; out = {}
 for k, n in PAIRS.items():
     out[k] = {}
     for arm, c in (('mindfulness', 'M'), ('control', 'C')):
@@ -15,4 +15,4 @@ for k, n in PAIRS.items():
             for s in re.split(r'(?<=[.?!])\s+(?=[A-Z“"])', part.strip()):
                 if s.strip(): L.append([s.strip(), 0])
         out[k][arm] = L
-print('// Full practice scripts of four SOMA pairs (version 1.0, March 2026), word for word from the released PDFs: [sentence, seconds of silence after it].\n// SOMA scripts: CC BY-NC-SA 4.0. Written by tools/practice/make_lines.py; do not edit by hand.\nexport const PRACTICE = ' + json.dumps(out, ensure_ascii=False, indent=1).replace('[\n     ', '[').replace(',\n     ', ', ').replace('\n    ]', ']') + ';')
+print('// Full practice scripts of seven SOMA pairs (version 1.0, March 2026), word for word from the released PDFs: [sentence, seconds of silence after it].\n// SOMA scripts: CC BY-NC-SA 4.0. Written by tools/practice/make_lines.py; do not edit by hand.\nexport const PRACTICE = ' + json.dumps(out, ensure_ascii=False, indent=1).replace('[\n     ', '[').replace(',\n     ', ', ').replace('\n    ]', ']') + ';')

@@ -1,4 +1,4 @@
-// Full practice scripts of four SOMA pairs (version 1.0, March 2026), word for word from the released PDFs: [sentence, seconds of silence after it].
+// Full practice scripts of seven SOMA pairs (version 1.0, March 2026), word for word from the released PDFs: [sentence, seconds of silence after it].
 // SOMA scripts: CC BY-NC-SA 4.0. Written by tools/practice/make_lines.py; do not edit by hand.
 export const PRACTICE = {
  "A": {
@@ -492,6 +492,508 @@ export const PRACTICE = {
    [
     "Now bring this analysis to a close.",
     0
+   ],
+   [
+    "Thank you for your practice.",
+    0
+   ]
+  ]
+ },
+ "B": {
+  "mindfulness": [
+   [
+    "When you're ready, let's begin this practice.",
+    0
+   ],
+   [
+    "Today we will explore the practice of being with the senses.",
+    0
+   ],
+   [
+    "We will focus on shifting from a state of constant activity to a state of simple awareness, noticing each of our senses one at a time.",
+    0
+   ],
+   [
+    "There is no need to do anything special to prepare.",
+    0
+   ],
+   [
+    "You don’t have to change your surroundings or pause your day completely.",
+    0
+   ],
+   [
+    "You might be indoors or outdoors.",
+    0
+   ],
+   [
+    "You might be in the middle of a task, walking, eating, or simply resting.",
+    0
+   ],
+   [
+    "When you're ready, begin by bringing awareness to the sense of sight.",
+    0
+   ],
+   [
+    "You can look around softly, without trying to focus on anything.",
+    0
+   ],
+   [
+    "Notice colours, shapes, patterns, light, or shadows.",
+    0
+   ],
+   [
+    "Perhaps there are details you haven’t seen before – contrast of colours, interesting shapes.",
+    0
+   ],
+   [
+    "You don’t need to name what you see.",
+    0
+   ],
+   [
+    "If your eyes are feeling tired, it’s okay to close them or soften your gaze.",
+    0
+   ],
+   [
+    "You may also look at one small area or glance around gently, whatever feels easiest.",
+    0
+   ],
+   [
+    "Let what you see arrive naturally, at its own pace.",
+    0
+   ],
+   [
+    "If your gaze becomes still, notice the stillness.",
+    0
+   ],
+   [
+    "If your eyes move, notice the movements.",
+    0
+   ],
+   [
+    "Nothing needs to be forced.",
+    30
+   ],
+   [
+    "Now, gently shift to hearing.",
+    0
+   ],
+   [
+    "Notice sounds nearer to you, or those further away.",
+    0
+   ],
+   [
+    "Some sounds may be softer, some louder.",
+    0
+   ],
+   [
+    "Perhaps some sounds feel nice or pleasant, and some uncomfortable, and that’s okay.",
+    10
+   ],
+   [
+    "Notice that sounds are present, without avoiding or pushing them away.",
+    0
+   ],
+   [
+    "Notice them one at a time, or more than one together.",
+    0
+   ],
+   [
+    "You might even pay attention to silence in between sounds, or how the sounds come and go, rise and fade.",
+    0
+   ],
+   [
+    "One moment at a time, gently attend to sounds in a way that feels safe and comfortable for you.",
+    30
+   ],
+   [
+    "And now, invite awareness to the presence of smell.",
+    0
+   ],
+   [
+    "Take a gentle breath through your nose, and notice any scents around you.",
+    10
+   ],
+   [
+    "You may smell something strong, or subtle, or perhaps you smell nothing at all.",
+    0
+   ],
+   [
+    "Some scents may feel familiar, and others new.",
+    0
+   ],
+   [
+    "Attend to them lightly, without needing to identify them.",
+    10
+   ],
+   [
+    "Now, gently bring awareness to touch.",
+    0
+   ],
+   [
+    "Invite curiosity to how your body is meeting the surface beneath or around you – perhaps the chair, the table, the floor, or even the ground outside.",
+    0
+   ],
+   [
+    "If you are moving or performing an activity, notice how different parts of your body feel as they move.",
+    0
+   ],
+   [
+    "Explore any sensations on your skin.",
+    0
+   ],
+   [
+    "Maybe there is warmth, coolness, tightness, relaxation, lightness, or heaviness.",
+    0
+   ],
+   [
+    "Some sensations might feel pleasant, and some might not.",
+    0
+   ],
+   [
+    "That’s okay too.",
+    0
+   ],
+   [
+    "Explore being with the sense of touch, without avoiding or pushing anything away.",
+    0
+   ],
+   [
+    "You may also bring attention to the internal sensations of the body, perhaps the rhythm of the breath, or your heartbeat.",
+    0
+   ],
+   [
+    "Allow everything to be a part of this gentle noticing.",
+    30
+   ],
+   [
+    "As you are being with the senses, you might notice your attention shifting, moving around.",
+    0
+   ],
+   [
+    "That is completely normal, there is no need to try and control it.",
+    0
+   ],
+   [
+    "Bring your attention to whichever sense feels the most comfortable for you in this moment.",
+    0
+   ],
+   [
+    "You can see, hear, smell, or touch.",
+    0
+   ],
+   [
+    "You can spend more time with one sense.",
+    0
+   ],
+   [
+    "You can return to other senses later if you like.",
+    0
+   ],
+   [
+    "If thoughts and feelings arise, that’s also normal.",
+    0
+   ],
+   [
+    "You don’t need to push them away or judge them.",
+    0
+   ],
+   [
+    "Notice them and return to the senses when you feel ready.",
+    10
+   ],
+   [
+    "Invite curiosity to the senses and be with what is present, one moment at a time.",
+    0
+   ],
+   [
+    "Sometimes you might notice more than one sense at the same time.",
+    0
+   ],
+   [
+    "Perhaps you feel the air on your skin while you hear a sound.",
+    0
+   ],
+   [
+    "Maybe you notice a smell and see movement at the same time.",
+    0
+   ],
+   [
+    "There is no right or wrong way to experience this.",
+    0
+   ],
+   [
+    "Attend to what is happening for you, in your own way.",
+    10
+   ],
+   [
+    "When you’re ready, take a few deeper breaths if you like.",
+    0
+   ],
+   [
+    "We will now take the remaining moments to allow the practice to end.",
+    0
+   ],
+   [
+    "Each moment, the senses serve as a reminder to be more present, grounded and connected.",
+    20
+   ],
+   [
+    "Thank you for your practice.",
+    0
+   ]
+  ],
+  "control": [
+   [
+    "When you're ready, let's begin this practice.",
+    0
+   ],
+   [
+    "Today we will execute a Life logistic Planning.",
+    0
+   ],
+   [
+    "There is no need for any special preparation.",
+    0
+   ],
+   [
+    "You do not have to modify your environment or interrupt your schedule.",
+    0
+   ],
+   [
+    "You can complete this indoors or outdoors.",
+    0
+   ],
+   [
+    "You might be midway through a routine task, commuting, eating, or simply sitting idle.",
+    0
+   ],
+   [
+    "Whatever your current activity is, briefly evaluate your physical position.",
+    0
+   ],
+   [
+    "Whether you are standing, walking, or seated, simply ensure your posture is stable enough to support mental focus.",
+    10
+   ],
+   [
+    "Direct your focus inward as you prepare for the cognitive exercise.",
+    0
+   ],
+   [
+    "If your current environment is safe and allows for it, you may close your eyes to block out visual data and see your timeline more clearly.",
+    0
+   ],
+   [
+    "However, if you are actively moving or working, simply keep your eyes open.",
+    0
+   ],
+   [
+    "Maintain a steady, functional visual awareness of your surroundings as we initiate the mental sequence.",
+    0
+   ],
+   [
+    "We will begin by constructing the framework of time.",
+    0
+   ],
+   [
+    "Visualize a timeline stretching out in front of you, representing either the next few hours or the rest of today.",
+    0
+   ],
+   [
+    "Imagine it as a ruler or a grid that is divided into hourly slots.",
+    0
+   ],
+   [
+    "Populate the grid.",
+    0
+   ],
+   [
+    "Mentally place the three main blocks of your day—Morning, Mid-day, and Evening—viewing them as distinct sections of time.",
+    0
+   ],
+   [
+    "Identify the specific hours to determine when the \"Morning Block\" ends and when the \"Evening Block\" begins.",
+    0
+   ],
+   [
+    "Define the boundaries clearly in your mind.",
+    0
+   ],
+   [
+    "Set aside the specific tasks for now, directing yourself to focus purely on the structure of the clock.",
+    30
+   ],
+   [
+    "Now, shift your focus to Movement Mapping to trace your physical path.",
+    0
+   ],
+   [
+    "Visualize the location where you will start your next sequence, and then visualize the destination you need to reach next.",
+    0
+   ],
+   [
+    "Trace the line.",
+    0
+   ],
+   [
+    "Imagine the route between Point A and Point B, visualizing the streets, the hallways, or the path connecting them.",
+    0
+   ],
+   [
+    "Is the line straight, or does it require turns?",
+    0
+   ],
+   [
+    "Map the shape of the movement.",
+    0
+   ],
+   [
+    "If you are staying home, visualize the path from one room to another, such as moving from the bedroom to the kitchen.",
+    0
+   ],
+   [
+    "Sequence the movement.",
+    0
+   ],
+   [
+    "First, I am here, then I move through this specific path, and finally, I arrive there.",
+    0
+   ],
+   [
+    "Construct the mental map of your location.",
+    30
+   ],
+   [
+    "Now, bring your attention to Object Preparation.",
+    0
+   ],
+   [
+    "For every movement, there are physical objects required.",
+    0
+   ],
+   [
+    "Without thinking about \"chores,\" simply list the items you will need.",
+    0
+   ],
+   [
+    "Think of the next sequence and ask yourself what objects must be in your hands, such as keys, a bag, shoes, or a water bottle.",
+    10
+   ],
+   [
+    "Now, we will perform a Gap Analysis.",
+    0
+   ],
+   [
+    "Look at the space between your activities to identify the transition period that happens when one event ends and the next begins.",
+    0
+   ],
+   [
+    "Measure the gap.",
+    0
+   ],
+   [
+    "Determine how many minutes exist between the events, noting whether it is 10 minutes or 30 minutes.",
+    0
+   ],
+   [
+    "Define the transition.",
+    0
+   ],
+   [
+    "What is the specific action that bridges the gap?",
+    0
+   ],
+   [
+    "Is it walking, waiting, or resting?",
+    0
+   ],
+   [
+    "Give this transition period a label.",
+    0
+   ],
+   [
+    "For example: \"Transition A is 'Moving to the next location'.\" or \"Transition B is 'Preparing food'.\" Ensure that the blocks of time do not overlap.",
+    0
+   ],
+   [
+    "If they overlap mentally, adjust the timeline now by sliding the blocks apart so they sit in a perfect sequence.",
+    30
+   ],
+   [
+    "As you construct this schedule, maintain your focus on the structure.",
+    0
+   ],
+   [
+    "Only the time and the action are relevant.",
+    0
+   ],
+   [
+    "If a worry appears, stop and neutralize the thought.",
+    0
+   ],
+   [
+    "Convert the worry into a \"Time Block\" by giving it a start time and an end time on the grid.",
+    0
+   ],
+   [
+    "Once it has a time slot, move to the next block.",
+    10
+   ],
+   [
+    "Now, run a Final Simulation.",
+    0
+   ],
+   [
+    "Fast-forward through the mental movie of your day as you see yourself moving through the sequence.",
+    0
+   ],
+   [
+    "Start at Hour 1, move to Hour 2, and continue to Hour 3.",
+    0
+   ],
+   [
+    "Watch the sequence unfold logically.",
+    0
+   ],
+   [
+    "First X, then Y, then Z.",
+    0
+   ],
+   [
+    "Confirm that the order makes sense.",
+    0
+   ],
+   [
+    "Check for errors.",
+    0
+   ],
+   [
+    "Is it physically possible to get from Location A to Location B in the time allowed?",
+    0
+   ],
+   [
+    "Check the logic of the plan.",
+    0
+   ],
+   [
+    "If the time is too short, expand the gap, or if the order is impossible, re-arrange the steps mentally now.",
+    0
+   ],
+   [
+    "Ensure the plan holds together.",
+    10
+   ],
+   [
+    "To conclude, bring your attention back.",
+    0
+   ],
+   [
+    "Confirm that the structure is complete.",
+    0
+   ],
+   [
+    "Bring this planning session to a close.",
+    20
    ],
    [
     "Thank you for your practice.",
@@ -1038,6 +1540,1118 @@ export const PRACTICE = {
    [
     "Review the full mental list you have constructed and then open your eyes if they were closed.",
     20
+   ],
+   [
+    "Thank you for your practice.",
+    0
+   ]
+  ]
+ },
+ "F": {
+  "mindfulness": [
+   [
+    "When you're ready, let's begin this practice.",
+    0
+   ],
+   [
+    "Today we'll explore what it is like to intentionally pay attention to our breath.",
+    0
+   ],
+   [
+    "The invitation is to follow the natural rhythm of your breath.",
+    0
+   ],
+   [
+    "There is no need to change the way you are breathing.",
+    0
+   ],
+   [
+    "This practice is about observing, not controlling.",
+    0
+   ],
+   [
+    "You can use the contact of your feet on the floor or your body on the chair as an anchor.",
+    0
+   ],
+   [
+    "This provides a sense of grounding.",
+    0
+   ],
+   [
+    "Feel free to use this anchor if you get distracted, or if focusing on the breath becomes uncomfortable.",
+    0
+   ],
+   [
+    "We are not looking for anything special or unusual in the breath.",
+    0
+   ],
+   [
+    "Find a position where you feel steady and comfortable, but awake – sitting or standing, or lying down.",
+    0
+   ],
+   [
+    "Your eyes can be open or closed.",
+    0
+   ],
+   [
+    "Later in the practice, you might experiment with opening or closing your eyes.",
+    0
+   ],
+   [
+    "Notice if the breath feels different.",
+    0
+   ],
+   [
+    "Now, bring your attention to your body in this posture.",
+    0
+   ],
+   [
+    "Take a moment to find where you feel the movement of the breath most clearly.",
+    10
+   ],
+   [
+    "Some examples include the rising and falling of your chest or the abdomen, the gentle flow of air at the nostrils or the mouth.",
+    0
+   ],
+   [
+    "Perhaps in other parts of the body as well, such as the sides of your body making subtle contact with your lower arms.",
+    0
+   ],
+   [
+    "All locations are equally valid, simply noticing with a friendly curiosity.",
+    20
+   ],
+   [
+    "With an invitation now to choose which of these places you may wish to rest your attention on for this practice.",
+    0
+   ],
+   [
+    "And then, in this place, simply noticing the natural movement of the breath.",
+    0
+   ],
+   [
+    "The coming and going.",
+    0
+   ],
+   [
+    "Noticing any physical sensations that accompany this process.",
+    0
+   ],
+   [
+    "Perhaps the slight difference in temperature of the breath – cool on the in-breath and slightly warmer on the out- breath.",
+    0
+   ],
+   [
+    "Perhaps noticing the tiny pause between an in-breath and an out-breath.",
+    0
+   ],
+   [
+    "Being gentle with yourself as you explore.",
+    0
+   ],
+   [
+    "Not chasing sensations.",
+    0
+   ],
+   [
+    "As best you can, bringing an open interest to all this.",
+    0
+   ],
+   [
+    "And if any part of your experience becomes too uncomfortable, feeling free to pause this practice.",
+    30
+   ],
+   [
+    "And if a deeper breath naturally arrives, using this too as an opportunity to notice any physical sensations that come with it.",
+    0
+   ],
+   [
+    "Do your shoulders move just that little bit more?",
+    0
+   ],
+   [
+    "Does your rib cage seem to expand just those extra few millimeters?",
+    0
+   ],
+   [
+    "Or perhaps, when a deeper breath arises, you suddenly notice the breath in different places at once, such as the nostrils and the chest?",
+    0
+   ],
+   [
+    "And after a deeper breath took place, returning now to observing the natural rhythm of your breath.",
+    10
+   ],
+   [
+    "We are learning to rest with and pay attention to the natural flow of the breath – however it is in this moment.",
+    10
+   ],
+   [
+    "Awareness of one breath at a time.",
+    0
+   ],
+   [
+    "Following the movements of the breath, the physical sensations of the breath.",
+    10
+   ],
+   [
+    "What is this breath like?",
+    0
+   ],
+   [
+    "And what is this breath like?",
+    0
+   ],
+   [
+    "Not thinking about the breath, but sensing.",
+    30
+   ],
+   [
+    "Full awareness of the in-breath.",
+    0
+   ],
+   [
+    "Full awareness of the out-breath.",
+    0
+   ],
+   [
+    "One breath at a time.",
+    0
+   ],
+   [
+    "From time to time, you might notice your mind getting distracted.",
+    0
+   ],
+   [
+    "Perhaps by sounds around you or by your own thoughts.",
+    0
+   ],
+   [
+    "This is entirely natural and not a mistake.",
+    0
+   ],
+   [
+    "Each time your attention wanders, simply acknowledge it.",
+    0
+   ],
+   [
+    "Treat the distraction and yourself with kindness, and then bring your attention back to the breath.",
+    10
+   ],
+   [
+    "Resting your attention on the body, breathing in, breathing out.",
+    0
+   ],
+   [
+    "With no two breaths ever exactly the same, noticing how sensations may be different too.",
+    0
+   ],
+   [
+    "What details or variations might be here to explore?",
+    0
+   ],
+   [
+    "Perhaps a lightness or heaviness across the chest, perhaps becoming aware of any back muscles that are involved in breathing?",
+    0
+   ],
+   [
+    "Or something else that is here to explore?",
+    10
+   ],
+   [
+    "Now, we will slowly bring this practice to a close.",
+    0
+   ],
+   [
+    "Spend a few moments simply being with the breath.",
+    0
+   ],
+   [
+    "Try to get a sense of the whole body breathing, feeling the air move in and out of your entire body.",
+    20
+   ],
+   [
+    "And then once more intentionally sensing into the points of contact between the body and the floor and the surface you are resting on.",
+    0
+   ],
+   [
+    "Taking a deeper breath or two if you like, and then opening your eyes if they were closed.",
+    0
+   ],
+   [
+    "Thank you for your practice.",
+    0
+   ]
+  ],
+  "control": [
+   [
+    "When you're ready, let's begin this practice.",
+    0
+   ],
+   [
+    "Today we will explore what it is like to track the timeline of your upcoming week.",
+    0
+   ],
+   [
+    "The goal is to organize your schedule into specific, measurable time blocks.",
+    0
+   ],
+   [
+    "You can use a mental calendar as your reference point.",
+    0
+   ],
+   [
+    "Visualize the days ahead as distinct segments.",
+    0
+   ],
+   [
+    "If tracking becomes difficult, you may zoom out to see the full week, or zoom in to analyze a single day.",
+    0
+   ],
+   [
+    "You may find it helpful to imagine your week laid out horizontally, like a spreadsheet with seven columns, or vertically like a list.",
+    0
+   ],
+   [
+    "Choose whichever format allows you to see the structure most clearly.",
+    0
+   ],
+   [
+    "Find a position where you can think clearly.",
+    0
+   ],
+   [
+    "Ensure your posture supports alert analysis.",
+    0
+   ],
+   [
+    "Your eyes can be open or closed — test which supports better recall of your schedule.",
+    0
+   ],
+   [
+    "Before we analyze specific activities, establish your baseline weekly structure.",
+    0
+   ],
+   [
+    "Count the total number of days ahead that require planning.",
+    0
+   ],
+   [
+    "For some, this will be a standard workweek of five days.",
+    0
+   ],
+   [
+    "For others, it may include weekend commitments or span the full seven days.",
+    0
+   ],
+   [
+    "Identify which days follow a fixed routine and which are variable.",
+    0
+   ],
+   [
+    "Label each day mentally: Structured, Semi-Structured, or Open.",
+    0
+   ],
+   [
+    "This framework will guide your analysis as we proceed through each segment.",
+    10
+   ],
+   [
+    "Now, bring your attention to tomorrow morning.",
+    0
+   ],
+   [
+    "Take a moment to identify your wake time.",
+    10
+   ],
+   [
+    "Calculate your morning timing.",
+    0
+   ],
+   [
+    "Count how many minutes pass from waking up to leaving.",
+    0
+   ],
+   [
+    "Break this down into parts: getting ready, eating, and prep work.",
+    0
+   ],
+   [
+    "Add them up to find the total time.",
+    0
+   ],
+   [
+    "Spot any slow or rushed sections.",
+    0
+   ],
+   [
+    "Check if this is your usual routine or an exception for tomorrow.",
+    0
+   ],
+   [
+    "Note which days follow this pattern.",
+    0
+   ],
+   [
+    "This shows your timing baseline.",
+    20
+   ],
+   [
+    "Now shift to your work or primary daytime block.",
+    0
+   ],
+   [
+    "Before counting tasks, classify them by priority level.",
+    0
+   ],
+   [
+    "Identify which tasks are critical — those with fixed deadlines or consequences for non-completion.",
+    0
+   ],
+   [
+    "Label these as Priority 1.",
+    0
+   ],
+   [
+    "Next, identify important but flexible tasks.",
+    0
+   ],
+   [
+    "Label these Priority 2.",
+    0
+   ],
+   [
+    "Finally, identify optional or routine tasks.",
+    0
+   ],
+   [
+    "Label these Priority 3.",
+    0
+   ],
+   [
+    "Count how many tasks fall into each category.",
+    10
+   ],
+   [
+    "Count the number of distinct tasks or meetings scheduled.",
+    0
+   ],
+   [
+    "For each one, estimate duration in minutes.",
+    0
+   ],
+   [
+    "Categorize: Are they short (under thirty minutes), medium, or long (over sixty minutes)?",
+    0
+   ],
+   [
+    "Find the gaps in your schedule.",
+    0
+   ],
+   [
+    "Measure how long these spaces are.",
+    0
+   ],
+   [
+    "Are they short 15- minute breaks or long blocks of hours?",
+    0
+   ],
+   [
+    "Decide if these gaps are planned rest or just empty time.",
+    0
+   ],
+   [
+    "Label each gap as a Break, a Buffer, or Dead Time.",
+    0
+   ],
+   [
+    "Count how many of each type you have.",
+    0
+   ],
+   [
+    "This shows if your schedule has enough rest or if you are busy back-to-back all day.",
+    30
+   ],
+   [
+    "Now, audit your evening.",
+    0
+   ],
+   [
+    "What time does your work day usually end?",
+    0
+   ],
+   [
+    "Track the tasks between work and sleep: travel time, cooking, exercise, and family time.",
+    0
+   ],
+   [
+    "Measure the total time spent on each group.",
+    0
+   ],
+   [
+    "Are you spending more time on needed tasks like eating and rest, or on choice tasks like hobbies and entertainment?",
+    10
+   ],
+   [
+    "Maintaining your focus on this timeline, now compare Monday evening to Tuesday evening.",
+    0
+   ],
+   [
+    "Identify any recurring patterns.",
+    0
+   ],
+   [
+    "Do the same activities appear at similar times?",
+    0
+   ],
+   [
+    "Measure the consistency.",
+    0
+   ],
+   [
+    "Determine which evening commitments are fixed obligations versus those that are flexible choices.",
+    0
+   ],
+   [
+    "This distinguishes routine from variation in your weekly structure.",
+    20
+   ],
+   [
+    "Now expand to the full week.",
+    0
+   ],
+   [
+    "Compare weekdays to weekend days.",
+    0
+   ],
+   [
+    "Measure the difference in wake times.",
+    0
+   ],
+   [
+    "Calculate the variance in free time available.",
+    0
+   ],
+   [
+    "Identify your most time-intensive recurring commitment this week.",
+    0
+   ],
+   [
+    "Is it work, a project, a social obligation?",
+    0
+   ],
+   [
+    "Quantify: How many total hours across the week?",
+    30
+   ],
+   [
+    "Now perform a bottleneck analysis.",
+    0
+   ],
+   [
+    "Which day appears most densely packed?",
+    0
+   ],
+   [
+    "Which day has the most flexibility?",
+    0
+   ],
+   [
+    "Identify potential scheduling conflicts — tasks that may overlap or create time pressure.",
+    20
+   ],
+   [
+    "Measure the balance of your week.",
+    0
+   ],
+   [
+    "Calculate: What percentage is committed time versus open time?",
+    0
+   ],
+   [
+    "Identify if your schedule allows adequate buffers for unexpected events, or if you are operating at maximum capacity.",
+    20
+   ],
+   [
+    "We will now bring this planning session to a close.",
+    0
+   ],
+   [
+    "Take a final view of your organized week.",
+    0
+   ],
+   [
+    "Analyze any adjustments you might make to improve time allocation efficiency.",
+    0
+   ],
+   [
+    "Thank you for your practice.",
+    0
+   ]
+  ]
+ },
+ "I": {
+  "mindfulness": [
+   [
+    "When you're ready, let's begin this practice.",
+    0
+   ],
+   [
+    "Today we explore the practice of being aware of our body.",
+    0
+   ],
+   [
+    "Our body is here with us through every moment of life.",
+    0
+   ],
+   [
+    "Often, we move through the day without noticing it, or we may notice it only when there is discomfort.",
+    0
+   ],
+   [
+    "This practice is an invitation to slow down and meet the body with awareness, curiosity, and care.",
+    0
+   ],
+   [
+    "During the practice, your body may feel restless or calm, light or heavy, tense or relaxed.",
+    0
+   ],
+   [
+    "Explore meeting your body as it is, without changing the experience.",
+    0
+   ],
+   [
+    "Your mind’s attention may wander, and that is normal.",
+    0
+   ],
+   [
+    "If that happens, gently bring your attention back to the body.",
+    0
+   ],
+   [
+    "Now, begin by finding a posture that works for you, whether sitting or lying down, or even standing.",
+    0
+   ],
+   [
+    "You may choose to close your eyes, or soften and lower your gaze.",
+    0
+   ],
+   [
+    "Start by noticing how your body is being supported.",
+    0
+   ],
+   [
+    "Feel the chair, floor, or surface beneath you.",
+    0
+   ],
+   [
+    "Notice where there is weight, where there is pressure, where there is softness.",
+    10
+   ],
+   [
+    "Bring attention to the feet.",
+    0
+   ],
+   [
+    "Notice the contact they are making with the floor or the surface.",
+    0
+   ],
+   [
+    "There may be sensations of warmth, coolness, tingling.",
+    0
+   ],
+   [
+    "Perhaps there is little or no sensation at all.",
+    0
+   ],
+   [
+    "Notice the toes, heels, and soles.",
+    0
+   ],
+   [
+    "You might feel subtle differences between the left and right foot.",
+    0
+   ],
+   [
+    "Whatever is present for you is acceptable.",
+    20
+   ],
+   [
+    "When you feel ready, gently move your attention to the legs.",
+    0
+   ],
+   [
+    "Notice any sensations at the calves, the knees, the thighs.",
+    0
+   ],
+   [
+    "You might also notice how the legs feel in relation to the feet – perhaps connected, grounded, or supported.",
+    0
+   ],
+   [
+    "Allow any sensations of pressure or contact to be acknowledged.",
+    20
+   ],
+   [
+    "Now, bring your awareness to the torso – the belly, chest, and back.",
+    0
+   ],
+   [
+    "Notice the rise and fall of the chest and belly with each breath.",
+    0
+   ],
+   [
+    "There is no need to control the breath; simply allow it to come and go at its own natural rhythm.",
+    0
+   ],
+   [
+    "You may notice warmth or coolness, tightness or ease, heaviness or lightness.",
+    0
+   ],
+   [
+    "The back may feel the support of the chair or floor.",
+    0
+   ],
+   [
+    "Each sensation is part of the present experience, and all are allowed to be here.",
+    0
+   ],
+   [
+    "If your body is asking for movement, adjust your posture gently, with awareness.",
+    20
+   ],
+   [
+    "Gently bring attention to the arms.",
+    0
+   ],
+   [
+    "Notice their position – resting on the lap, by your sides, or perhaps touching a surface.",
+    0
+   ],
+   [
+    "Sense the weight of the arms, the temperature of the skin, and any sensations in the hands, wrists, and fingers.",
+    0
+   ],
+   [
+    "You might notice how the arms feel when relaxed, or if there is tension that could soften.",
+    0
+   ],
+   [
+    "Observe the space between the arms and torso, and allow your arms to rest comfortably without judgment.",
+    20
+   ],
+   [
+    "Now, expand your awareness to the head, face, and neck.",
+    0
+   ],
+   [
+    "Notice sensations in the scalp, forehead, jaw, cheeks, and around the eyes.",
+    0
+   ],
+   [
+    "Perhaps there is tension, warmth, or lightness.",
+    0
+   ],
+   [
+    "Notice the tongue and mouth, the sensation of breathing through the nose or mouth, and how the neck supports the head.",
+    0
+   ],
+   [
+    "Invite curiosity to any expression your face may have – relaxed, tense, or neutral – and allow it to be as it is.",
+    20
+   ],
+   [
+    "Now, expanding your awareness to the whole body.",
+    0
+   ],
+   [
+    "Notice how some parts may have more sensations, while some have fewer.",
+    0
+   ],
+   [
+    "Some areas may feel more comfortable, and others less so.",
+    0
+   ],
+   [
+    "Some parts may call more strongly for attention, while others reside in the background.",
+    0
+   ],
+   [
+    "Welcome any sensation to be a part of your experience.",
+    20
+   ],
+   [
+    "If thoughts, memories, or emotions arise, notice how they may appear as sensations in part of the body.",
+    0
+   ],
+   [
+    "Perhaps tension in the shoulders is connected to a thought, or warmth in the chest is tied to a feeling.",
+    0
+   ],
+   [
+    "Welcome these connections without judgment.",
+    0
+   ],
+   [
+    "Your body and mind can be noticed together, allowing for understanding and gentleness.",
+    0
+   ],
+   [
+    "Spend a few more moments resting with the body as a whole.",
+    0
+   ],
+   [
+    "There is no need to reach a special state or experience specific feelings.",
+    20
+   ],
+   [
+    "When you are ready, feel the support beneath the body once more.",
+    0
+   ],
+   [
+    "If you like, gently wiggle the toes and fingers.",
+    0
+   ],
+   [
+    "Take a slow, steady breath, and allow this practice to come to a close in your own time.",
+    0
+   ],
+   [
+    "Thank you for your practice.",
+    0
+   ]
+  ],
+  "control": [
+   [
+    "When you're ready, let's begin this practice.",
+    0
+   ],
+   [
+    "Today we will practice sorting and grouping.",
+    0
+   ],
+   [
+    "Your task is to put different items into clear groups.",
+    0
+   ],
+   [
+    "This is like how you might organize things at home to keep matching items together.",
+    0
+   ],
+   [
+    "Find a comfortable position, sitting or standing.",
+    0
+   ],
+   [
+    "You may close your eyes to concentrate on internal mental processing, or keep them open.",
+    0
+   ],
+   [
+    "This exercise requires no external sensory input.",
+    10
+   ],
+   [
+    "Let's start with kitchen items.",
+    0
+   ],
+   [
+    "Generate a mental list of objects you might find in a kitchen environment.",
+    0
+   ],
+   [
+    "Identify at least six different items.",
+    0
+   ],
+   [
+    "A pot, a spoon, a plate — continue until you reach six.",
+    0
+   ],
+   [
+    "Now sort these items into two categories.",
+    0
+   ],
+   [
+    "Place things you eat or drink from in one category.",
+    0
+   ],
+   [
+    "Place things you use for cooking in the other category.",
+    0
+   ],
+   [
+    "Calculate how many items fall into each category.",
+    0
+   ],
+   [
+    "Which category contains more items?",
+    0
+   ],
+   [
+    "Are there any items that could reasonably fit into both categories?",
+    0
+   ],
+   [
+    "This overlap is acceptable — some objects serve multiple functions.",
+    25
+   ],
+   [
+    "Analyze your typical morning routine.",
+    0
+   ],
+   [
+    "What are the different activities you perform to prepare for your day?",
+    0
+   ],
+   [
+    "Generate a mental list of at least five activities.",
+    0
+   ],
+   [
+    "Brushing teeth, getting dressed, eating breakfast, checking messages — whatever constitutes your normal routine.",
+    0
+   ],
+   [
+    "Now organize these activities by their physical location.",
+    0
+   ],
+   [
+    "Which activities occur in the bathroom?",
+    0
+   ],
+   [
+    "Which occur in the kitchen?",
+    0
+   ],
+   [
+    "Which occur in the bedroom?",
+    0
+   ],
+   [
+    "Assign each activity to its corresponding room.",
+    0
+   ],
+   [
+    "Count how many tasks happen in each room.",
+    0
+   ],
+   [
+    "Which room has the most morning activities?",
+    0
+   ],
+   [
+    "If you do a task in different places, just pick the room where you usually do it.",
+    25
+   ],
+   [
+    "Evaluate the objects you regularly carry or transport.",
+    0
+   ],
+   [
+    "Your phone, your keys, a bag, a jacket, a water bottle, your wallet — everyday portable items.",
+    0
+   ],
+   [
+    "List six things you carry or move around during a typical day.",
+    20
+   ],
+   [
+    "Now classify them by physical dimension.",
+    0
+   ],
+   [
+    "Which items fit in your pocket?",
+    0
+   ],
+   [
+    "Which items are too large for your pocket but fit in a bag?",
+    0
+   ],
+   [
+    "Which items exceed bag capacity?",
+    0
+   ],
+   [
+    "Create three size-based categories: pocket-sized, bag-sized, and larger than a bag.",
+    0
+   ],
+   [
+    "Count how many items fall into each dimensional group.",
+    0
+   ],
+   [
+    "Most people carry predominantly pocket-sized and bag-sized items.",
+    0
+   ],
+   [
+    "Determine whether your distribution matches this typical pattern.",
+    20
+   ],
+   [
+    "Analyze different methods you use to communicate with other people.",
+    0
+   ],
+   [
+    "Texting, calling, talking in person, sending messages, emails, video calls.",
+    0
+   ],
+   [
+    "Whatever ways you maintain contact.",
+    0
+   ],
+   [
+    "List six different communication methods you use.",
+    0
+   ],
+   [
+    "Now classify them by frequency of use.",
+    0
+   ],
+   [
+    "Which methods do you use every single day, typically multiple times?",
+    0
+   ],
+   [
+    "Assign those to a \"daily\" category.",
+    0
+   ],
+   [
+    "Which methods do you use occasionally, perhaps several times weekly?",
+    0
+   ],
+   [
+    "Assign those to a \"weekly\" category.",
+    0
+   ],
+   [
+    "Which methods do you rarely use, perhaps just occasionally?",
+    0
+   ],
+   [
+    "Assign those to an \"infrequent\" category.",
+    0
+   ],
+   [
+    "Calculate how many communication methods fall into each frequency category.",
+    0
+   ],
+   [
+    "Most people maintain just a few daily communication channels and several infrequently-used methods.",
+    0
+   ],
+   [
+    "Verify whether your pattern corresponds to this typical distribution.",
+    25
+   ],
+   [
+    "Mentally scan the inventory of the objects in your home or room.",
+    0
+   ],
+   [
+    "List six items you see there every day, like a chair, a lamp, or a clock.",
+    0
+   ],
+   [
+    "Now, sort these into two groups based on what they do.",
+    0
+   ],
+   [
+    "The first group is for Functional items.",
+    0
+   ],
+   [
+    "These have a clear job, like helping you sit, see, or tell time.",
+    0
+   ],
+   [
+    "The second group is for Decorative items.",
+    0
+   ],
+   [
+    "These are used to make the room look nice or pretty.",
+    0
+   ],
+   [
+    "Count how many items are in each group.",
+    0
+   ],
+   [
+    "Decide which group is larger.",
+    0
+   ],
+   [
+    "Every person has a different mix of items in their space.",
+    0
+   ],
+   [
+    "Neither mix is better than the other.",
+    25
+   ],
+   [
+    "For this final task, I will name a group of items.",
+    0
+   ],
+   [
+    "Your job is to find the one that does not belong with the others.",
+    0
+   ],
+   [
+    "Consider these four items: apple, banana, carrot, orange.",
+    0
+   ],
+   [
+    "Three are fruits.",
+    0
+   ],
+   [
+    "One is a vegetable.",
+    0
+   ],
+   [
+    "The carrot represents the exception.",
+    0
+   ],
+   [
+    "Now analyze this group: car, bicycle, bus, airplane.",
+    0
+   ],
+   [
+    "Three travel on roads.",
+    0
+   ],
+   [
+    "One travels in air.",
+    0
+   ],
+   [
+    "The airplane differs from the others.",
+    0
+   ],
+   [
+    "Final group: Monday, January, Wednesday, Friday.",
+    0
+   ],
+   [
+    "Three are weekdays.",
+    0
+   ],
+   [
+    "One is a month.",
+    0
+   ],
+   [
+    "January represents the exception.",
+    0
+   ],
+   [
+    "This pattern-finding is a mental tool for handling data.",
+    0
+   ],
+   [
+    "You use it to filter information and make choices.",
+    20
+   ],
+   [
+    "Your sorting and grouping exercise is complete.",
+    0
    ],
    [
     "Thank you for your practice.",
