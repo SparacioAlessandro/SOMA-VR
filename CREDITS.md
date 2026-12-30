@@ -2,6 +2,7 @@
 
 | What | Source | Licence |
 |---|---|---|
+| Scripts and recordings of the sessions | [SOMA library](https://somamindfulness.org). SOMA was developed by Erin Lee, Christoph Spiessens, and Ted Meissner, certified MBSR teachers | CC BY-NC-SA 4.0 |
 | Sounds (`sounds/`) | "Oculus Audio Pack 01", Oculus VR, LLC; details and changes in `sounds/CREDITS.txt` | CC BY 4.0 |
 | 3D library (`vendor/three.module.js`) | three.js r160 | MIT, `vendor/THREE-LICENSE.txt` |
 | Leaf and needle sprigs (`leaf_oak`, `leaf_small`, `bough`, `hedge`, `conifer_far`) | arranged from the leaf textures of [EZ-Tree](https://github.com/dgreenheck/ez-tree) 1.1.0, © 2024 Daniel Greenheck | MIT, below |
