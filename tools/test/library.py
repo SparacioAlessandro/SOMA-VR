@@ -25,6 +25,7 @@ with sync_playwright() as p:
     mode['site'] = False; g.click('.gal >> nth=3'); ready(); ck('if the library site does not answer, GitHub does', 'ready' in note() and g.input_value('#theme') == 'patience_flock' and g.input_value('#cond') == 'control', note())
     g.select_option('#cond', 'random'); g.wait_for_function("!document.querySelector('#startBtn').disabled", timeout=60000); ck('a hidden random condition is possible', True); g.select_option('#cond', 'control'); g.wait_for_function("!document.querySelector('#startBtn').disabled", timeout=60000)
     g.click('#startBtn'); g.wait_for_timeout(9000); g.click('#stopBtn'); g.wait_for_timeout(800); M = json.loads(g.input_value('#outJson'))['meta']; ck('a session plays the recording and names it', 'SOMA-C-T03A' in json.dumps(M) and M['condition'] == 'control', [M.get('narration'), M.get('narrationSync')])
+    tag = g.inner_text('header .tag').lower().split()[1]; ck('the saved data carry the version shown on the page', M['version'].startswith(tag), [M['version'], tag])
     mode['raw'] = False; g.select_option('#theme', 'gentleness_lab'); ready(); ck('without internet: a clear message, and the page still works', 'could not' in note() and not g.is_checked('#lib') and V()[0] == 'tts', [note(), V()])
     mode['raw'] = True; g.check('#lib'); ready(); g.uncheck('#lib'); g.wait_for_timeout(300); ck('untick: back to the synthesised voice', V()[0] == 'tts' and V()[1] != 'audio' and g.is_enabled('#startBtn'), V())
     ck('no page errors', not errs, errs); b.close()

@@ -455,7 +455,7 @@ const QUALITY = {
 const qLow = new URLSearchParams(location.search).get('q') === 'low';
 const Q = qLow ? QUALITY.low : QUALITY.high;
 const HTEST = new URLSearchParams(location.search).get('headsettest') === '1', DIAG = HTEST || new URLSearchParams(location.search).get('diag') === '1';
-const VERSION = '0.20-draft' + (qLow ? ' (low graphics)' : '');
+const VERSION = '0.21-draft' + (qLow ? ' (low graphics)' : '');
 const $ = s => document.querySelector(s);
 const R2D = 180 / Math.PI, D2R = Math.PI / 180;
 const V3 = THREE.Vector3;
