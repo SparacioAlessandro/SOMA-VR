@@ -1,6 +1,6 @@
 # Changes
 
-## 0.21 (January 2027, review version)
+## 0.21 (January 2027)
 
 Scripts, conditions, the six events, 10 Hz sampling and scoring are unchanged. The shared-place scenes of the themes are unchanged.
 
