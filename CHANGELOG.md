@@ -1,5 +1,27 @@
 # Changes
 
+## 0.21 (January 2027, review version)
+
+Scripts, conditions, the six events, 10 Hz sampling and scoring are unchanged. The shared-place scenes of the themes are unchanged.
+
+- **The four control places are as rich as their partners.** They were much emptier than the mindfulness scenes, so a preference for the prettier place could have looked like an effect of the script. The lake is nearer and has a landing stage, a boat, stones and calmer water; the airfield has parked planes, a hut and a fence; the laboratory has instruments and plants; the archive has old books, a lamp and a globe. Everything that was added stands still and carries no text.
+- **The meadow** around these places and around the living room is greener, with flowers, stones and a line of trees. In the practices it is the same in both conditions.
+- **Start page:** eight pictures to choose a theme, a list in four groups, and the page opens with Letting Go instead of the placeholder scene. The pictures are hidden during a session and when the condition is random.
+- **Direct links:** `?scene=...&condition=...`.
+
+**Not tested:** a physical headset.
+
+## 0.20 (December 2026)
+
+Scripts, the six events, 10 Hz sampling and scoring are unchanged. The scenes of 0.19 stay in the list.
+
+- **A place of its own for each condition.** Four control themes have a scene that follows the images of their own script: a flock (Synchronization), a laboratory scale (Calibration), a pilot over an airfield (Orientation), an archivist with a ledger (Analysis). Head movements can't be compared between two different places.
+- **Seven full practices of ten minutes** (pairs A, B, C, F, I, K, L) in one living room, with cue sheets for the released recordings. In B, F and I the control has a board that draws the day as a ruler, the week as seven columns, or things in groups.
+- **Credits** name the teachers who developed SOMA.
+
+**New checks:** `own_scenes.py`, `practice.py`.
+**Not tested:** a physical headset.
+
 ## 0.19 (December 2026)
 
 Scripts, conditions, the six events, 10 Hz sampling and scoring are unchanged. The times of the events are unchanged unless the new quiet stretch is chosen.

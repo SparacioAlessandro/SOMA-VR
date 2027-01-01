@@ -10,6 +10,7 @@ import { buildRoom } from './calibration_lab.js';
 import { POSE, track } from './gentleness_common.js';
 import { HP } from './hands.js';
 import { buildLand } from './flock.js';
+import { dressArchive } from './control_dressing.js';
 import { mergeAll, paint } from './patience_seed_place.js';
 const V3 = THREE.Vector3, clamp01 = x => Math.min(1, Math.max(0, x)), smooth = x => { x = clamp01(x); return x * x * (3 - 2 * x); };
 const TOP = 0.735;
@@ -67,7 +68,7 @@ function buildLedger(ctx, group) {
 }
 
 export function buildAnalysis(ctx, parent) {
-  const group = new THREE.Group(); parent.add(group); buildLand(ctx, group, { lake: false, seat: false, keep: (x, z) => Math.abs(x) < 3.7 && z > -2.1 && z < 3.9 }); buildArchive(ctx, group);
+  const group = new THREE.Group(); parent.add(group); buildLand(ctx, group, { lake: false, seat: false, keep: (x, z) => Math.abs(x) < 3.7 && z > -2.1 && z < 3.9 }); buildArchive(ctx, group); dressArchive(ctx, group, { TOP, Z0: -1.72 });
   const led = buildLedger(ctx, group), desk = createDeskHands(ctx, group, { top: TOP, x: [0.25, 0.225], z: [-0.215, -0.225] });
   const pencil = (() => { const L = [], c = (a, b, h, y, hex) => { const g = new THREE.CylinderGeometry(a, b, h, 7); g.translate(0, y + h / 2, 0); const n = g.toNonIndexed(); n.deleteAttribute('uv'); L.push(paint(n, hex)); }; c(0.0011, 0.0003, 0.004, 0, 0x2b2b2e); c(0.0037, 0.0011, 0.014, 0.004, 0xdab27c); c(0.0037, 0.0037, 0.125, 0.018, 0x2f6f5d); c(0.0038, 0.0038, 0.008, 0.143, 0xc9ccd0); const m = new THREE.Mesh(mergeAll(L), ctx.stdMat({ vertexColors: true, roughness: 0.5 })); m.castShadow = true; group.add(m); return m; })();
   group.updateMatrixWorld(true); const UP = new V3(0, 1, 0), qL = new THREE.Quaternion().setFromUnitVectors(UP, LEAN), REST = new V3(0.2, TOP + 0.0042, -0.44), qR = new THREE.Quaternion().setFromUnitVectors(UP, new V3(0.35, 0, -0.94).normalize()), tip = new V3(), a = new V3(), b = new V3(), dev = { group, desk, pencil, led };

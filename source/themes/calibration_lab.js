@@ -11,6 +11,7 @@ import { mergeStatic } from './hands.js';
 import { createDeskHands } from './desk_hands.js';
 import { KEY, WEIGHT_T, scaleReading, createScaleProp, tripTarget, track } from './gentleness_common.js';
 import { buildLand } from './flock.js';
+import { dressLab } from './control_dressing.js';
 import { mergeAll, paint } from './patience_seed_place.js';
 const V3 = THREE.Vector3;
 const TOP = 0.735;                                             // bench top
@@ -105,7 +106,7 @@ function buildScreen(ctx, group) {
 
 export function buildLab(ctx, parent) {
   const group = new THREE.Group(); parent.add(group); const low = (ctx.Q.leaves || 1) < 0.9;
-  buildLand(ctx, group, { lake: false, seat: false, keep: (x, z) => Math.abs(x) < 3.7 && z > -2.1 && z < 3.9 }); buildRoom(ctx, group);
+  buildLand(ctx, group, { lake: false, seat: false, keep: (x, z) => Math.abs(x) < 3.7 && z > -2.1 && z < 3.9 }); buildRoom(ctx, group); dressLab(ctx, group, { TOP, Z0: -1.72 });
   const bal = buildBalance(ctx, group), screen = buildScreen(ctx, group), prop = createScaleProp(ctx), { weight, caseG } = prop; group.add(weight, caseG); caseG.position.copy(CASE); caseG.scale.setScalar(1.15); weight.scale.setScalar(1.15);
   const seat = caseG.userData.seat.clone().multiplyScalar(1.15).add(CASE), desk = createDeskHands(ctx, group, { top: TOP }), { hands, refs } = desk;
   group.updateMatrixWorld(true); const keyTop = b => b.localToWorld(new V3(0, 0.005, 0)), TARE = keyTop(bal.tare), POWER = keyTop(bal.power);

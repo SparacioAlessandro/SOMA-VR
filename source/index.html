@@ -136,6 +136,12 @@ input:disabled,select:disabled{opacity:.55}
 .res-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
 .res-head p{margin:0;color:var(--muted);font-size:.85rem}
 .flag{font-family:var(--font-mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--event);border:1px solid currentColor;border-radius:999px;padding:1px 8px}
+.gallery{margin-top:18px;display:grid;gap:8px}.gallery h2{margin:0;font-size:1.05rem}.gallery[hidden]{display:none}
+.gal-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.gal-col{display:grid;gap:10px;align-content:start}
+.gal{font:inherit;text-align:left;padding:0;border:2px solid var(--line);border-radius:9px;overflow:hidden;background:var(--bg);color:var(--ink);cursor:pointer;display:grid}
+.gal img{width:100%;height:auto;display:block;aspect-ratio:352/220}.gal span{display:grid;gap:1px;padding:7px 9px 9px;font-size:.78rem;line-height:1.3;color:var(--muted)}.gal b{color:var(--ink);font-size:.88rem}.gal i{font-style:normal;font-size:.7rem;letter-spacing:.02em}
+.gal:hover{border-color:var(--accent)}.gal[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}.gal:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media (max-width:760px){.gal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
 @media (max-width:640px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .metric{background:var(--surface);padding:12px 14px;display:grid;gap:2px;align-content:start}
@@ -178,8 +184,8 @@ code{font-family:var(--font-mono);font-size:.85em}
 <header class="top">
   <div class="wrap">
     <span class="mark">SOMA-VR</span>
-    <span class="tag">Prototype 0.20 · themes</span>
-    <p class="sub">Seated scenes for short SOMA sessions. In most scenes both conditions share the same place, and the narration and one key action differ; under “Own scenes” each condition has its own place. Head direction is logged at 10 Hz.</p>
+    <span class="tag">Prototype 0.21 · themes</span>
+    <p class="sub">Seated scenes for short SOMA sessions. Each script has a mindfulness version and a matched control. Head direction is logged at 10 Hz.</p>
   </div>
 </header>
 
@@ -206,6 +212,11 @@ code{font-family:var(--font-mono);font-size:.85em}
       <span><span class="swatch" style="background:var(--event)"></span><b>Gold ticks</b> on the timeline mark the six sensory events</span>
       <span><span class="swatch" style="background:var(--accent)"></span><b>Bar</b> shows session progress</span>
     </div>
+    <section class="gallery" id="gallery" aria-label="Choose a theme">
+      <h2>Choose a theme</h2>
+      <p class="note">Two minutes each. Pick a picture, then press Start. For participants, set up the session on the form and not here: these pictures name the condition.</p>
+      <div class="gal-grid" id="galGrid"></div>
+    </section>
     </div>
   </section>
 
@@ -343,28 +354,26 @@ code{font-family:var(--font-mono);font-size:.85em}
 
   <section class="notes" aria-label="About this prototype">
     <h2>About this prototype</h2>
-    <p>Version 0.20. Four themes can now be shown with a scene for each condition (<b>Own scenes</b> in the list): the control follows the images of its own script instead of sharing the place of the mindfulness scene. Seven full practices play in one living room; in three of them the control has a board that draws the structure of its script. Short questions can be asked after a session (tick the box or add <code>?ratings=1</code>; draft wording, not a validated scale). Every session is kept in this browser until its files have been downloaded. Orienting is now scored from the two bird calls and the chimes; the butterfly is reported separately. The bench is the main Gentleness scene. Two recordings with their cue sheets allow a hidden random condition. Add <code>?headsettest=1</code> to the address for a 5-minute headset test and <code>?strict=1</code> for research mode. It is a prototype for checking the design and the data pipeline, not yet for data collection. People: Microsoft Rocketbox avatars, Copyright (c) 2020 Microsoft, MIT licence (full text in CREDITS.md).</p>
-    <p>For every theme except Opening the Senses, start with the two-minute introduction. Longer settings stretch the same choreography and captions. Check the sound status before starting.</p>
-    <h3>New themes</h3>
+    <p>Version 0.21, a prototype for checking the design and the data pipeline, not yet for data collection. SOMA-VR shows short seated scenes for the themes of the SOMA library. Each theme has a mindfulness script and a matched control script. Every session is kept in this browser until its files have been downloaded.</p>
+    <h3>Three kinds of scene</h3>
     <ul>
-      <li><b>River: Letting Go / Orientation</b> (SOMA-M-T05B, SOMA-C-T05B): from a boulder on the bank, the participant watches a man chest-deep in a mountain river. In the mindfulness arm he holds on to a large rock against the current, opens his hands, lies back and floats downstream; the rock and the river stay the same. In the control he stands in the same place with a compass staff, sets a new line and wades the same path at the same speed, checking and correcting his course.</li>
-      <li><b>Garden: Patience / Synchronization</b> (SOMA-M-T03A, SOMA-C-T03A): a gardener kneels at a raised bed. In Patience he plants a seed and waits. In Synchronization he sets three bamboo tippers under a drip line and adjusts them until they tip together.</li>
-      <li><b>Veranda: Acceptance / Analysis</b> (SOMA-M-T04B, SOMA-C-T04B): the participant's own arm holds a stone (mindfulness) or a small field recorder (control) over a quiet courtyard garden.</li>
+      <li><b>A place of its own for each condition</b> (the eight pictures above). The mindfulness and the control script have different images, so each has its own scene. Suited to questions about experience and credibility. Head movements can't be compared between two different places.</li>
+      <li><b>The same place in both conditions.</b> Place, path, timing and sounds are the same; the narration and one key action differ. Suited to questions about where people turn their heads.</li>
+      <li><b>Full practices of ten minutes</b> in a living room. In three of them the control has a board that draws the structure of its script.</li>
     </ul>
-    <h3>Letting Go theme</h3>
+    <h3>The four pairs with a place of their own</h3>
     <ul>
-      <li>Narration is the intro and bridge of SOMA-M-T05A (mindfulness) or of its matched control SOMA-C-T05A (Orientation), from the SOMA library. The default length is 2 minutes.</li>
-      <li>The participant sits on a bench at an alpine viewpoint above a valley. A hiker bent under a heavy backpack climbs a switchback trail from behind a crag, stops at a hairpin to hitch the pack up, and climbs on to a painted trail-marker stone about 9 m away, slightly right of ahead. In the mindfulness arm he takes the pack off as the narration says "take the backpack off", sets it down against the marker, stretches, looks around, then walks on light to a flat rock and sits to rest, looking along the valley. In the control arm he stops at the same moment to check a map and compass, scans, points to correct his course, folds the map away, walks on with the pack and sits on the rock edge to study the map.</li>
-      <li>The bird calls come from spruces at the same places as the garden trees, and the wind chimes hang from a trail signpost, so the sensory events are unchanged.</li>
-      <li>Path, timing and amount of movement are the same in both arms; only the action differs, matching each script. The hiker appears only in this theme; the six sensory events still run, as in the other theme.</li>
-      <li>His movements are tied to the lines they belong to, at every session length. They follow a recording only if it comes with a cue sheet (see the README).</li>
+      <li><b>Letting Go / Orientation</b> (T05B): a man holds on to a rock in a river, opens his hands and floats. In the control, a small plane drifts off its line; three instruments show height, course and compass, and the pilot corrects.</li>
+      <li><b>Patience / Synchronization</b> (T03A): a gardener plants a seed and waits. In the control, a flock of birds falls apart and comes together again in small steps.</li>
+      <li><b>Gentleness / Calibration</b> (T06B): your own hands hold an injured bird, neither too loosely nor too tightly. It is never shown hurt. In the control, they set a laboratory scale to zero.</li>
+      <li><b>Acceptance / Analysis</b> (T04B): your own hand holds a stone. In the control, it enters six finds in a ledger.</li>
     </ul>
-    <h3>Gentleness theme (two stagings)</h3>
+    <p>Two minutes is the normal length of a theme. Longer settings stretch the same movements and captions. The movements follow the words, also with a recording that has a cue sheet. The six sensory events come at the same seconds and from the same directions in every scene.</p>
+    <h3>Settings in the address</h3>
     <ul>
-      <li>Narration is the intro and bridge of SOMA-M-T06B (Gentleness) or of its matched control SOMA-C-T06B (Calibration). The default length is 2 minutes. Look down at your hands in your lap.</li>
-      <li>Mindfulness arm: a small robin rests in your cupped hands. On "too loosely" the hands open and the bird shifts; on "too tightly" they close around it and it draws in; then the hold settles, steady and soft, and the bird breathes calmly. The bird is never shown hurt.</li>
-      <li>Control arm: the same hands hold a small precision scale. A reference weight goes on, the reading is skewed, a thumb presses Tare, and the display returns to zero. Key moments fall at the same points in the session in both arms.</li>
-      <li>The hands are not tracked; they rest in the lap. The garden and the six sensory events are unchanged. Variant B shows the same choreography performed by a person sitting on a bench about 2 m away at front-left, so the participant's own body is not involved. Both variants share one timeline, so they can be compared directly.</li>
+      <li><code>?scene=patience_flock&amp;condition=control</code> opens one scene directly.</li>
+      <li><code>?headsettest=1</code> runs a 5-minute test on the headset; <code>?q=low</code> draws less.</li>
+      <li><code>?strict=1</code> is the research mode; <code>?ratings=1</code> asks eight draft questions after the session (not a validated scale).</li>
     </ul>
     <h3>What is placeholder</h3>
     <ul>
@@ -418,6 +427,7 @@ import { makeTimeline, readCueSheet, cueTemplate, timingIssues } from './themes/
 import { due, completion, provisional, primaryOrienting, PRIMARY_ORIENTING } from './measures.js';
 import * as recovery from './recovery.js';
 import { ask as askRatings } from './ratings.js';
+import { GALLERY } from './gallery.js';
 import lettingGo from './themes/letting_go.js';
 import gentlenessHands from './themes/gentleness_hands.js';
 import gentlenessFigure from './themes/gentleness_figure.js';
@@ -2193,7 +2203,18 @@ $('#cond').addEventListener('change', () => { if (S.state !== 'running') refresh
 $('#setup').addEventListener('submit', e => { e.preventDefault(); startSession('desktop'); viewport.focus(); });
 $('#stopBtn').addEventListener('click', () => endSession('stopped by experimenter'));
 $('#dur').addEventListener('change', drawTicks);
-for (const m of Object.values(THEME_MODS).sort((a, b) => (a.role === 'embodiment pilot') - (b.role === 'embodiment pilot'))) { const o = document.createElement('option'); o.value = m.id; o.textContent = m.menu || m.label; $('#theme').appendChild(o); }
+{ // the list, in groups
+  const G = [['A place of its own for each condition', m => m.separateScenes && m.role !== 'practice'], ['The same place in both conditions', m => !m.separateScenes && m.role !== 'practice' && m.role !== 'embodiment pilot'], ['Full practices, 10 minutes', m => m.role === 'practice'], ['Checks and pilots', m => m.role === 'embodiment pilot']], sel = $('#theme'), first = sel.firstElementChild;
+  for (const [name, is] of G) { const g = document.createElement('optgroup'); g.label = name; for (const m of Object.values(THEME_MODS).filter(is)) { const o = document.createElement('option'); o.value = m.id; o.textContent = (m.menu || m.label).replace(/^Own scenes: /, ''); g.appendChild(o); } if (is({ role: 'embodiment pilot' })) g.appendChild(first); sel.appendChild(g); }
+  // ?scene=patience_flock&condition=control opens a scene directly; without it the page starts with the first pair
+  const q = new URLSearchParams(location.search), id = THEME_MODS[q.get('scene')] || q.get('scene') === 'opening' ? q.get('scene') : 'letting_go_flight'; sel.value = id; if (['mindfulness', 'control', 'random'].includes(q.get('condition'))) $('#cond').value = q.get('condition');
+}
+{ // the pictures: one press sets theme and condition; hidden while a session runs and while the condition is drawn at random
+  const grid = $('#galGrid'), B = [], mark = () => { const t = $('#theme').value, c = $('#cond').value; $('#gallery').hidden = c === 'random' || !$('#stopBtn').hidden; for (const b of B) b.setAttribute('aria-pressed', String(b.dataset.t === t && b.dataset.c === c)); };
+  for (const g of GALLERY) { const col = document.createElement('div'); col.className = 'gal-col'; for (const c of ['mindfulness', 'control']) { const b = document.createElement('button'), im = document.createElement('img'), s = document.createElement('span'), k = document.createElement('i'), n = document.createElement('b'); b.type = 'button'; b.className = 'gal'; b.dataset.t = g.id; b.dataset.c = c; im.src = g[c].img; im.alt = ''; im.width = 352; im.height = 220; k.textContent = c === 'mindfulness' ? 'Mindfulness' : 'Control'; n.textContent = g[c].name; s.append(k, n, g[c].text); b.append(im, s); col.append(b); B.push(b);
+      b.addEventListener('click', () => { if (S.state === 'running') return; const d = $('#dur'); $('#theme').value = g.id; $('#cond').value = c; for (const q of ['#theme', '#cond']) $(q).dispatchEvent(new Event('change')); if (d.value !== 'audio') { d.value = '120'; d.dispatchEvent(new Event('change')); } mark(); viewport.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }); } grid.append(col); }
+  for (const q of ['#theme', '#cond']) $(q).addEventListener('change', mark); new MutationObserver(mark).observe($('#stopBtn'), { attributes: true, attributeFilter: ['hidden'] }); setTimeout(mark);
+}
 function syncTheme() {
   const m = THEME_MODS[$('#theme').value];
   $('#cond').querySelector('[value=mindfulness]').textContent = m ? m.condLabels.mindfulness : 'Mindfulness (open noticing)';

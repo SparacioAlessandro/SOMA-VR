@@ -11,6 +11,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { createDeskHands } from './desk_hands.js';
 import { buildLand } from './flock.js';
+import { dressAirfield } from './control_dressing.js';
 import { mergeAll, paint } from './patience_seed_place.js';
 const V3 = THREE.Vector3, clamp01 = x => Math.min(1, Math.max(0, x)), smooth = x => { x = clamp01(x); return x * x * (3 - 2 * x); }, seg = (u, a, b) => smooth((u - a) / (b - a));
 const TOP = 0.72;
@@ -78,7 +79,7 @@ function buildPanel(ctx, group) {
 
 export function buildFlight(ctx, parent) {
   const group = new THREE.Group(); parent.add(group);
-  buildLand(ctx, group, { lake: false, keep: (x, z) => Math.abs(x) < 0.9 && z > -0.9 && z < 0.7 }); const field = buildField(ctx, group), plane = buildPlane(ctx, group), panel = buildPanel(ctx, group), desk = createDeskHands(ctx, group, { top: TOP, x: [0.27, 0.25], z: [-0.2, -0.2] });
+  buildLand(ctx, group, { lake: false, airfield: true, keep: (x, z) => Math.abs(x) < 0.9 && z > -0.9 && z < 0.7 }); const field = buildField(ctx, group), plane = buildPlane(ctx, group); dressAirfield(ctx, group, plane.geometry); const panel = buildPanel(ctx, group), desk = createDeskHands(ctx, group, { top: TOP, x: [0.27, 0.25], z: [-0.2, -0.2] });
   group.updateMatrixWorld(true); const KEYTOP = panel.key.localToWorld(new V3(0, 0.006, 0)), KEYN = new V3(0, 1, 0).applyQuaternion(panel.box.quaternion);
   const p = new V3(), a = new V3(), b = new V3(), acc = new V3(), X = new V3(), Y = new V3(), Z = new V3(), m = new THREE.Matrix4(), e = 0.15;
   function fly(st, tl) { const B = t => tl ? tl.base(clamp01(t / tl.dur) * tl.dur) : 0; planeAt(st, B(st), p); planeAt(st - e, B(st - e), a); planeAt(st + e, B(st + e), b);

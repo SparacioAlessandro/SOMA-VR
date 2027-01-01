@@ -3,7 +3,7 @@
 Seated VR scenes for short mindfulness sessions and their matched controls, built on scripts from the SOMA library. The
 page runs in a browser: on a screen by dragging the view, or in a headset through WebXR. It logs head direction at 10 Hz.
 
-**Status: prototype 0.20.** For checking the design and the data pipeline, not yet for data collection.
+**Status: prototype 0.21.** For checking the design and the data pipeline, not yet for data collection.
 
 ## Run it
 
@@ -46,16 +46,32 @@ The copy stays on the device and is not encrypted. It holds the participant code
 
 The controls are themes of their own, not versions of the mindfulness themes.
 
-| Scene | Mindfulness theme | Control theme |
-|---|---|---|
-| Opening the Senses (garden) | open noticing, placeholder script | counting and estimating, placeholder script |
-| Mountain traveller | Letting Go, SOMA-M-T05A | Orientation, SOMA-C-T05A |
-| River | Letting Go, SOMA-M-T05B | Orientation, SOMA-C-T05B |
-| A: own hands, B: person on a bench | Gentleness, SOMA-M-T06B | Calibration, SOMA-C-T06B |
-| Garden | Patience, SOMA-M-T03A | Synchronization, SOMA-C-T03A |
-| Veranda, object in hand | Acceptance, SOMA-M-T04B | Analysis, SOMA-C-T04B |
+**A place of its own for each condition.** The scripts of a pair have different images, so each condition has its own scene:
 
-Both arms of a scene share the place, the path, the timing and the six sensory events. The narration and one key action differ. `SCIENTIFIC_FIDELITY_AUDIT.md` compares every scene with its script and lists open decisions and possible confounds.
+| Name in the address | Mindfulness | Control |
+|---|---|---|
+| `letting_go_flight` | Letting Go, SOMA-M-T05B: a man and a rock in a river | Orientation, SOMA-C-T05B: a pilot over an airfield |
+| `patience_flock` | Patience, SOMA-M-T03A: a gardener and a seed | Synchronization, SOMA-C-T03A: a flock over a lake |
+| `gentleness_lab` | Gentleness, SOMA-M-T06B: own hands and a bird | Calibration, SOMA-C-T06B: own hands and a laboratory scale |
+| `acceptance_archive` | Acceptance, SOMA-M-T04B: own hand and a stone | Analysis, SOMA-C-T04B: own hand and a ledger |
+
+Use them for questions about experience, credibility and engagement. Head movements can't be compared between two different places.
+
+**The same place in both conditions.** Place, path, timing and the six sensory events are shared; the narration and one key action differ. Use these to compare head movements:
+
+| Name in the address | Scene | Scripts |
+|---|---|---|
+| `letting_go` | Mountain traveller: Letting Go / Orientation | SOMA-M-T05A, SOMA-C-T05A |
+| `letting_go_river` | River: Letting Go / Orientation | SOMA-M-T05B, SOMA-C-T05B |
+| `gentleness_figure` | Person on a bench: Gentleness / Calibration (main version) | SOMA-M-T06B, SOMA-C-T06B |
+| `patience_seed` | Garden: Patience / Synchronization | SOMA-M-T03A, SOMA-C-T03A |
+| `acceptance_stone` | Veranda: Acceptance / Analysis | SOMA-M-T04B, SOMA-C-T04B |
+
+**Full practices of ten minutes**, in one living room with a view of the fields: `practice_a`, `practice_c`, `practice_k` and `practice_l` (same picture for both conditions, because both scripts turn people towards the place), and `practice_b`, `practice_f` and `practice_i` (the control adds a board that draws the structure of its script).
+
+**Checks and pilots:** `gentleness_hands` (own hands in both conditions) and `opening` (Opening the Senses, placeholder script, not from the library).
+
+`index.html?scene=patience_flock&condition=control` opens a scene directly. `SCIENTIFIC_FIDELITY_AUDIT.md` compares the shared-place scenes with their scripts and lists open decisions and possible confounds.
 
 ## Measures
 
