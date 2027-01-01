@@ -13,7 +13,7 @@ snd = lambda c, n: {'name': n, 'mimeType': 'audio/wav', 'buffer': A[c]}; js = la
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required']); pg = b.new_page(viewport={'width': 1200, 'height': 900}); er = []; pg.on('pageerror', lambda e: er.append(str(e)))
     pg.goto(f'http://127.0.0.1:{h.server_address[1]}/source/index.html?q=low'); pg.wait_for_function('window.__dev', timeout=120000); pg.evaluate('__dev.renderer.setSize(48, 32, false)')
-    o = pg.locator('#theme option').all_inner_texts(); ck('bench is the main Gentleness scene, own hands come last as a pilot', 'main version' in ' '.join(o) and 'pilot' in o[-1], o[-1])
+    o = [x for x in pg.locator('#theme option').all_inner_texts() if 'Gentleness' in x]; ck('bench is the main Gentleness scene, own hands are marked as a pilot', any('main version' in x for x in o) and any('pilot' in x for x in o), o)
     T = 'acceptance_stone'; pg.select_option('#theme', T); pg.select_option('#cond', 'random'); M = pg.evaluate("(id) => ({ l: __dev.THEME_MODS[id].lines, s: __dev.THEME_MODS[id].scriptIds })", T)
     def sheet(c, rec=None, cond=None):
         L = M['l'][c]; w = [len(x.split()) for x in L]; x = 1.5; q = []

@@ -23,7 +23,7 @@ def fr(lines):
     return o
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']); pg = b.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.goto(f'http://127.0.0.1:{h.server_address[1]}/source/index.html'); pg.wait_for_function('window.__dev', timeout=120000); pg.evaluate('__dev.stop(); __dev.renderer.setSize(16, 16, false)')
+    pg.goto(f'http://127.0.0.1:{h.server_address[1]}/source/index.html?scene=opening'); pg.wait_for_function('window.__dev', timeout=120000); pg.evaluate('__dev.stop(); __dev.renderer.setSize(16, 16, false)')
     TH = pg.evaluate('Object.entries(__dev.THEME_MODS).map(([id, m]) => ({ id, lines: m.lines, acts: m.acts }))'); EV = pg.evaluate('__dev.EVENTS.filter(e => e.spatial).map(e => [e.id, e.f, e.win])')
     over = {}
     for t in [t for t in TH if t['acts']['control']]:   # the practices have no movement to time

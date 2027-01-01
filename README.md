@@ -11,8 +11,9 @@ page runs in a browser: on a screen by dragging the view, or in a headset throug
   headset to the participant, and they press the trigger (or pinch) when ready. Position, eye height and "forward" are
   taken from the headset at that moment.
 - **Publish it:** any HTTPS address works. On GitHub: Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`.
-- **Screen:** open `index.html`, also by double-clicking. It is one self-contained file (about 12 MB) and makes no
-  network requests.
+- **Screen:** open `index.html`, also by double-clicking. It is one self-contained file (about 15 MB) and makes no
+  network requests, except for the next point.
+- **With the SOMA narrator:** tick **Use the SOMA narrator** under the pictures. The page then loads the two released recordings of the theme from the SOMA library (3 MB for a theme, up to 15 MB for a practice), and the figures follow the voice. Studies should use their own copies of the files instead, with the cue sheets of `tools/cues/same_times`.
 - **If it stutters:** add `?q=low` to the address (`?q=high` draws at the headset's full resolution). The setting is saved with each session.
 
 ## Recordings and cue sheets

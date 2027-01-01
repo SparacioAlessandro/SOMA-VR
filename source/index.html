@@ -138,6 +138,7 @@ input:disabled,select:disabled{opacity:.55}
 .flag{font-family:var(--font-mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--event);border:1px solid currentColor;border-radius:999px;padding:1px 8px}
 .gallery{margin-top:18px;display:grid;gap:8px}.gallery h2{margin:0;font-size:1.05rem}.gallery[hidden]{display:none}
 .gal-go{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.gal-go .note{flex:1 1 260px}.gal-go .btn[hidden]{display:none}
+.lib label{display:flex;gap:8px;align-items:flex-start;font-size:.86rem}.lib input{width:auto;margin-top:3px}.lib .note:empty{display:none}
 .gal-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.gal-col{display:grid;gap:10px;grid-row:span 2;grid-template-rows:subgrid}
 .gal{font:inherit;text-align:left;padding:0;border:2px solid var(--line);border-radius:9px;overflow:hidden;background:var(--bg);color:var(--ink);cursor:pointer;display:grid}
 .gal img{width:100%;height:auto;display:block;aspect-ratio:352/220}.gal span{display:grid;gap:1px;padding:7px 9px 9px;font-size:.78rem;line-height:1.3;color:var(--muted)}.gal b{color:var(--ink);font-size:.88rem}.gal i{font-style:normal;font-size:.7rem;letter-spacing:.02em}
@@ -216,6 +217,7 @@ code{font-family:var(--font-mono);font-size:.85em}
     <section class="gallery" id="gallery" aria-label="Choose a theme">
       <h2>Choose a theme</h2>
       <div class="gal-go"><p class="note">Two minutes each. Pick a picture, then start. With participants, use the form instead: these pictures name the condition.</p><button class="btn primary" type="button" id="galStart">Start on screen</button><button class="btn secondary" type="button" id="galVR" hidden>Start in VR</button></div>
+      <div class="lib"><label><input type="checkbox" id="lib"><span>Use the SOMA narrator. Loads both recordings of the theme from the SOMA library (internet, 3 to 15 MB).</span></label><p class="note" id="libNote" role="status"></p></div>
       <div class="gal-grid" id="galGrid"></div>
     </section>
     </div>
@@ -429,6 +431,7 @@ import { due, completion, provisional, primaryOrienting, PRIMARY_ORIENTING } fro
 import * as recovery from './recovery.js';
 import { ask as askRatings } from './ratings.js';
 import { GALLERY } from './gallery.js';
+import { LIBRARY_CUES } from './cues_library.js';
 import lettingGo from './themes/letting_go.js';
 import gentlenessHands from './themes/gentleness_hands.js';
 import gentlenessFigure from './themes/gentleness_figure.js';
@@ -1538,6 +1541,20 @@ async function loadPair(files) {
   note.textContent = 'Both recordings are ready and match their conditions.' + (w ? ` The cue sheets have ${w} remarks; choose a condition to read them.` : '') + (gap > 1 ? ` They differ by ${gap.toFixed(0)} s in length: whoever knows the lengths could tell the condition, and the events come at other times.` : '');
   $('#optVoiceAudio').disabled = $('#optAudioDur').disabled = false; $('#voice').value = 'audio'; $('#dur').value = 'audio'; $('#optAudioDur').textContent = 'Length of the recording'; await preparePair();
 }
+// The released recordings, straight from the SOMA library, with the cue sheets of tools/cues. Nothing is requested unless the box is ticked.
+const LIB_FROM = ['https://somamindfulness.org/audios/', 'https://raw.githubusercontent.com/SparacioAlessandro/SOMA/main/audios/'], libCache = new Map(); let libRun = 0;
+async function fetchRecording(name) { let why = null; for (const u of LIB_FROM) try { const a = await fetch(u + name, { credentials: 'omit', referrerPolicy: 'no-referrer' }); if (!a.ok) throw new Error(a.status); return await a.arrayBuffer(); } catch (e) { why = e; } throw why; }
+async function useLibrary(on) {
+  const note = $('#libNote'), id = $('#theme').value, m = THEME_MODS[id], n = ++libRun, L = m && LIBRARY_CUES[m.sheetsOf || id], back = t => { note.textContent = t; if (pair && pair.library) { pair = null; narrationBuf = null; recordingInfo = null; $('#pairNote').textContent = ''; $('#optVoiceAudio').disabled = $('#optAudioDur').disabled = true; } if (!narrationBuf && $('#voice').value === 'audio') $('#voice').value = 'tts'; if (!narrationBuf && $('#dur').value === 'audio') $('#dur').value = String(m ? m.practiceS || m.durationS || 120 : 180); pairUI(); };
+  if (!on) return back(''); if (!L) return back('There is no SOMA recording for this scene. The synthesised voice is used.');
+  if (pairOn() && pair.library) return; note.textContent = 'Loading the two recordings…'; $('#startBtn').disabled = $('#vrBtn').disabled = true;
+  try {
+    let F = libCache.get(id); if (!F) { F = await Promise.all(['mindfulness', 'control'].map(async c => ({ c, name: L[c].recording.file, bytes: await fetchRecording(L[c].recording.file) }))); libCache.clear(); libCache.set(id, F); }
+    if (n !== libRun || id !== $('#theme').value || S.state === 'running') return;
+    await loadPair([...F.map(f => ({ name: f.name, type: 'audio/mpeg', arrayBuffer: async () => f.bytes.slice(0) })), ...F.map(f => ({ name: `cues_${L[f.c].script}.json`, type: 'application/json', text: async () => JSON.stringify(L[f.c]) }))]);
+    if (n !== libRun) return; if (!pairOn()) return back('The recordings do not fit. ' + $('#pairNote').textContent); pair.library = true; note.textContent = 'The SOMA narrator is ready. The figures follow the voice.'; }
+  catch (e) { if (n === libRun) { $('#lib').checked = false; back('The recordings could not be loaded. Check the internet connection, or choose the files yourself on the form. The synthesised voice is used.'); } }
+}
 const pairOn = () => !!pair && pair.theme === $('#theme').value;
 async function preparePair() {
   if (!pairOn()) return pairUI(); const c = $('#cond').value === 'random' ? (pair.next ||= Math.random() < 0.5 ? 'mindfulness' : 'control') : $('#cond').value, a = pair[c], n = ++pairBusy;
@@ -2213,7 +2230,7 @@ $('#dur').addEventListener('change', drawTicks);
 { // the pictures: one press sets theme and condition; hidden while a session runs and while the condition is drawn at random
   const grid = $('#galGrid'), B = [], mark = () => { const t = $('#theme').value, c = $('#cond').value; $('#gallery').hidden = c === 'random' || !$('#stopBtn').hidden; for (const b of B) b.setAttribute('aria-pressed', String(b.dataset.t === t && b.dataset.c === c)); };
   for (const g of GALLERY) { const col = document.createElement('div'); col.className = 'gal-col'; for (const c of ['mindfulness', 'control']) { const b = document.createElement('button'), im = document.createElement('img'), s = document.createElement('span'), k = document.createElement('i'), n = document.createElement('b'); b.type = 'button'; b.className = 'gal'; b.dataset.t = g.id; b.dataset.c = c; im.src = g[c].img; im.alt = ''; im.width = 352; im.height = 220; k.textContent = c === 'mindfulness' ? 'Mindfulness' : 'Control'; n.textContent = g[c].name; s.append(k, n, g[c].text); b.append(im, s); col.append(b); B.push(b);
-      b.addEventListener('click', () => { if (S.state === 'running') return; const d = $('#dur'); $('#theme').value = g.id; $('#cond').value = c; for (const q of ['#theme', '#cond']) $(q).dispatchEvent(new Event('change')); if (d.value !== 'audio') { d.value = '120'; d.dispatchEvent(new Event('change')); } mark(); viewport.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }); } grid.append(col); }
+      b.addEventListener('click', () => { if (S.state === 'running') return; const d = $('#dur'); $('#theme').value = g.id; $('#cond').value = c; for (const q of ['#theme', '#cond']) $(q).dispatchEvent(new Event('change')); if (d.value !== 'audio' || $('#lib').checked) { if (d.value !== 'audio') d.value = '120'; d.dispatchEvent(new Event('change')); } mark(); viewport.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }); } grid.append(col); }
   for (const q of ['#theme', '#cond']) $(q).addEventListener('change', mark); $('#galStart').addEventListener('click', () => { viewport.scrollIntoView({ block: 'nearest' }); $('#startBtn').click(); }); $('#galVR').addEventListener('click', () => $('#vrBtn').click());
   const same = () => { $('#galStart').disabled = $('#startBtn').disabled; $('#galVR').hidden = $('#vrBtn').disabled; }; for (const q of ['#startBtn', '#vrBtn']) new MutationObserver(same).observe($(q), { attributes: true, attributeFilter: ['disabled'] }); same();
   new MutationObserver(mark).observe($('#stopBtn'), { attributes: true, attributeFilter: ['hidden'] }); setTimeout(mark);
@@ -2236,8 +2253,9 @@ $('#soundCheck').addEventListener('click', () => {
   updateListener(); birdCall(left, 'bird_left'); setTimeout(() => birdCall(rightP, 'bird_right'), 3200);
 });
 $('#revealBtn').addEventListener('click', () => { revealed = lastRun; renderResults(lastRun, false); });
-$('#pairFiles').addEventListener('change', e => loadPair([...(e.target.files || [])]));
+$('#pairFiles').addEventListener('change', e => { libRun++; $('#lib').checked = false; $('#libNote').textContent = ''; loadPair([...(e.target.files || [])]); });
 for (const q of ['#cond', '#theme']) $(q).addEventListener('change', () => { if (pair) preparePair(); });
+$('#lib').addEventListener('change', () => useLibrary($('#lib').checked)); $('#theme').addEventListener('change', () => { if ($('#lib').checked) useLibrary(true); });
 $('#cueFile').addEventListener('change', async e => { const f = e.target.files && e.target.files[0]; cueRaw = f ? { name: f.name.replace(/["\\\r\n]/g, '').slice(0, 80), text: await f.text(), n: Date.now() } : null; checkCueSheet(); drawTicks(); });
 $('#cueTpl').addEventListener('click', () => {
   const id = $('#theme').value, cond = $('#cond').value, m = THEME_MODS[id], u = URL.createObjectURL(new Blob([JSON.stringify(cueTemplate({ lines: m.lines[cond], script: m.scriptIds[cond], theme: id, cond, recording: { id: recordingInfo.id, durationS: recordingInfo.durationS, file: narrationName } }), null, 1)], { type: 'application/json' })), a = document.createElement('a');
@@ -2250,7 +2268,7 @@ for (const q of ['#quiet', '#voice', '#theme', '#cond', '#dur']) $(q).addEventLi
 for (const q of ['#strict', '#voice', '#theme', '#cond', '#dur', '#audioFile', '#cueFile']) $(q).addEventListener('change', () => { $('#strictNote').hidden = true; });
 for (const q of ['#theme', '#cond', '#dur']) $(q).addEventListener('change', checkCueSheet);
 $('#audioFile').addEventListener('change', async e => {
-  const f = e.target.files && e.target.files[0]; if (!f) return;
+  const f = e.target.files && e.target.files[0]; if (!f) return; libRun++; $('#lib').checked = false; $('#libNote').textContent = '';
   const note = $('#xrNote');
   try {
     if (!ensureCtx()) throw new Error('no audio');

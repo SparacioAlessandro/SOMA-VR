@@ -8,6 +8,9 @@ Scripts, conditions, the six events, 10 Hz sampling and scoring are unchanged. T
 - **The meadow** around these places and around the living room is greener, with flowers, stones and a line of trees. In the practices it is the same in both conditions.
 - **Start page:** eight pictures to choose a theme, a list in four groups, and the page opens with Letting Go instead of the placeholder scene. The pictures are hidden during a session and when the condition is random.
 - **Direct links:** `?scene=...&condition=...`.
+- **The real narrator with one tick.** The page loads the two released recordings of a theme or practice from the SOMA library, with their cue sheets. Before, four files had to be downloaded and chosen by hand. Nothing is requested unless the box is ticked.
+
+**New checks:** `gallery.py`, `library.py`.
 
 **Not tested:** a physical headset.
 

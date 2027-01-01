@@ -11,7 +11,7 @@ IDS = ['letting_go_flight', 'patience_flock', 'gentleness_lab', 'acceptance_arch
 STATE = '''() => { const d = __dev, v = o => { while (o) { if (!o.visible) return false; o = o.parent; } return true; }, o = { garden: d.themeCtx.garden.visible, own: [], fog: d.scene.fog.near, programs: d.renderer.info.programs.length }; for (const [k, i] of Object.entries(d.themeInst)) if (i.control && v(i.control().group)) o.own.push(k); return o; }'''
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']); g = b.new_page(viewport={'width': 500, 'height': 700}); err = []; g.on('pageerror', lambda e: err.append(str(e)[:200]))
-    g.goto(f'http://127.0.0.1:{h.server_address[1]}/source/index.html?q=low'); g.wait_for_function('window.__dev', timeout=120000); g.wait_for_selector('#startBtn:not([disabled])', timeout=120000)
+    g.goto(f'http://127.0.0.1:{h.server_address[1]}/source/index.html?q=low&scene=opening'); g.wait_for_function('window.__dev', timeout=120000); g.wait_for_selector('#startBtn:not([disabled])', timeout=120000)
     fog0 = g.evaluate(STATE)['fog']
     def pick(t, c): g.select_option('#theme', t); g.select_option('#cond', c); g.wait_for_timeout(2500); return g.evaluate(STATE)
     for t in IDS:
